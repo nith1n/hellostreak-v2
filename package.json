@@ -1,0 +1,17 @@
+{
+  "name": "hellostreak-v2",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "workspaces": ["web","studio"],
+  "scripts": {
+    "dev": "bun run --cwd web dev",
+    "dev:studio": "bun run --cwd studio dev"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
