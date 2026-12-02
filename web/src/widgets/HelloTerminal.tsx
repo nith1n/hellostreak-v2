@@ -1,20 +1,19 @@
 import { Script, type GDom } from "streak-forge/components";
+import type { WidgetData } from "../content/defineWidget";
+import type definition from "../content/widgets/helloTerminal";
 
-type HelloTerminalProps = {
-  data?: {
-    promptLabel?: string;
-    lines?: string[];
-    typeSpeedMs?: number;
-  };
-};
+type HelloTerminalProps = { data?: WidgetData<typeof definition> };
 
 const HelloTerminal = (props: HelloTerminalProps) => {
-  const promptLabel = props?.data?.promptLabel ?? "streak@forge";
+  // No data: removed from the page since the sitemap was made.
+  if (!props?.data) return null;
+  const promptLabel = props?.data?.promptLabel;
   const lines = props?.data?.lines ?? ["$ echo Hello, Streak.js"];
   const typeSpeedMs = props?.data?.typeSpeedMs ?? 22;
+  const idSuffix = props?.data?.idSuffix ?? "";
 
   return (
-    <section id="hello-terminal" className="py-28 px-6" style={{ background: "#09090b" }}>
+    <section id={`hello-terminal${idSuffix}`} className="py-28 px-6" style={{ background: "#09090b" }}>
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-10">
           <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
@@ -26,7 +25,7 @@ const HelloTerminal = (props: HelloTerminalProps) => {
         </div>
 
         <div
-          id="terminal-window"
+          id={`terminal-window${idSuffix}`}
           className="rounded-2xl overflow-hidden border border-white/10 shadow-2xl"
           style={{ background: "#0d1117" }}
         >
@@ -38,7 +37,7 @@ const HelloTerminal = (props: HelloTerminalProps) => {
             <span className="w-3 h-3 rounded-full" style={{ background: "#ff5f56" }} />
             <span className="w-3 h-3 rounded-full" style={{ background: "#ffbd2e" }} />
             <span className="w-3 h-3 rounded-full" style={{ background: "#27c93f" }} />
-            <span className="ml-3 text-xs text-gray-500 font-mono">{promptLabel}</span>
+            {promptLabel && <span className="ml-3 text-xs text-gray-500 font-mono">{promptLabel}</span>}
           </div>
 
           {/*
@@ -48,12 +47,12 @@ const HelloTerminal = (props: HelloTerminalProps) => {
             typed output is guaranteed to match what's already here.
           */}
           <div
-            id="terminal-body"
+            id={`terminal-body${idSuffix}`}
             className="p-6 font-mono text-sm leading-relaxed"
             style={{ minHeight: "220px" }}
           >
             {lines.map((line, i) => (
-              <div key={i} id={`term-line-${i}`} className="text-gray-300 whitespace-pre">
+              <div key={i} id={`term-line${idSuffix}-${i}`} className="text-gray-300 whitespace-pre">
                 {line}
               </div>
             ))}
@@ -66,8 +65,8 @@ const HelloTerminal = (props: HelloTerminalProps) => {
         (from HomeDataHandler) and only survive `.toString()` serialization
         via `options` — see CLAUDE.md's Script section.
       */}
-      <Script id="hello-terminal-script" options={{ lines, typeSpeedMs }}>
-        {(gDom: GDom, options: { lines: string[]; typeSpeedMs: number }) => {
+      <Script id={`hello-terminal-script${idSuffix}`} options={{ lines, typeSpeedMs, idSuffix }}>
+        {(gDom: GDom, options: { lines: string[]; typeSpeedMs: number; idSuffix: string }) => {
           const scriptLines: string[] = options.lines ?? [];
           const speed: number = options.typeSpeedMs ?? 22;
 
@@ -86,7 +85,7 @@ const HelloTerminal = (props: HelloTerminalProps) => {
             if (lineIndex >= scriptLines.length) return;
 
             const text = scriptLines[lineIndex] ?? "";
-            const el = document.getElementById(`term-line-${lineIndex}`);
+            const el = document.getElementById(`term-line${options.idSuffix}-${lineIndex}`);
             if (!el) {
               lineIndex++;
               typeLine();

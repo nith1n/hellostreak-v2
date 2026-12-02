@@ -1,9 +1,7 @@
-type PageHeadProps = {
-  data?: {
-    title?: string;
-    description?: string;
-  };
-};
+import type { WidgetData } from "../content/defineWidget";
+import type definition from "../content/widgets/pageHead";
+
+type PageHeadProps = { data?: WidgetData<typeof definition> };
 
 const PageHead = (props: PageHeadProps) => {
   const title = props?.data?.title ?? "Hello Streak";

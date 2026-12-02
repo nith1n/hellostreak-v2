@@ -1,4 +1,6 @@
 import { Dynamic, Script, type GDom } from "streak-forge/components";
+import type { WidgetData } from "../content/defineWidget";
+import type definition from "../content/widgets/helloDynamicScript";
 
 /**
  * Demonstrates a <Script options={...}> nested inside a <Dynamic> block.
@@ -24,20 +26,18 @@ import { Dynamic, Script, type GDom } from "streak-forge/components";
  *   same pattern hydratePage already uses for common.js.
  */
 
-type HelloDynamicScriptProps = {
-  data?: {
-    label?: string;
-    count?: number;
-  };
-};
+type HelloDynamicScriptProps = { data?: WidgetData<typeof definition> };
 
 const HelloDynamicScript = (props: HelloDynamicScriptProps) => {
+  // No data: removed from the page since the sitemap was made.
+  if (!props?.data) return null;
   const label = props?.data?.label ?? "Dynamic Script Demo";
-  const count = props?.data?.count ?? 0;
+  const count = props?.data?.count;
+  const idSuffix = props?.data?.idSuffix ?? "";
 
   return (
     <section
-      id="hello-dynamic-script"
+      id={`hello-dynamic-script${idSuffix}`}
       style={{
         padding: "3rem 1.5rem",
         background: "#0f172a",
@@ -45,14 +45,14 @@ const HelloDynamicScript = (props: HelloDynamicScriptProps) => {
       }}
     >
       <p
-        id="dynamic-script-status"
+        id={`dynamic-script-status${idSuffix}`}
         style={{ color: "#94a3b8", marginBottom: "1.5rem", fontSize: "0.9rem" }}
       >
         Panel not loaded yet
       </p>
 
       <button
-        id="load-dynamic-script-btn"
+        id={`load-dynamic-script-btn${idSuffix}`}
         style={{
           padding: "0.6rem 1.4rem",
           borderRadius: "0.5rem",
@@ -76,9 +76,9 @@ const HelloDynamicScript = (props: HelloDynamicScriptProps) => {
         scripts, leaving __SF_OPTS__ as a bare undefined identifier that
         threw a ReferenceError when the panel was loaded client-side.
       */}
-      <Dynamic id="dynamic-script-panel">
+      <Dynamic id={`dynamic-script-panel${idSuffix}`}>
         <div
-          id="dynamic-script-content"
+          id={`dynamic-script-content${idSuffix}`}
           style={{
             marginTop: "1.5rem",
             padding: "1.5rem",
@@ -92,19 +92,21 @@ const HelloDynamicScript = (props: HelloDynamicScriptProps) => {
         </div>
 
         <Script
-          id="dynamic-script-panel-script"
-          options={{ label, count }}
+          id={`dynamic-script-panel-script${idSuffix}`}
+          options={{ label, count, idSuffix }}
         >
-          {(_gDom: GDom, options: { label: string; count: number }) => {
-            const el = document.getElementById("dynamic-script-content");
+          {(_gDom: GDom, options: { label: string; count?: number; idSuffix: string }) => {
+            const el = document.getElementById(`dynamic-script-content${options.idSuffix}`);
             if (el) {
               el.innerHTML = `
                 <p style="font-size:0.8rem;color:#818cf8;margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.08em">Dynamic panel</p>
                 <p style="color:#e2e8f0">${options.label}</p>
-                <p style="color:#94a3b8;font-size:0.875rem;margin-top:0.5rem">Server count: ${options.count}</p>
               `;
+              if (options.count !== undefined) {
+                el.innerHTML += `<p style="color:#94a3b8;font-size:0.875rem;margin-top:0.5rem">Server count: ${options.count}</p>`;
+              }
             }
-            const status = document.getElementById("dynamic-script-status");
+            const status = document.getElementById(`dynamic-script-status${options.idSuffix}`);
             if (status) {
               status.textContent = "Panel loaded — Script options resolved correctly";
               status.style.color = "#4ade80";
@@ -113,16 +115,16 @@ const HelloDynamicScript = (props: HelloDynamicScriptProps) => {
         </Script>
       </Dynamic>
 
-      <Script id="dynamic-script-trigger">
-        {(gDom: GDom) => {
-          const btn = document.getElementById("load-dynamic-script-btn");
+      <Script id={`dynamic-script-trigger${idSuffix}`} options={{ idSuffix }}>
+        {(gDom: GDom, options: { idSuffix: string }) => {
+          const btn = document.getElementById(`load-dynamic-script-btn${options.idSuffix}`);
           if (!btn) return;
           let loaded = false;
           btn.addEventListener("click", () => {
             if (loaded) return;
             loaded = true;
             btn.textContent = "Loading…";
-            gDom.loadDynamicComponent("dynamic-script-panel", () => {
+            gDom.loadDynamicComponent(`dynamic-script-panel${options.idSuffix}`, () => {
               btn.style.display = "none";
             });
           });

@@ -69,13 +69,36 @@ Build output: `out/<renderId>/index.html` — complete, self-contained static HT
 | File | Purpose |
 |---|---|
 | `streak.sitemap.json` | Page registry — add/modify pages here |
-| `src/handlers/HomeDataHandler.ts` | Async data provider for the home page |
-| `src/layouts/MainLayout.tsx` | Full HTML document with WidgetPlaceholder slots |
+| `src/handlers/HomePageHandler.ts` | Data for `/`: page head and widget list from `src/source.ts` |
+| `src/layouts/HomeLayout.tsx` | Layout for `/`: places the widget list from the sitemap's metadata |
+| `src/handlers/HomeDataHandler.ts` | Data for `/docs` and `/about` (content from code only) |
+| `src/layouts/MainLayout.tsx` | Layout for `/docs` and `/about`, with fixed WidgetPlaceholder slots |
+| `src/content/` | Widget field definitions (`widgets/`) and page content in code (`home.ts`) |
+| `src/source.ts`, `src/sources/sanity.ts` | Where content comes from: Sanity if configured and published, else code |
+| `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the home widget list into `streak.sitemap.json` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |
 | `src/scripts/streak-validate.ts` | Structural validator (`bun run validate`) |
 | `eslint.config.js` | ESLint 9 flat config + inline Streak-specific rules |
 | `public/assets/js/motion.js` | Motion.js — committed to repo, loaded via Web Worker |
 | `public/styles/tailwind.css` | Compiled CSS — gitignored, regenerated on every build |
+
+---
+
+## Content and the CMS
+
+- Each content widget has a definition in `src/content/widgets/` (its fields). Studio generates
+  its Sanity schema from it, so add a definition whenever you add a content widget, and type the
+  widget's props with `WidgetData<typeof definition>`.
+- `src/content/home.ts` is the home page's content in code: the initial content and widget order.
+- Only `src/sources/` knows about Sanity. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` in
+  `.env.local` (see `.env.example`); without them everything comes from code.
+- Home's widgets are a list in Sanity: editors add, remove and reorder them. Once Home is
+  published, Sanity's list decides what is on the page. There are no default values in Sanity.
+- After the list changes, run `bun run sitemap` (`bun run build` runs it). The dev server picks up
+  the new sitemap; until then the handler warns that the widgets have changed.
+- A widget can be on a page more than once: build every DOM id, Script id and Dynamic id from
+  `props?.data?.idSuffix ?? ""` (empty for the first use), and pass it to Scripts via `options`.
+- Show nothing for an empty optional field instead of a fallback text.
 
 ---
 

@@ -1,26 +1,18 @@
 import { Dynamic, Script, type GDom } from "streak-forge/components";
+import type { WidgetData } from "../content/defineWidget";
+import type definition from "../content/widgets/helloFeatures";
 
-type Feature = {
-  id: string;
-  title: string;
-  description: string;
-  image: string;
-  imageAlt: string;
-};
-
-type HelloFeaturesProps = {
-  data?: {
-    heading?: string;
-    features?: Feature[];
-  };
-};
+type HelloFeaturesProps = { data?: WidgetData<typeof definition> };
 
 const HelloFeatures = (props: HelloFeaturesProps) => {
+  // No data: removed from the page since the sitemap was made.
+  if (!props?.data) return null;
   const heading = props?.data?.heading ?? "What Streak.js gives you";
   const features = props?.data?.features ?? [];
+  const idSuffix = props?.data?.idSuffix ?? "";
 
   return (
-    <section id="features" className="py-28 px-6 bg-white">
+    <section id={`features${idSuffix}`} className="py-28 px-6 bg-white">
       <div className="max-w-6xl mx-auto">
         {/* Section header */}
         <div className="text-center mb-16">
@@ -35,7 +27,7 @@ const HelloFeatures = (props: HelloFeaturesProps) => {
           {features.map((feature) => (
             <article
               key={feature.id}
-              id={`feature-card-${feature.id}`}
+              id={`feature-card${idSuffix}-${feature.id}`}
               className="group rounded-2xl overflow-hidden border border-gray-100 shadow-xs hover:shadow-xl transition-all duration-300 bg-white"
             >
               {/* Image */}
@@ -69,9 +61,9 @@ const HelloFeatures = (props: HelloFeaturesProps) => {
           It is injected on demand when the user clicks the button.
           This keeps the initial HTML smaller and improves Time to Interactive.
         */}
-        <Dynamic id="features-expand-panel">
+        <Dynamic id={`features-expand-panel${idSuffix}`}>
           <div
-            id="features-panel-content"
+            id={`features-panel-content${idSuffix}`}
             className="mt-12 p-8 rounded-2xl bg-indigo-50 border border-indigo-100"
             style={{ opacity: 0, transition: "opacity 0.4s ease" }}
           >
@@ -103,18 +95,18 @@ const HelloFeatures = (props: HelloFeaturesProps) => {
         {/* Button that triggers the Dynamic panel */}
         <div className="mt-10 text-center">
           <button
-            id="expand-features-btn"
+            id={`expand-features-btn${idSuffix}`}
             className="inline-flex items-center gap-2 px-6 py-3 border border-indigo-300 text-indigo-700 rounded-xl text-sm font-medium hover:bg-indigo-50 transition-colors"
           >
             <span>How does the build work?</span>
-            <span id="expand-arrow" aria-hidden="true">↓</span>
+            <span id={`expand-arrow${idSuffix}`} aria-hidden="true">↓</span>
           </button>
         </div>
 
-        <Script id="hello-features-script">
-          {(gDom: GDom) => {
-            const btn = document.getElementById("expand-features-btn");
-            const arrow = document.getElementById("expand-arrow");
+        <Script id={`hello-features-script${idSuffix}`} options={{ idSuffix }}>
+          {(gDom: GDom, options: { idSuffix: string }) => {
+            const btn = document.getElementById(`expand-features-btn${options.idSuffix}`);
+            const arrow = document.getElementById(`expand-arrow${options.idSuffix}`);
             if (!btn) return;
 
             let loaded = false;
@@ -126,11 +118,11 @@ const HelloFeatures = (props: HelloFeaturesProps) => {
               if (arrow) arrow.textContent = "…";
               btn.setAttribute("disabled", "true");
 
-              gDom.loadDynamicComponent("features-expand-panel", () => {
+              gDom.loadDynamicComponent(`features-expand-panel${options.idSuffix}`, () => {
                 if (arrow) arrow.textContent = "↑";
                 btn.removeAttribute("disabled");
 
-                const panel = document.getElementById("features-panel-content");
+                const panel = document.getElementById(`features-panel-content${options.idSuffix}`);
                 if (panel) {
                   requestAnimationFrame(() => {
                     panel.style.opacity = "1";

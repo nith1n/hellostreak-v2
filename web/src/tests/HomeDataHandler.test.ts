@@ -9,7 +9,11 @@
  */
 
 import { describe, test, expect, beforeAll } from "bun:test";
+import { pageData } from "../content/definePage";
+import { home } from "../content/home";
 import getHomeData from "../handlers/HomeDataHandler";
+import type { Field } from "../content/defineWidget";
+import sitemap from "../../streak.sitemap.json";
 
 // ─── Shared fixture ───────────────────────────────────────────────────────────
 // Call the handler once and reuse across all assertions.
@@ -184,6 +188,30 @@ describe("HomeDataHandler — HelloFooter", () => {
     expect((data.HelloFooter as Record<string, unknown>).logoSrc).toBeUndefined();
     expect(data.common.year).toBe(new Date().getFullYear());
     expect(typeof data.common.branding.logoSrc).toBe("string");
+  });
+});
+
+// ─── Home content (src/content/home.ts) ───────────────────────────────────────
+describe("home content", () => {
+  test("has an entry for every home widget in the sitemap, and no others", () => {
+    const siteWide = ["HelloNav", "HelloFooter"];
+    const placed = sitemap.find((page) => page.url === "/")!.renderConfig.widgets.filter((w) => !siteWide.includes(w.id));
+    expect(Object.fromEntries(Object.entries(home).map(([id, { widget }]) => [id, widget.name]))).toEqual(
+      Object.fromEntries(placed.map(({ id, type }) => [id, type.charAt(0).toLowerCase() + type.slice(1)])),
+    );
+  });
+
+  test("fills every required field", () => {
+    const empty = Object.entries(home).flatMap(([id, { widget, data: values }]) =>
+      Object.entries<Field>(widget.fields)
+        .filter(([name, field]) => field.required && !(values as Record<string, unknown>)[name])
+        .map(([name]) => `${id}.${name}`),
+    );
+    expect(empty).toEqual([]);
+  });
+
+  test("is what the handler returns for the home page", () => {
+    expect(data).toMatchObject(pageData(home));
   });
 });
 

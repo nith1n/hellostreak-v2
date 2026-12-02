@@ -73,10 +73,10 @@ describe("HelloBanner — Script options bridge (accentColor / animationMs)", ()
     const bannerScript = collectByType(vnode, Script).find((s) => s.props.id === "hello-banner-script");
 
     expect(bannerScript).toBeDefined();
-    expect(bannerScript!.props.options).toEqual({ accentColor, animationMs });
+    expect(bannerScript!.props.options).toEqual({ accentColor, animationMs, idSuffix: "" });
 
     const rendered = Script(bannerScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ accentColor, animationMs }));
+    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ accentColor, animationMs, idSuffix: "" }));
   });
 });
 
@@ -88,10 +88,10 @@ describe("HelloAnimated — Script options bridge (animationDuration / words)", 
     const animatedScript = collectByType(vnode, Script).find((s) => s.props.id === "hello-animated-script");
 
     expect(animatedScript).toBeDefined();
-    expect(animatedScript!.props.options).toEqual({ animationDuration, words });
+    expect(animatedScript!.props.options).toEqual({ animationDuration, words, idSuffix: "" });
 
     const rendered = Script(animatedScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ animationDuration, words }));
+    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ animationDuration, words, idSuffix: "" }));
   });
 });
 
@@ -117,10 +117,10 @@ describe("HelloTerminal — Script options bridge (lines / typeSpeedMs)", () => 
     const termScript = collectByType(vnode, Script).find((s) => s.props.id === "hello-terminal-script");
 
     expect(termScript).toBeDefined();
-    expect(termScript!.props.options).toEqual({ lines, typeSpeedMs });
+    expect(termScript!.props.options).toEqual({ lines, typeSpeedMs, idSuffix: "" });
 
     const rendered = Script(termScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ lines, typeSpeedMs }));
+    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ lines, typeSpeedMs, idSuffix: "" }));
   });
 });
 
@@ -156,22 +156,22 @@ describe("HelloDynamicScript — Script options inside Dynamic", () => {
     );
 
     expect(panelScript).toBeDefined();
-    expect(panelScript!.props.options).toEqual({ label, count });
+    expect(panelScript!.props.options).toEqual({ label, count, idSuffix: "" });
 
     const rendered = Script(panelScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ label, count }));
+    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ label, count, idSuffix: "" }));
   });
 
-  test("data-sf-opts on inner Script differs from outer trigger Script (no options)", () => {
+  test("data-sf-opts on inner Script differs from outer trigger Script (only idSuffix)", () => {
     const vnode = HelloDynamicScript({ data: { label: "X", count: 1 } });
 
     const triggerScript = collectByType(vnode, Script).find(
       (s) => s.props.id === "dynamic-script-trigger"
     );
-    // Outer trigger has no options — must default to '{}'
+    // Outer trigger only needs idSuffix to find its button.
     expect(triggerScript).toBeDefined();
     const renderedTrigger = Script(triggerScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(renderedTrigger.props["data-sf-opts"]).toBe("{}");
+    expect(renderedTrigger.props["data-sf-opts"]).toBe(JSON.stringify({ idSuffix: "" }));
   });
 
   test("data-sf-opts contains the actual server values, not defaults", () => {

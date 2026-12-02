@@ -5,10 +5,36 @@
       "renderId": "homeRenderId",
       "metadata": {
         "pageName": "home",
-        "seoTitle": "Hello Streak — Home"
+        "seoTitle": "Hello Streak — Home",
+        "widgets": [
+          {
+            "id": "HelloBanner",
+            "type": "HelloBanner"
+          },
+          {
+            "id": "HelloFeatures",
+            "type": "HelloFeatures"
+          },
+          {
+            "id": "HelloTerminal",
+            "type": "HelloTerminal"
+          },
+          {
+            "id": "HelloAnimated",
+            "type": "HelloAnimated"
+          },
+          {
+            "id": "HelloMessage",
+            "type": "HelloMessage"
+          },
+          {
+            "id": "HelloDynamicScript",
+            "type": "HelloDynamicScript"
+          }
+        ]
       },
-      "dataHandler": "HomeDataHandler",
-      "rootLayout": "MainLayout",
+      "dataHandler": "HomePageHandler",
+      "rootLayout": "HomeLayout",
       "widgets": [
         {
           "id": "PageHead",

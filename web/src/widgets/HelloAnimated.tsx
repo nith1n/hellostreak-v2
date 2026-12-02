@@ -1,29 +1,26 @@
 import { Script, type GDom } from "streak-forge/components";
+import type { WidgetData } from "../content/defineWidget";
+import type definition from "../content/widgets/helloAnimated";
 
-type Card = { id: string; icon: string; title: string; description: string };
-
-type HelloAnimatedProps = {
-  data?: {
-    words?: string[];
-    cards?: Card[];
-    animationDuration?: number;
-  };
-};
+type HelloAnimatedProps = { data?: WidgetData<typeof definition> };
 
 const HelloAnimated = (props: HelloAnimatedProps) => {
+  // No data: removed from the page since the sitemap was made.
+  if (!props?.data) return null;
   const words = props?.data?.words ?? ["Fast", "Beautiful", "Powerful", "Static"];
   const cards = props?.data?.cards ?? [];
   const animationDuration = props?.data?.animationDuration ?? 0.65;
+  const idSuffix = props?.data?.idSuffix ?? "";
 
   return (
     <section
-      id="hello-animated"
+      id={`hello-animated${idSuffix}`}
       className="relative py-32 px-6 overflow-hidden"
       style={{ background: "#09090b" }}
     >
       {/* ── Scroll progress bar — fixed at page top, width driven by Motion.scroll ── */}
       <div
-        id="scroll-bar"
+        id={`scroll-bar${idSuffix}`}
         aria-hidden="true"
         style={{
           position: "fixed",
@@ -40,7 +37,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
 
       {/* ── Background orbs — drift lazily toward the cursor via Motion ── */}
       <div
-        id="orb-1"
+        id={`orb-1${idSuffix}`}
         aria-hidden="true"
         style={{
           position: "absolute",
@@ -56,7 +53,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
         }}
       />
       <div
-        id="orb-2"
+        id={`orb-2${idSuffix}`}
         aria-hidden="true"
         style={{
           position: "absolute",
@@ -76,7 +73,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
 
         {/* ── Morphing headline ── */}
         <div
-          id="animated-header"
+          id={`animated-header${idSuffix}`}
           className="text-center mb-20"
           style={{ opacity: 0, transform: "translateY(-30px)" }}
         >
@@ -88,7 +85,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
           </h2>
           {/* This word morphs via animate().finished promise chain */}
           <h2
-            id="morph-word"
+            id={`morph-word${idSuffix}`}
             className="text-5xl md:text-7xl font-extrabold tracking-tight leading-none mt-1"
             style={{
               background: "linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #ec4899 100%)",
@@ -106,7 +103,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
 
         {/* ── 3D tilt cards — parent needs perspective for rotateX/Y to show ── */}
         <div
-          id="cards-grid"
+          id={`cards-grid${idSuffix}`}
           className="grid md:grid-cols-3 gap-5"
           style={{ perspective: "1200px" }}
         >
@@ -152,12 +149,12 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
 
         {/* ── Magnetic button — larger zone so cursor attracts from afar ── */}
         <div
-          id="magnetic-zone"
+          id={`magnetic-zone${idSuffix}`}
           className="flex justify-center"
           style={{ marginTop: "4rem", padding: "3rem" }}
         >
           <a
-            id="magnetic-btn"
+            id={`magnetic-btn${idSuffix}`}
             href="#"
             className="inline-flex items-center gap-3 px-8 py-4 rounded-full text-white font-semibold text-base"
             style={{
@@ -168,7 +165,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
           >
             <span>Explore Streak.js</span>
             <span
-              id="btn-arrow"
+              id={`btn-arrow${idSuffix}`}
               aria-hidden="true"
               style={{ display: "inline-block" }}
             >
@@ -190,10 +187,10 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
         File lives at:  public/assets/js/motion.js  (committed to the repo)
       */}
       <Script
-        id="hello-animated-script"
-        options={{ animationDuration, words }}
+        id={`hello-animated-script${idSuffix}`}
+        options={{ animationDuration, words, idSuffix }}
       >
-        {(gDom: GDom, options: { animationDuration: number; words: string[] }) => {
+        {(gDom: GDom, options: { animationDuration: number; words: string[]; idSuffix: string }) => {
           gDom
             .loadPackage("js/motion.js")
             .then(() => {
@@ -203,11 +200,11 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
               // scroll(animation) links an existing animation's progress
               // directly to the page scroll position — no callback needed.
               // The bar goes from scaleX:0 to scaleX:1 as the page scrolls.
-              scroll(animate("#scroll-bar", { scaleX: [0, 1] }));
+              scroll(animate(`#scroll-bar${options.idSuffix}`, { scaleX: [0, 1] }));
 
               // ── 2. Section header entrance ──────────────────────────────
               animate(
-                "#animated-header",
+                `#animated-header${options.idSuffix}`,
                 { opacity: [0, 1], y: [-30, 0] },
                 { duration: options.animationDuration, easing: "ease-out" }
               );
@@ -215,7 +212,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
               // ── 3. Morphing headline ─────────────────────────────────────
               // animate() returns an object with a `.finished` Promise.
               // Chain .finished calls to sequence animations without nesting.
-              const morphEl = document.getElementById("morph-word");
+              const morphEl = document.getElementById(`morph-word${options.idSuffix}`);
               const words: string[] = options.words ?? [];
               let wordIndex = 0;
 
@@ -251,10 +248,10 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
               // stagger(0.12) adds 0 / 0.12 / 0.24s delays across the 3 cards.
               // spring easing gives a natural overshoot — feels physical.
               inView(
-                "#cards-grid",
+                `#cards-grid${options.idSuffix}`,
                 () => {
                   animate(
-                    ".tilt-card",
+                    `#cards-grid${options.idSuffix} .tilt-card`,
                     { opacity: [0, 1], y: [70, 0], scale: [0.86, 1] },
                     {
                       delay: stagger(0.13),
@@ -269,7 +266,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
               // rotateX/rotateY require the parent to have perspective set.
               // The grid parent has perspective: 1200px in JSX.
               // spring on mouseleave snaps back with a satisfying overshoot.
-              const tiltCards = document.querySelectorAll<HTMLElement>(".tilt-card");
+              const tiltCards = document.querySelectorAll<HTMLElement>(`#cards-grid${options.idSuffix} .tilt-card`);
 
               tiltCards.forEach((card) => {
                 card.addEventListener("mousemove", (e: MouseEvent) => {
@@ -313,9 +310,9 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
               // The magnetic zone (padding: 3rem around the button) is the
               // invisible hit area. Mouse entering it pulls the button.
               // Strength: 35% of cursor offset. Springs back on leave.
-              const zone  = document.getElementById("magnetic-zone");
-              const btn   = document.getElementById("magnetic-btn");
-              const arrow = document.getElementById("btn-arrow");
+              const zone  = document.getElementById(`magnetic-zone${options.idSuffix}`);
+              const btn   = document.getElementById(`magnetic-btn${options.idSuffix}`);
+              const arrow = document.getElementById(`btn-arrow${options.idSuffix}`);
 
               if (zone && btn) {
                 zone.addEventListener("mousemove", (e: MouseEvent) => {
@@ -342,8 +339,8 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
               // ── 7. Background orbs drift toward cursor ──────────────────
               // Long duration + ease-out = slow, lazy drift. The two orbs
               // move in opposite directions so they cross as the cursor moves.
-              const orb1 = document.getElementById("orb-1");
-              const orb2 = document.getElementById("orb-2");
+              const orb1 = document.getElementById(`orb-1${options.idSuffix}`);
+              const orb2 = document.getElementById(`orb-2${options.idSuffix}`);
 
               document.addEventListener("mousemove", (e: MouseEvent) => {
                 const nx = e.clientX / window.innerWidth;   // 0 → 1

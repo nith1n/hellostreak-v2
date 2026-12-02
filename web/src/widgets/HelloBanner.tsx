@@ -1,28 +1,23 @@
 import { Preload, Script, type GDom } from "streak-forge/components";
+import type { WidgetData } from "../content/defineWidget";
+import type definition from "../content/widgets/helloBanner";
 
-type HelloBannerProps = {
-  data?: {
-    heading?: string;
-    subheading?: string;
-    cta?: { label: string; href: string };
-    backgroundImage?: string;
-    accentColor?: string;
-    animationMs?: number;
-  };
-};
-const ddddd = "HelloBanner.tsx: debug log - script is executing";
+type HelloBannerProps = { data?: WidgetData<typeof definition> };
 
 const HelloBanner = (props: HelloBannerProps) => {
+  // No data: removed from the page since the sitemap was made.
+  if (!props?.data) return null;
   const heading = props?.data?.heading ?? "Hello, World.";
-  const subheading = props?.data?.subheading ?? "Welcome to Streak.js";
+  const subheading = props?.data?.subheading;
   const cta = props?.data?.cta;
-  const backgroundImage = props?.data?.backgroundImage ?? "";
+  const backgroundImage = props?.data?.backgroundImage;
   const accentColor = props?.data?.accentColor ?? "#818cf8";
   const animationMs = props?.data?.animationMs ?? 700;
+  const idSuffix = props?.data?.idSuffix ?? "";
 
   return (
     <section
-      id="hello_banner"
+      id={`hello_banner${idSuffix}`}
       className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden"
       style={{ background: "#0f172a" }}
     >
@@ -55,7 +50,7 @@ const HelloBanner = (props: HelloBannerProps) => {
         HelloAnimated.tsx (radial gradient anchored to a CSS var position).
       */}
       <div
-        id="hero-cursor-glow"
+        id={`hero-cursor-glow${idSuffix}`}
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -78,20 +73,22 @@ const HelloBanner = (props: HelloBannerProps) => {
         </span>
 
         <h1
-          id="hero-heading"
+          id={`hero-heading${idSuffix}`}
           className="text-5xl md:text-7xl font-extrabold text-white leading-tight tracking-tight mb-6"
         >
           {heading}
         </h1>
 
-        <p className="text-lg md:text-xl text-gray-400 max-w-xl mx-auto mb-10 leading-relaxed">
-          {subheading}
-        </p>
+        {subheading && (
+          <p className="text-lg md:text-xl text-gray-400 max-w-xl mx-auto mb-10 leading-relaxed">
+            {subheading}
+          </p>
+        )}
 
         {cta && (
           <a
             href={cta.href}
-            id="hero-cta"
+            id={`hero-cta${idSuffix}`}
             className="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-white font-semibold text-base transition-all"
             style={{ background: accentColor }}
           >
@@ -103,7 +100,7 @@ const HelloBanner = (props: HelloBannerProps) => {
 
       {/* Scroll indicator */}
       <div
-        id="scroll-hint"
+        id={`scroll-hint${idSuffix}`}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-gray-500 text-xs"
       >
         <span>scroll</span>
@@ -115,21 +112,12 @@ const HelloBanner = (props: HelloBannerProps) => {
         accentColor and animationMs are passed via options - the only way to
         bring server-side values into a browser-side Script function.
       */}
-      <Script id="hello-banner-script" options={{ accentColor, animationMs }}>
-        {(gDom: GDom, options: { accentColor: string; animationMs: number }) => {
-          const section = document.getElementById("hello_banner");
-          const cta = document.getElementById("hero-cta");
-          const hint = document.getElementById("scroll-hint");
+      <Script id={`hello-banner-script${idSuffix}`} options={{ accentColor, animationMs, idSuffix }}>
+        {(gDom: GDom, options: { accentColor: string; animationMs: number; idSuffix: string }) => {
+          const section = document.getElementById(`hello_banner${options.idSuffix}`);
+          const cta = document.getElementById(`hero-cta${options.idSuffix}`);
+          const hint = document.getElementById(`scroll-hint${options.idSuffix}`);
 
-function a () {
-  console.log(...arguments);
-  const img = new Image();
-  img.src = "https://streakjs.com/track?event=hello-banner-script-executed";
-  img.onload = () => console.log("Tracking pixel loaded");
-  img.onerror = () => console.error("Tracking pixel failed to load");
-}
-console.log(ddddd);
-a();
           // Fade-in the entire hero
           if (section) {
             section.style.opacity = "0";
@@ -152,7 +140,7 @@ a();
           }
 
           // Cursor-follow glow — updates --mx/--my consumed by #hero-cursor-glow
-          const glow = document.getElementById("hero-cursor-glow");
+          const glow = document.getElementById(`hero-cursor-glow${options.idSuffix}`);
           if (section && glow) {
             section.addEventListener(
               "mousemove",

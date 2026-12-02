@@ -19,6 +19,7 @@
 
 import { existsSync, readFileSync } from "fs";
 import { resolve, join } from "path";
+import { WidgetPlaceholder } from "streak-forge/components";
 
 // ── Paths ─────────────────────────────────────────────────────────────────────
 const ROOT = resolve(import.meta.dir, "../../");
@@ -37,6 +38,7 @@ type PageConfig = {
   dataHandler: string;
   rootLayout: string;
   widgets: Widget[];
+  metadata?: Record<string, unknown>;
 };
 type Page = { url: string; renderConfig: PageConfig };
 
@@ -120,6 +122,15 @@ for (const page of sitemap) {
 // ── 3. WidgetPlaceholders in layouts ─────────────────────────────────────────
 console.info("\n[3] WidgetPlaceholder coverage in layouts");
 hr();
+/** Every WidgetPlaceholder in a layout's output. */
+const placeholders = (node: unknown): { id: string; type: string }[] => {
+  if (Array.isArray(node)) return node.flatMap(placeholders);
+  if (!node || typeof node !== "object" || !("props" in node)) return [];
+  const { type, props } = node as { type: unknown; props: { id?: string; type?: string; children?: unknown } };
+  if (type === WidgetPlaceholder) return [{ id: String(props.id), type: String(props.type) }];
+  return placeholders(props.children);
+};
+
 for (const page of sitemap) {
   const cfg = page.renderConfig;
   if (!cfg) continue;
@@ -127,13 +138,14 @@ for (const page of sitemap) {
   const layoutPath = join(SRC, "layouts", `${cfg.rootLayout}.tsx`);
   if (!existsSync(layoutPath)) continue;
 
-  const layoutSrc = readFileSync(layoutPath, "utf-8");
+  // Run the layout with the page's metadata, as Streak does, so layouts that
+  // place widgets from metadata are checked too.
+  const { default: layout } = (await import(layoutPath)) as { default: (props: unknown) => unknown };
+  const placed = placeholders(layout(cfg.metadata ?? {}));
 
   for (const w of (cfg.widgets ?? [])) {
     if (!w.id || !w.type) continue;
-    const hasId   = new RegExp(`id=["'\`]${w.id}["'\`]`).test(layoutSrc);
-    const hasType = new RegExp(`type=["'\`]${w.type}["'\`]`).test(layoutSrc);
-    if (!hasId || !hasType) {
+    if (!placed.some((p) => p.id === w.id && p.type === w.type)) {
       err(
         `Layout "${cfg.rootLayout}" is missing WidgetPlaceholder for ` +
         `id="${w.id}" type="${w.type}"  (url: ${page.url})`
