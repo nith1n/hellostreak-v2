@@ -9,7 +9,9 @@
     "deploy": "sanity deploy",
     "deploy-graphql": "sanity graphql deploy",
     "dev": "sanity dev",
-    "start": "sanity start"
+    "start": "sanity start",
+    "reset": "sanity exec scripts/reset.ts --with-user-token --",
+    "test": "bun test"
   },
   "keywords": [
     "sanity"
@@ -23,6 +25,7 @@
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^7",
+    "@types/bun": "^1.4.0",
     "@types/react": "^19.2.14",
     "eslint": "^10.8.1",
     "prettier": "^3.5",
