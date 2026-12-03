@@ -1,0 +1,28 @@
+// Data for list pages: Home and the pages made in the CMS. The sitemap's metadata names the page
+// (pageName: "home", or the CMS document's id) and the widgets the layout has places for.
+import { slotsOf, type ListPageMetadata } from "../lib/listPageSitemap";
+import { siteCommon, type CommonData } from "../lib/siteCommon";
+import { getPage } from "../source";
+
+const getListPageData = async (metadata?: Partial<ListPageMetadata>, { common }: { common?: CommonData } = {}) => {
+  const name = metadata?.pageName ?? "home";
+  const found = await getPage(name);
+  if (!found) console.warn(`[ListPageHandler] "${name}" is not published: run "bun run sitemap" to leave it out`);
+  const page = found ?? { head: {}, widgets: [] };
+
+  // The layout only has places for the widgets the sitemap was made with.
+  if (found && JSON.stringify(slotsOf(page)) !== JSON.stringify(metadata?.widgets ?? [])) {
+    console.warn(`[ListPageHandler] "${name}"'s widgets have changed: run "bun run sitemap" to show them`);
+  }
+
+  return {
+    ...Object.fromEntries(page.widgets.map(({ id, data }) => [id, data])),
+    common: siteCommon(common),
+    PageHead: page.head,
+    HelloNav: { streakCount: 128 },
+    HelloFooter: {},
+    status: 200,
+  };
+};
+
+export default getListPageData;

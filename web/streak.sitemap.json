@@ -33,8 +33,8 @@
           }
         ]
       },
-      "dataHandler": "HomePageHandler",
-      "rootLayout": "HomeLayout",
+      "dataHandler": "ListPageHandler",
+      "rootLayout": "ListPageLayout",
       "widgets": [
         {
           "id": "PageHead",

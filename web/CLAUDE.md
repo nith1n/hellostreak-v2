@@ -69,8 +69,8 @@ Build output: `out/<renderId>/index.html` — complete, self-contained static HT
 | File | Purpose |
 |---|---|
 | `streak.sitemap.json` | Page registry — add/modify pages here |
-| `src/handlers/HomePageHandler.ts` | Data for `/`: page head and widget list from `src/source.ts` |
-| `src/layouts/HomeLayout.tsx` | Layout for `/`: places the widget list from the sitemap's metadata |
+| `src/handlers/ListPageHandler.ts` | Data for `/` and pages made in the CMS: page head and widget list from `src/source.ts` |
+| `src/layouts/ListPageLayout.tsx` | Layout for `/` and pages made in the CMS: places the widget list from the sitemap's metadata |
 | `src/handlers/HomeDataHandler.ts` | Data for `/docs` and `/about` (content from code only) |
 | `src/layouts/MainLayout.tsx` | Layout for `/docs` and `/about`, with fixed WidgetPlaceholder slots |
 | `src/content/` | Widget field definitions (`widgets/`), page content in code (`home.ts`), the list of those pages (`pages.ts`), and the header and footer (`header.ts`, `footer.ts`) |

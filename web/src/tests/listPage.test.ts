@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { WidgetPlaceholder } from "streak-forge/components";
 import { listPage } from "../content/definePage";
 import { home } from "../content/home";
-import HomeLayout from "../layouts/HomeLayout";
+import ListPageLayout from "../layouts/ListPageLayout";
 import { sitemapWidgets, slotsOf } from "../lib/listPageSitemap";
 
 const placeholders = (node: unknown): string[] => {
@@ -13,7 +13,7 @@ const placeholders = (node: unknown): string[] => {
   return placeholders(props.children);
 };
 
-describe("home page list", () => {
+describe("list pages", () => {
   test("in code: page head apart, the other widgets in written order", () => {
     const page = listPage(home);
     expect(page.head).toEqual(home.PageHead.data);
@@ -36,12 +36,12 @@ describe("home page list", () => {
 
   test("the layout places the widgets it is given, in order", () => {
     const slots = slotsOf(listPage(home));
-    expect(placeholders(HomeLayout({ widgets: slots }))).toEqual([
+    expect(placeholders(ListPageLayout({ widgets: slots }))).toEqual([
       "PageHead",
       "HelloNav",
       ...slots.map(({ id }) => id),
       "HelloFooter",
     ]);
-    expect(placeholders(HomeLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter"]);
+    expect(placeholders(ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter"]);
   });
 });

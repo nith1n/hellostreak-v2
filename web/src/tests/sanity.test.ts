@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { home } from "../content/home";
 import { definePage, listPage, use } from "../content/definePage";
 import getHomeData from "../handlers/HomeDataHandler";
-import getHomePage from "../handlers/HomePageHandler";
+import getListPageData from "../handlers/ListPageHandler";
 import { footer } from "../content/footer";
 import { header } from "../content/header";
 import getCommonData from "../handlers/CommonHandler";
-import { getHeaderAndFooter, getListPage } from "../source";
+import { getHeaderAndFooter, getListPage, getPage } from "../source";
 
 const ENV = ["SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
 const saved = ENV.map((name) => process.env[name]);
@@ -129,7 +129,7 @@ describe("Sanity's widget list", () => {
 describe("handlers", () => {
   test("/ reads Sanity; docs and about don't", async () => {
     respond({ pageHead, widgets: [{ _key: "b", _type: "helloBanner", heading: "CMS" }] });
-    const homeData = (await getHomePage({ widgets: [{ id: "b", type: "HelloBanner" }] })) as Record<string, unknown>;
+    const homeData = (await getListPageData({ pageName: "home", widgets: [{ id: "b", type: "HelloBanner" }] })) as Record<string, unknown>;
     expect(homeData.b).toEqual({ heading: "CMS" });
     expect(homeData.PageHead).toEqual({ title: "CMS", description: "CMS" });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -140,7 +140,7 @@ describe("handlers", () => {
 
   test("/ warns when the list no longer matches the sitemap", async () => {
     respond({ pageHead, widgets: [] });
-    await getHomePage({ widgets: [{ id: "b", type: "HelloBanner" }] });
+    await getListPageData({ pageName: "home", widgets: [{ id: "b", type: "HelloBanner" }] });
     expect(warn).toHaveBeenCalledTimes(1);
   });
 });
@@ -198,5 +198,57 @@ describe("the header and footer", () => {
   test("CommonHandler passes them on", async () => {
     respond([cmsHeader, cmsFooter]);
     expect((await getCommonData()).footer.tagline).toBe("CMS tagline");
+  });
+});
+
+describe("pages made in the CMS", () => {
+  const cmsPage = {
+    _id: "abc-123",
+    _type: "page",
+    title: "Pricing",
+    description: "What it costs",
+    slug: { _type: "slug", current: "pricing" },
+    widgets: [{ _key: "b", _type: "helloBanner", heading: "Plans" }, { _key: "b2", _type: "helloBanner", heading: "More" }],
+  };
+
+  test("are read by document id, with their metadata as the page head", async () => {
+    respond(cmsPage);
+    const page = await getPage("abc-123");
+    expect(page?.head).toEqual({ title: "Pricing", description: "What it costs" });
+    expect(page?.widgets.map(({ id, data }) => [id, data])).toEqual([
+      ["b", { heading: "Plans" }],
+      ["b2", { heading: "More", idSuffix: "-b2" }],
+    ]);
+    expect(new URL(String(fetchSpy.mock.calls[0]?.[0])).searchParams.get("$id")).toBe('"abc-123"');
+  });
+
+  test("a new page with no widgets yet is empty, with nothing from code", async () => {
+    respond({ _id: "new", _type: "page", title: "New" });
+    expect(await getPage("new")).toEqual({ head: { title: "New" }, widgets: [] });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  test("don't exist without Sanity", async () => {
+    delete process.env.SANITY_PROJECT_ID;
+    expect(await getPage("abc-123")).toBeUndefined();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  test("the handler renders one from the sitemap's pageName", async () => {
+    respond(cmsPage);
+    const data = (await getListPageData({
+      pageName: "abc-123",
+      widgets: [{ id: "b", type: "HelloBanner" }, { id: "b2", type: "HelloBanner" }],
+    })) as Record<string, unknown>;
+    expect(data.PageHead).toEqual({ title: "Pricing", description: "What it costs" });
+    expect(data.b2).toEqual({ heading: "More", idSuffix: "-b2" });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  test("the handler warns about a page that is no longer published", async () => {
+    respond(null);
+    const data = (await getListPageData({ pageName: "gone", widgets: [] })) as Record<string, unknown>;
+    expect(data.PageHead).toEqual({});
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });

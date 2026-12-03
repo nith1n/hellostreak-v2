@@ -2,8 +2,9 @@ import { WidgetPlaceholder } from "streak-forge/components";
 import type { ListPageMetadata } from "../lib/listPageSitemap";
 
 // Streak renders the layout with the sitemap entry's metadata as props:
-// metadata.widgets is the home page's widget list, in order (see `bun run sitemap`).
-const HomeLayout = (props: Partial<ListPageMetadata>) => (
+// metadata.widgets is the page's widget list, in order (see `bun run sitemap`).
+// Home and every page made in the CMS use it.
+const ListPageLayout = (props: Partial<ListPageMetadata>) => (
   <html dir="ltr" lang="en">
     <head>
       <WidgetPlaceholder id="PageHead" type="PageHead" />
@@ -32,4 +33,4 @@ const HomeLayout = (props: Partial<ListPageMetadata>) => (
   </html>
 );
 
-export default HomeLayout;
+export default ListPageLayout;

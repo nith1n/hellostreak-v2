@@ -18,8 +18,8 @@ const slots = slotsOf(await getListPage("home", home));
 entry.renderConfig = {
   ...entry.renderConfig,
   metadata: { ...(entry.renderConfig.metadata as object), widgets: slots },
-  dataHandler: "HomePageHandler",
-  rootLayout: "HomeLayout",
+  dataHandler: "ListPageHandler",
+  rootLayout: "ListPageLayout",
   widgets: sitemapWidgets(slots),
 };
 

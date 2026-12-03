@@ -79,7 +79,8 @@ const toPlaced = (id: string, item: Raw): PlacedWidget[] => {
 export const getSanityListPage = async (id: string): Promise<Partial<ListPage> | undefined> => {
   const document = await fetchDocument(id);
   if (!document) return undefined;
-  const head = document.pageHead as Raw | undefined;
+  // Home has a page head; a page made in Sanity has its title and description in its metadata.
+  const head = (document._type === "page" ? document : document.pageHead) as Raw | undefined;
   const items = document.widgets as Raw[] | undefined;
   return {
     ...(head && { head: toData(widgets.pageHead.fields, head) }),

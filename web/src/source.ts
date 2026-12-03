@@ -2,6 +2,7 @@
 import { listPage, withIdSuffixes, type ListPage, type PageContent } from "./content/definePage";
 import { footer, footerDefinition, type FooterData } from "./content/footer";
 import { header, headerDefinition, type HeaderData } from "./content/header";
+import pages from "./content/pages";
 import { getSanityDocuments, getSanityListPage, isSanityConfigured } from "./sources/sanity";
 
 /**
@@ -15,6 +16,18 @@ export const getListPage = async (id: string, page: PageContent): Promise<ListPa
   if (cms && !cms.head) console.warn(`[source] "${id}" has no page head in the CMS, using the one in code`);
   if (cms && !cms.widgets) console.warn(`[source] "${id}" has no widget list in the CMS, using the widgets in code`);
   return { head: cms?.head ?? code.head, widgets: withIdSuffixes(cms?.widgets ?? code.widgets) };
+};
+
+/** A page made in the CMS, by its document id; undefined if it isn't published there. */
+export const getCmsPage = async (id: string): Promise<ListPage | undefined> => {
+  const cms = isSanityConfigured() ? await getSanityListPage(id) : undefined;
+  return cms && { head: cms.head ?? {}, widgets: withIdSuffixes(cms.widgets ?? []) };
+};
+
+/** Any list page by id: one with content in code (src/content/pages.ts), else one made in the CMS. */
+export const getPage = (id: string): Promise<ListPage | undefined> => {
+  const code = (pages as Record<string, PageContent>)[id];
+  return code ? getListPage(id, code) : getCmsPage(id);
 };
 
 /** The header and footer every page has. One the CMS doesn't have yet comes from code, with a warning. */

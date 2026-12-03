@@ -10,6 +10,8 @@ export interface Slot {
 
 /** What Streak passes to a list page's layout and handler. */
 export interface ListPageMetadata {
+  /** "home", or the id of a page made in the CMS. */
+  pageName: string;
   widgets: Slot[];
 }
 

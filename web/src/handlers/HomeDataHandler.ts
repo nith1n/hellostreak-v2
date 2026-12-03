@@ -52,7 +52,7 @@ const getHomeData = async (metadata?: Record<string, unknown>, { common }: { com
   // undefined for the home page.
   const page = isPageName(metadata?.pageName) ? PAGE_CONTENT[metadata.pageName] : undefined;
 
-  // "/" has its own handler (HomePageHandler). These pages start from the home page's content in code.
+  // "/" has its own handler (ListPageHandler). These pages start from the home page's content in code.
   const home = pageData(homePage);
 
   return {
