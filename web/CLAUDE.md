@@ -30,9 +30,11 @@ bun run dev:streak    # streak-forge dev only
 bun run css-dev       # Tailwind watch only
 
 # Build
-bun run build         # css-build + streak-forge pre-build  →  out/
+bun run sitemap       # write Home's widget list and the pages made in the CMS into streak.sitemap.json
+bun run build         # sitemap + css-build + streak-forge pre-build  →  .prebuild/
+bun run test-render   # render every page in the sitemap  →  out/<url>/<version>/raw-content.json
 
-# Preview build output  (serves out/ on http://localhost:8000)
+# Preview  (serves public/, then out/, on http://localhost:8000)
 bun run start
 
 # Validation — run these before every build
@@ -58,7 +60,8 @@ streak.sitemap.json              ← single source of truth for all pages
         └── widgets[]   ──►  src/widgets/*.tsx       stateless React; receive props.data
 ```
 
-Build output: `out/<renderId>/index.html` — complete, self-contained static HTML.
+`bun run build` bundles the app into `.prebuild/` for streak-forge's render step; `bun run test-render`
+runs that step locally and writes each page to `out/<url>/<version>/raw-content.json`.
 
 **Nothing renders at runtime.** The browser receives finished HTML.
 
@@ -68,7 +71,7 @@ Build output: `out/<renderId>/index.html` — complete, self-contained static HT
 
 | File | Purpose |
 |---|---|
-| `streak.sitemap.json` | Page registry — add/modify pages here |
+| `streak.sitemap.json` | Page registry. Pages in code are written here by hand; `bun run sitemap` writes Home's widgets and the pages made in the CMS |
 | `src/handlers/ListPageHandler.ts` | Data for `/` and pages made in the CMS: page head and widget list from `src/source.ts` |
 | `src/layouts/ListPageLayout.tsx` | Layout for `/` and pages made in the CMS: places the widget list from the sitemap's metadata |
 | `src/handlers/HomeDataHandler.ts` | Data for `/docs` and `/about` (content from code only) |
@@ -102,8 +105,10 @@ Build output: `out/<renderId>/index.html` — complete, self-contained static HT
 - Home's widgets are a list in Sanity: editors add, remove and reorder them. Once Home is
   published, Sanity's list decides what is on the page. There are no default values in Sanity.
 - Editors can also create pages in Sanity (Pages in Studio): metadata, a URL and a widget list, like
-  Home. They have no content in code, and can't use the URLs in `src/content/codePages.ts`. Their
-  sitemap entries have renderIds starting with `page-`.
+  Home. They have no content in code, and can't use the URLs in `src/content/codePages.ts` (keep it
+  in step with the pages in code; a test checks it). Their sitemap entries have renderIds starting
+  with `page-`. Before committing, run `SANITY_PROJECT_ID= bun run sitemap` so pages that exist only
+  in one dataset stay out of git.
 - After pages or their widgets change, run `bun run sitemap` (`bun run build` runs it). It adds
   published pages and removes ones that are gone. The dev server picks up the new sitemap; until
   then the handler warns that the widgets have changed.

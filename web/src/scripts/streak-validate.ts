@@ -9,6 +9,7 @@
  *   4. Every sitemap widget has a WidgetPlaceholder in its layout
  *   5. Handler source conventions (export default, status: 200)
  *   6. Widget source conventions (export default, optional-chaining on data)
+ *   7. Local asset paths in handlers exist in public/
  *
  * Exit code 0 = pass  |  Exit code 1 = one or more errors
  *

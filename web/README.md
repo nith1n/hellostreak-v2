@@ -49,10 +49,12 @@ bun run dev:streak    # streak-forge dev server only
 bun run css-dev       # Tailwind CSS watch only
 
 # Production build
-bun run build         # compile CSS + streak-forge pre-build  →  out/
+bun run sitemap       # write Home's widgets and the CMS pages into streak.sitemap.json
+bun run build         # sitemap + compile CSS + streak-forge pre-build  →  .prebuild/
+bun run test-render   # render every page  →  out/
 
-# Preview the build
-bun run start         # serve on http://localhost:8000 with real Cache-Control (see below)
+# Preview
+bun run start         # serve public/ and out/ on http://localhost:8000 with real Cache-Control (see below)
 
 # Quality checks  (run all three before every build)
 bun run validate      # structural: sitemap ↔ file system consistency
@@ -70,40 +72,48 @@ bun test --watch      # watch mode
 ## Project structure
 
 ```
-hello-streak-app/
-├── streak.sitemap.json          # page registry — source of truth for all pages
+web/
+├── streak.sitemap.json          # page registry: pages in code by hand, Home's widgets and CMS pages by `bun run sitemap`
 ├── package.json
 ├── tsconfig.json
-├── src/common/styles/input.css  (Tailwind v4 CSS-first config)
 ├── eslint.config.js             # ESLint 9 flat config + inline Streak plugin
+├── .env.example                 # copy to .env.local to read content from Sanity
 │
 ├── src/
+│   ├── content/                 # content in code; Studio loads these files too
+│   │   ├── widgets/             # each content widget's fields (Studio builds its schema from them)
+│   │   ├── home.ts              # Home's content in code: the starting content and widget order
+│   │   ├── pages.ts             # every page with content in code, by CMS document id
+│   │   ├── header.ts, footer.ts # the header and footer: their fields and content in code
+│   │   └── codePages.ts         # URLs of the pages in code, which CMS pages can't use
+│   ├── source.ts                # where content comes from: Sanity if configured and published, else code
+│   ├── sources/sanity.ts        # the only code that knows about Sanity
 │   ├── handlers/
-│   │   ├── HomeDataHandler.ts   # async data provider — shared by "/", "/docs", "/about"
-│   │   ├── CommonHandler.ts     # once-per-build shared data (branding, nav links)
+│   │   ├── ListPageHandler.ts   # data for "/" and the pages made in Sanity
+│   │   ├── HomeDataHandler.ts   # data for "/docs" and "/about" (content in code only)
+│   │   ├── CommonHandler.ts     # once-per-build shared data: the header and footer
 │   │   └── Middleware.ts        # route resolution hook ("/dynamic/test" -> "/" demo)
 │   ├── layouts/
-│   │   └── MainLayout.tsx       # full <html> layout with WidgetPlaceholder slots
+│   │   ├── ListPageLayout.tsx   # places a page's widget list from the sitemap's metadata
+│   │   └── MainLayout.tsx       # fixed WidgetPlaceholder slots, for "/docs" and "/about"
+│   ├── lib/                     # sitemap entries for list pages, shared header/footer data
 │   ├── widgets/
 │   │   ├── PageHead.tsx         # <head> content — title, meta, stylesheet link
-│   │   ├── HelloNav.tsx         # navigation bar (Script for mobile menu + streak badge)
+│   │   ├── HelloNav.tsx         # header (Script for mobile menu + streak badge)
 │   │   ├── HelloBanner.tsx      # hero section (Preload of the hero image + Script)
 │   │   ├── HelloFeatures.tsx    # feature cards (Dynamic + Script)
 │   │   ├── HelloTerminal.tsx    # typewriter build-pipeline demo (Script)
 │   │   ├── HelloAnimated.tsx    # Motion.js animations (loadPackage)
 │   │   ├── HelloMessage.tsx     # testimonial / quote (Dynamic + Script)
-│   │   └── HelloFooter.tsx      # site footer
+│   │   ├── HelloDynamicScript.tsx # Dynamic panel loaded on click
+│   │   └── HelloFooter.tsx      # footer
 │   ├── scripts/
+│   │   ├── generate-sitemap.ts  # bun run sitemap
 │   │   ├── streak-validate.ts   # structural validator (bun run validate)
-│   │   └── test-render.ts       # exercises the render() API directly (bun run test-render)
+│   │   └── test-render.ts       # renders every page into out/ (bun run test-render)
 │   ├── common/styles/
 │   │   └── input.css            # Tailwind entry point
-│   └── tests/
-│       ├── HomeDataHandler.test.ts
-│       ├── CommonHandler.test.ts
-│       ├── Middleware.test.ts
-│       ├── streakComponents.test.ts   # Script "options" bridge coverage
-│       └── widgets.test.ts
+│   └── tests/                   # handlers, widgets, sitemap, and reading Sanity (with fetch mocked)
 │
 ├── public/
 │   ├── images/streak-logo.svg
@@ -111,10 +121,23 @@ hello-streak-app/
 │
 ├── server.py                    # local preview server with real Cache-Control (see below)
 │
-└── out/                         # build output (gitignored)
-    └── <version>/
-        └── raw-content.json
+├── .prebuild/                   # bun run build output (gitignored)
+└── out/                         # bun run test-render output (gitignored)
+    └── <url>/<version>/raw-content.json
 ```
+
+## Content and Sanity
+
+Pages are defined in code, and their content in code is the starting point that Sanity can
+replace. In Sanity Studio (`../studio`), editors can:
+
+- add, remove, reorder and repeat Home's widgets;
+- edit the header and footer;
+- create new pages, each with metadata, a URL and a widget list, like Home.
+
+`/docs` and `/about` stay in code. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` in `.env.local`
+to read from Sanity; without them everything comes from code. After content changes in Sanity,
+run `bun run sitemap` (`bun run build` runs it). See `CLAUDE.md` for the details.
 
 ---
 
@@ -123,16 +146,16 @@ hello-streak-app/
 ```
 streak.sitemap.json
        │
-       ├── dataHandler ──►  HomeDataHandler.ts   runs once at build time
+       ├── dataHandler ──►  src/handlers/*.ts     runs once per page at build time
        │                    returns { status: 200, PageHead: {...}, HelloBanner: {...}, ... }
        │
-       ├── rootLayout  ──►  MainLayout.tsx        full <html> doc with WidgetPlaceholder slots
+       ├── rootLayout  ──►  src/layouts/*.tsx     full <html> doc with WidgetPlaceholder slots
        │
        └── widgets[]   ──►  src/widgets/*.tsx     each receives { data: handlerData[widgetId] }
                             rendered to HTML strings, injected into layout slots
 ```
 
-**Build output:** `out/homeRenderId/index.html` — a complete, self-contained static HTML file. Nothing renders at runtime; the browser receives finished HTML.
+**Output:** `bun run test-render` writes each page to `out/<url>/<version>/raw-content.json`, with its finished HTML. Nothing renders at runtime; the browser receives finished HTML.
 
 ---
 
@@ -312,7 +335,8 @@ Test files live in `src/tests/`. The pattern is to test handler data shape and i
 
 - **Streak.js / streak-forge** — static site generator
 - **Bun** — runtime, package manager, test runner
-- **TailwindCSS v3** — utility-first CSS
+- **TailwindCSS v4** — utility-first CSS
+- **Sanity** — content editing (Studio in `../studio`)
 - **TypeScript** — strict mode
 - **ESLint 9** — flat config with inline Streak plugin
 - **Motion.js** — animation library (loaded via Web Worker)

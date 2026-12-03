@@ -1,4 +1,4 @@
-// Data only: Studio builds the Home document from this file.
+// Data only: the reset command in studio builds the Home document from this file.
 import { definePage } from "./definePage";
 
 export const home = definePage({

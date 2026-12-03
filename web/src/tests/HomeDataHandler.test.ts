@@ -184,7 +184,7 @@ describe("HomeDataHandler — HelloMessage", () => {
 describe("HomeDataHandler — HelloFooter", () => {
   test("logo and year live in common (not HelloFooter widget data)", () => {
     expect((data.HelloFooter as Record<string, unknown>).year).toBeUndefined();
-    expect((data.HelloFooter as Record<string, unknown>).logoSrc).toBeUndefined();
+    expect((data.HelloFooter as Record<string, unknown>).logo).toBeUndefined();
     expect(data.common.year).toBe(new Date().getFullYear());
     expect(typeof data.common.footer.logo).toBe("string");
   });

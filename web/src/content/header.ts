@@ -1,5 +1,5 @@
 // The site header (HelloNav) on every page: its fields, and its content in code.
-// Data only: Studio builds the Header document from this file.
+// Data only: Studio builds the Header schema, and its reset command the Header document, from this file.
 import { defineWidget, type Data } from "./defineWidget";
 
 export const headerDefinition = defineWidget({

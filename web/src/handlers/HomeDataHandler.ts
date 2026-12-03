@@ -1,5 +1,5 @@
 // ─── Data Handler ─────────────────────────────────────────────────────────────
-// Default-exported async function. Each key must match a widget "type" in the
+// Default-exported async function. Each key must match a widget "id" in the
 // sitemap. Streak passes { data: value } to the matching widget as props.
 // ─────────────────────────────────────────────────────────────────────────────
 
