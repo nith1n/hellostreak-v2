@@ -1,4 +1,4 @@
-// Data for "/": the home page's head and widget list from src/source.ts, plus nav and footer.
+// Data for "/": the home page's head and widget list from src/source.ts, plus header and footer.
 import { home } from "../content/home";
 import { slotsOf, type ListPageMetadata } from "../lib/listPageSitemap";
 import { siteCommon, type CommonData } from "../lib/siteCommon";

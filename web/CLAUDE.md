@@ -73,7 +73,7 @@ Build output: `out/<renderId>/index.html` — complete, self-contained static HT
 | `src/layouts/HomeLayout.tsx` | Layout for `/`: places the widget list from the sitemap's metadata |
 | `src/handlers/HomeDataHandler.ts` | Data for `/docs` and `/about` (content from code only) |
 | `src/layouts/MainLayout.tsx` | Layout for `/docs` and `/about`, with fixed WidgetPlaceholder slots |
-| `src/content/` | Widget field definitions (`widgets/`), page content in code (`home.ts`) and the list of those pages (`pages.ts`) |
+| `src/content/` | Widget field definitions (`widgets/`), page content in code (`home.ts`), the list of those pages (`pages.ts`), and the header and footer (`header.ts`, `footer.ts`) |
 | `src/source.ts`, `src/sources/sanity.ts` | Where content comes from: Sanity if configured and published, else code |
 | `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the home widget list into `streak.sitemap.json` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |
@@ -92,6 +92,8 @@ Build output: `out/<renderId>/index.html` — complete, self-contained static HT
 - `src/content/home.ts` is the home page's content in code: the initial content and widget order.
   Every page with content in code is listed in `src/content/pages.ts`; its name there is its
   document id in the CMS.
+- The header and footer content is in code in `src/content/header.ts` and `src/content/footer.ts`.
+  `CommonHandler` passes it to every page, and HelloNav and HelloFooter read it from `props.common`.
 - To put pages in Sanity back to their content in code, run in `studio`:
   `bun run reset home` (writes drafts), `bun run reset home about --publish`, or `bun run reset all`.
   It replaces what editors changed.

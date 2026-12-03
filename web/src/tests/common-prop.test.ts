@@ -3,7 +3,7 @@
  *
  * HomeDataHandler returns a `common` key — Streak passes this as props.common
  * to every widget on the page, giving all widgets access to shared data
- * (branding, nav, year) without repeating it in each widget's own key.
+ * (header, footer, year) without repeating it in each widget's own key.
  *
  * Run with:  bun test
  */
@@ -26,22 +26,14 @@ describe("HomeDataHandler — common key shape", () => {
     expect(data).toHaveProperty("common");
   });
 
-  test("common.branding has logoSrc, logoAlt, tagline", () => {
-    expect(typeof data.common.branding.logoSrc).toBe("string");
-    expect(data.common.branding.logoSrc.length).toBeGreaterThan(0);
-    expect(typeof data.common.branding.logoAlt).toBe("string");
-    expect(data.common.branding.logoAlt.length).toBeGreaterThan(0);
-    expect(typeof data.common.branding.tagline).toBe("string");
-    expect(data.common.branding.tagline.length).toBeGreaterThan(0);
+  test("common has the header and footer", () => {
+    expect(data.common.header.logo).toBeTruthy();
+    expect(data.common.footer.tagline).toBeTruthy();
   });
 
-  test("common.nav.links has at least one entry", () => {
-    expect(Array.isArray(data.common.nav.links)).toBe(true);
-    expect(data.common.nav.links.length).toBeGreaterThan(0);
-  });
-
-  test("every common nav link has label and href", () => {
-    for (const link of data.common.nav.links) {
+  test("every header link has label and href", () => {
+    expect(data.common.header.links?.length).toBeGreaterThan(0);
+    for (const link of data.common.header.links ?? []) {
       expect(typeof link.label).toBe("string");
       expect(typeof link.href).toBe("string");
     }
@@ -54,10 +46,14 @@ describe("HomeDataHandler — common key shape", () => {
 
 // ─── HelloNav reads from props.common ────────────────────────────────────────
 
-describe("HelloNav — reads branding and nav from props.common", () => {
+describe("HelloNav — reads the header from props.common", () => {
   const common = {
-    branding: { logoSrc: "/logo.svg", logoAlt: "TestApp" },
-    nav: { links: [{ label: "Home", href: "/" }, { label: "Docs", href: "/docs" }] },
+    header: {
+      logo: "/logo.svg",
+      logoAlt: "TestApp",
+      links: [{ id: "home", label: "Home", href: "/" }, { id: "docs", label: "Docs", href: "/docs" }],
+      cta: { label: "Star", href: "#" },
+    },
   };
 
   test("does not throw when only common is provided (no data)", () => {
@@ -75,9 +71,9 @@ describe("HelloNav — reads branding and nav from props.common", () => {
 
 // ─── HelloFooter reads from props.common ─────────────────────────────────────
 
-describe("HelloFooter — reads branding and year from props.common", () => {
+describe("HelloFooter — reads the footer and year from props.common", () => {
   const common = {
-    branding: { logoSrc: "/logo.svg", logoAlt: "TestApp", tagline: "Fast sites." },
+    footer: { logo: "/logo.svg", logoAlt: "TestApp", tagline: "Fast sites.", copyright: "© {year} Test." },
     year: 2026,
   };
 
@@ -97,19 +93,12 @@ describe("HelloFooter — reads branding and year from props.common", () => {
 // ─── common is stable across page variants ───────────────────────────────────
 
 describe("HomeDataHandler — common is consistent across page variants", () => {
-  test("all page variants return the same branding", async () => {
+  test("all page variants return the same header and footer", async () => {
     const home  = await getHomeData({ pageName: "home" });
     const docs  = await getHomeData({ pageName: "docs" });
     const about = await getHomeData({ pageName: "about" });
 
-    expect(home.common.branding).toEqual(docs.common.branding);
-    expect(home.common.branding).toEqual(about.common.branding);
-  });
-
-  test("all page variants return the same nav links", async () => {
-    const home  = await getHomeData({ pageName: "home" });
-    const docs  = await getHomeData({ pageName: "docs" });
-
-    expect(home.common.nav.links).toEqual(docs.common.nav.links);
+    expect(home.common).toEqual(docs.common);
+    expect(home.common).toEqual(about.common);
   });
 });

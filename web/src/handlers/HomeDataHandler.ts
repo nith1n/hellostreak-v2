@@ -62,7 +62,7 @@ const getHomeData = async (metadata?: Record<string, unknown>, { common }: { com
     common: siteCommon(common),
 
     HelloNav: {
-      // Only widget-specific data stays here; branding/nav come via props.common.
+      // Only widget-specific data stays here; the header comes via props.common.
       streakCount: 128,
     },
 

@@ -6,6 +6,8 @@
  */
 
 import { describe, test, expect, beforeAll } from "bun:test";
+import { footer } from "../content/footer";
+import { header } from "../content/header";
 import getCommonData from "../handlers/CommonHandler";
 
 let data: Awaited<ReturnType<typeof getCommonData>>;
@@ -14,30 +16,24 @@ beforeAll(async () => {
   data = await getCommonData();
 });
 
-describe("CommonHandler — branding", () => {
-  test("logoSrc is a non-empty string", () => {
-    expect(data.branding.logoSrc).toBeTruthy();
-    expect(typeof data.branding.logoSrc).toBe("string");
+describe("CommonHandler", () => {
+  test("returns the header and footer content in code", () => {
+    expect(data).toEqual({ header, footer });
   });
 
-  test("logoAlt is a non-empty string", () => {
-    expect(data.branding.logoAlt).toBeTruthy();
-  });
-
-  test("tagline is a non-empty string", () => {
-    expect(data.branding.tagline).toBeTruthy();
-  });
-});
-
-describe("CommonHandler — nav", () => {
-  test("has at least one link", () => {
-    expect(data.nav.links.length).toBeGreaterThan(0);
-  });
-
-  test("every link has a label and href", () => {
-    for (const link of data.nav.links) {
+  test("every header link has a label and href", () => {
+    expect(data.header.links?.length).toBeGreaterThan(0);
+    for (const link of data.header.links ?? []) {
       expect(link.label).toBeTruthy();
       expect(link.href).toBeTruthy();
     }
+  });
+
+  test("the header has a call-to-action button", () => {
+    expect(data.header.cta?.label).toBeTruthy();
+  });
+
+  test("the footer copyright shows the year", () => {
+    expect(data.footer.copyright).toContain("{year}");
   });
 });

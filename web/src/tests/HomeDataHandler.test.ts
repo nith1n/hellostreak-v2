@@ -66,8 +66,7 @@ describe("HomeDataHandler — HelloNav", () => {
 
   test("nav links live in common (not HelloNav widget data)", () => {
     expect((data.HelloNav as Record<string, unknown>).links).toBeUndefined();
-    expect(Array.isArray(data.common.nav.links)).toBe(true);
-    expect(data.common.nav.links.length).toBeGreaterThan(0);
+    expect(data.common.header.links?.length).toBeGreaterThan(0);
   });
 });
 
@@ -183,11 +182,11 @@ describe("HomeDataHandler — HelloMessage", () => {
 
 // ─── HelloFooter ─────────────────────────────────────────────────────────────
 describe("HomeDataHandler — HelloFooter", () => {
-  test("branding and year live in common (not HelloFooter widget data)", () => {
+  test("logo and year live in common (not HelloFooter widget data)", () => {
     expect((data.HelloFooter as Record<string, unknown>).year).toBeUndefined();
     expect((data.HelloFooter as Record<string, unknown>).logoSrc).toBeUndefined();
     expect(data.common.year).toBe(new Date().getFullYear());
-    expect(typeof data.common.branding.logoSrc).toBe("string");
+    expect(typeof data.common.footer.logo).toBe("string");
   });
 });
 

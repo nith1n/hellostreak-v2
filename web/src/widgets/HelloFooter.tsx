@@ -1,16 +1,15 @@
+import type { SiteCommon } from "../lib/siteCommon";
+
 type HelloFooterProps = {
   data?: Record<string, never>;
-  common?: {
-    branding?: { logoSrc?: string; logoAlt?: string; tagline?: string };
-    year?: number;
-  };
+  common?: Partial<SiteCommon>;
 };
 
 const HelloFooter = (props: HelloFooterProps) => {
-  const logoSrc = props?.common?.branding?.logoSrc ?? "/images/streak-logo.svg";
-  const logoAlt = props?.common?.branding?.logoAlt ?? "Streak.js";
-  const tagline = props?.common?.branding?.tagline ?? "The React static site generator.";
+  const footer = props?.common?.footer;
   const year = props?.common?.year ?? new Date().getFullYear();
+  const copyright = footer?.copyright?.replaceAll("{year}", String(year));
+  const builtWith = footer?.builtWith;
 
   return (
     <footer
@@ -23,25 +22,38 @@ const HelloFooter = (props: HelloFooterProps) => {
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <img
-            src={logoSrc}
-            alt={logoAlt}
-            width={28}
-            height={28}
-            className="w-7 h-7 opacity-80"
-          />
+          {footer?.logo && (
+            <img
+              src={footer.logo}
+              alt={footer?.logoAlt ?? ""}
+              width={28}
+              height={28}
+              className="w-7 h-7 opacity-80"
+            />
+          )}
           <span className="text-white font-semibold">
             Streak<span className="text-indigo-400">.js</span>
           </span>
-          <span className="text-gray-600 text-sm hidden md:inline">-</span>
-          <span className="text-gray-500 text-sm hidden md:inline">{tagline}</span>
+          {footer?.tagline && (
+            <>
+              <span className="text-gray-600 text-sm hidden md:inline">-</span>
+              <span className="text-gray-500 text-sm hidden md:inline">{footer.tagline}</span>
+            </>
+          )}
         </div>
 
         {/* Copyright */}
-        <p className="text-gray-600 text-sm">
-          © {year} Streak.js. Built with{" "}
-          <span className="text-indigo-400">streak-forge</span>.
-        </p>
+        {(copyright || builtWith) && (
+          <p className="text-gray-600 text-sm">
+            {copyright}
+            {copyright && builtWith && " "}
+            {builtWith && (
+              <>
+                Built with <span className="text-indigo-400">{builtWith}</span>.
+              </>
+            )}
+          </p>
+        )}
       </div>
     </footer>
   );

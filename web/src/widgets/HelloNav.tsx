@@ -1,21 +1,17 @@
 import { Dynamic, Script, type GDom } from "streak-forge/components";
-
-type NavLink = { label: string; href: string };
+import type { SiteCommon } from "../lib/siteCommon";
 
 type HelloNavProps = {
   data?: {
     streakCount?: number;
   };
-  common?: {
-    branding?: { logoSrc?: string; logoAlt?: string };
-    nav?: { links?: NavLink[] };
-  };
+  common?: Partial<SiteCommon>;
 };
 
 const HelloNav = (props: HelloNavProps) => {
-  const logoSrc = props?.common?.branding?.logoSrc ?? "/images/streak-logo.svg";
-  const logoAlt = props?.common?.branding?.logoAlt ?? "Streak.js";
-  const links = props?.common?.nav?.links ?? [];
+  const header = props?.common?.header;
+  const links = header?.links ?? [];
+  const cta = header?.cta;
   const streakCount = props?.data?.streakCount ?? 0;
 
   return (
@@ -26,13 +22,15 @@ const HelloNav = (props: HelloNavProps) => {
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <a href="/" className="flex items-center gap-3 group">
-          <img
-            src={logoSrc}
-            alt={logoAlt}
-            width={32}
-            height={32}
-            className="w-8 h-8"
-          />
+          {header?.logo && (
+            <img
+              src={header.logo}
+              alt={header?.logoAlt ?? ""}
+              width={32}
+              height={32}
+              className="w-8 h-8"
+            />
+          )}
           <span className="text-white font-semibold text-lg tracking-tight group-hover:opacity-80 transition-opacity">
             Streak<span className="text-indigo-400">.js</span>
           </span>
@@ -55,19 +53,21 @@ const HelloNav = (props: HelloNavProps) => {
         <nav className="hidden md:flex items-center gap-8">
           {links.map((link) => (
             <a
-              key={link.href}
+              key={link.id}
               href={link.href}
               className="text-sm text-gray-300 hover:text-white transition-colors font-medium"
             >
               {link.label}
             </a>
           ))}
-          <a
-            href="#"
-            className="text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition-colors font-medium"
-          >
-            Star on GitHub ★
-          </a>
+          {cta?.label && (
+            <a
+              href={cta.href}
+              className="text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition-colors font-medium"
+            >
+              {cta.label}
+            </a>
+          )}
         </nav>
 
         {/* Mobile hamburger — hidden on md+ */}
@@ -97,19 +97,21 @@ const HelloNav = (props: HelloNavProps) => {
         >
           {links.map((link) => (
             <a
-              key={link.href}
+              key={link.id}
               href={link.href}
               className="text-sm text-gray-300 hover:text-white transition-colors font-medium py-3 border-b border-white/5"
             >
               {link.label}
             </a>
           ))}
-          <a
-            href="#"
-            className="mt-3 text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-lg transition-colors font-medium text-center"
-          >
-            Star on GitHub ★
-          </a>
+          {cta?.label && (
+            <a
+              href={cta.href}
+              className="mt-3 text-sm bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-lg transition-colors font-medium text-center"
+            >
+              {cta.label}
+            </a>
+          )}
         </nav>
       </Dynamic>
 

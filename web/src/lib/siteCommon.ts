@@ -1,22 +1,16 @@
-// Data every page shares: branding and nav, from CommonHandler with fallbacks.
+// Data every page shares: the header and footer, from CommonHandler, else their content in code.
+import { footer, type FooterData } from "../content/footer";
+import { header, type HeaderData } from "../content/header";
+
 export interface CommonData {
-  branding?: { logoSrc?: string; logoAlt?: string; tagline?: string };
-  nav?: { links?: { label: string; href: string }[] };
+  header?: HeaderData;
+  footer?: FooterData;
 }
 
 export const siteCommon = (common?: CommonData) => ({
-  branding: {
-    logoSrc: common?.branding?.logoSrc ?? "/images/streak-logo.svg",
-    logoAlt: common?.branding?.logoAlt ?? "Streak.js",
-    tagline: common?.branding?.tagline ?? "The React static site generator.",
-  },
-  nav: {
-    links: common?.nav?.links ?? [
-      { label: "Home", href: "/" },
-      { label: "Docs", href: "/docs" },
-      { label: "About", href: "/about" },
-      { label: "GitHub", href: "#" },
-    ],
-  },
+  header: common?.header ?? header,
+  footer: common?.footer ?? footer,
   year: new Date().getFullYear(),
 });
+
+export type SiteCommon = ReturnType<typeof siteCommon>;
