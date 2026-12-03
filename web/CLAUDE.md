@@ -94,9 +94,9 @@ Build output: `out/<renderId>/index.html` — complete, self-contained static HT
   document id in the CMS.
 - The header and footer content is in code in `src/content/header.ts` and `src/content/footer.ts`.
   `CommonHandler` passes it to every page, and HelloNav and HelloFooter read it from `props.common`.
-- To put pages in Sanity back to their content in code, run in `studio`:
-  `bun run reset home` (writes drafts), `bun run reset home about --publish`, or `bun run reset all`.
-  It replaces what editors changed.
+- To put pages, the header or the footer in Sanity back to their content in code, run in `studio`:
+  `bun run reset home` (writes drafts), `bun run reset header footer --publish`, or `bun run reset all`.
+  It replaces what editors changed. Images in code can be URLs or paths in `public/`.
 - Only `src/sources/` knows about Sanity. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` in
   `.env.local` (see `.env.example`); without them everything comes from code.
 - Home's widgets are a list in Sanity: editors add, remove and reorder them. Once Home is

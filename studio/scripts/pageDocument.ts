@@ -1,4 +1,4 @@
-// A page's document, built from its content in code (web/src/content/pages.ts).
+// Documents built from their content in code: pages (web/src/content/pages.ts), the header and the footer.
 import type {Field, Fields} from '../../web/src/content/defineWidget'
 import {listPage, widgetNamed, type PageContent} from '../../web/src/content/definePage'
 import widgets from '../../web/src/content/widgets'
@@ -47,9 +47,16 @@ export const buildPage = (name: string, content: PageContent, imageOf: ImageOf) 
   }
 }
 
-/** Every image URL in a page's content, to upload before building its document. */
-export const imageUrls = (name: string, content: PageContent): string[] => {
+/** A document whose fields are its content, such as the header. */
+export const buildFieldsDocument = (name: string, fields: Fields, data: object, imageOf: ImageOf) => ({
+  _id: name,
+  _type: name,
+  ...toFields(fields, data as Raw, imageOf),
+})
+
+/** Every image URL a document has in code, to upload before building it. */
+export const imageUrls = (build: (imageOf: ImageOf) => unknown): string[] => {
   const urls = new Set<string>()
-  buildPage(name, content, (url) => (urls.add(url), {}))
+  build((url) => (urls.add(url), {}))
   return [...urls]
 }

@@ -2,8 +2,11 @@
 import {afterEach, beforeEach, expect, spyOn, test} from 'bun:test'
 import {listPage} from '../../web/src/content/definePage'
 import {home} from '../../web/src/content/home'
+import {footer, footerDefinition} from '../../web/src/content/footer'
+import {header, headerDefinition} from '../../web/src/content/header'
+import {getHeaderAndFooter} from '../../web/src/source'
 import {getSanityListPage} from '../../web/src/sources/sanity'
-import {buildPage} from './pageDocument'
+import {buildFieldsDocument, buildPage} from './pageDocument'
 
 const ENV = ['SANITY_PROJECT_ID', 'SANITY_DATASET'] as const
 const saved = ENV.map((name) => process.env[name])
@@ -20,11 +23,13 @@ afterEach(() => {
   })
 })
 
-// Stands in for uploading: each image URL gets an asset id, and the CDN URL the site reads back.
+// Stands in for uploading: each image URL gets one asset id, and the CDN URL the site reads back.
 const fakeUploads = () => {
   const cdnUrls = new Map<string, string>()
+  const hashes = new Map<string, string>()
   const imageOf = (url: string) => {
-    const hash = `h${cdnUrls.size}`
+    const hash = hashes.get(url) ?? `h${hashes.size}`
+    hashes.set(url, hash)
     cdnUrls.set(url, `https://cdn.sanity.io/images/project/dataset/${hash}-600x400.jpg`)
     return {_type: 'image', asset: {_type: 'reference', _ref: `image-${hash}-600x400-jpg`}}
   }
@@ -54,6 +59,27 @@ test('the site reads back the content in code', async () => {
       ),
     )
     expect(read).toEqual(expected)
+  } finally {
+    fetchSpy.mockRestore()
+  }
+})
+
+test('the site reads back the header and footer in code', async () => {
+  const {cdnUrls, imageOf} = fakeUploads()
+  const documents = [
+    buildFieldsDocument('header', headerDefinition.fields, header, imageOf),
+    buildFieldsDocument('footer', footerDefinition.fields, footer, imageOf),
+  ]
+  expect(documents[0]?._id).toBe('header')
+  const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
+    Response.json({result: documents})) as unknown as typeof fetch)
+  try {
+    const read = await getHeaderAndFooter()
+    const withCdn = (data: object) => {
+      const {logo, ...rest} = data as {logo?: string}
+      return {...rest, ...(logo && {logo: cdnUrls.get(logo)})}
+    }
+    expect(read).toEqual({header: withCdn(header), footer: withCdn(footer)})
   } finally {
     fetchSpy.mockRestore()
   }
