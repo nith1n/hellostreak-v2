@@ -1,6 +1,8 @@
-// Where a page's content comes from: the CMS if one is configured and has the page, otherwise code.
+// Where content comes from: the CMS if one is configured and has it published, otherwise code.
 import { listPage, withIdSuffixes, type ListPage, type PageContent } from "./content/definePage";
-import { getSanityListPage, isSanityConfigured } from "./sources/sanity";
+import { footer, footerDefinition, type FooterData } from "./content/footer";
+import { header, headerDefinition, type HeaderData } from "./content/header";
+import { getSanityDocuments, getSanityListPage, isSanityConfigured } from "./sources/sanity";
 
 /**
  * A page's page head and widget list, in order. Once the CMS has the page, its list decides
@@ -13,4 +15,15 @@ export const getListPage = async (id: string, page: PageContent): Promise<ListPa
   if (cms && !cms.head) console.warn(`[source] "${id}" has no page head in the CMS, using the one in code`);
   if (cms && !cms.widgets) console.warn(`[source] "${id}" has no widget list in the CMS, using the widgets in code`);
   return { head: cms?.head ?? code.head, widgets: withIdSuffixes(cms?.widgets ?? code.widgets) };
+};
+
+/** The header and footer every page has. One the CMS doesn't have yet comes from code, with a warning. */
+export const getHeaderAndFooter = async (): Promise<{ header: HeaderData; footer: FooterData }> => {
+  const code = { header, footer };
+  if (!isSanityConfigured()) return code;
+  const cms = await getSanityDocuments({ header: headerDefinition.fields, footer: footerDefinition.fields });
+  for (const name of Object.keys(code)) {
+    if (!cms[name]) console.warn(`[source] "${name}" is not published in the CMS, using the content in code`);
+  }
+  return { header: cms.header ?? code.header, footer: cms.footer ?? code.footer };
 };

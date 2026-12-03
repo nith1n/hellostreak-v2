@@ -3,7 +3,10 @@ import { home } from "../content/home";
 import { definePage, listPage, use } from "../content/definePage";
 import getHomeData from "../handlers/HomeDataHandler";
 import getHomePage from "../handlers/HomePageHandler";
-import { getListPage } from "../source";
+import { footer } from "../content/footer";
+import { header } from "../content/header";
+import getCommonData from "../handlers/CommonHandler";
+import { getHeaderAndFooter, getListPage } from "../source";
 
 const ENV = ["SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
 const saved = ENV.map((name) => process.env[name]);
@@ -139,5 +142,61 @@ describe("handlers", () => {
     respond({ pageHead, widgets: [] });
     await getHomePage({ widgets: [{ id: "b", type: "HelloBanner" }] });
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the header and footer", () => {
+  const LOGO = { _type: "image", asset: { _type: "reference", _ref: "image-logo1-32x32-svg" } };
+  const cmsHeader = {
+    _id: "header",
+    _type: "header",
+    logo: LOGO,
+    logoAlt: "CMS",
+    links: [{ _key: "l1", _type: "item", label: "Blog", href: "/blog" }],
+    cta: { label: "Go", href: "/go" },
+  };
+  const cmsFooter = { _id: "footer", _type: "footer", tagline: "CMS tagline", copyright: "© {year} CMS", builtWith: "" };
+
+  test("come from code, without a request, when Sanity is not configured", async () => {
+    delete process.env.SANITY_PROJECT_ID;
+    expect(await getHeaderAndFooter()).toEqual({ header, footer });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  test("are read from Sanity in one request for both published documents", async () => {
+    respond([cmsHeader, cmsFooter]);
+    expect(await getHeaderAndFooter()).toEqual({
+      header: {
+        logo: "https://cdn.sanity.io/images/project/dataset/logo1-32x32.svg",
+        logoAlt: "CMS",
+        links: [{ id: "l1", label: "Blog", href: "/blog" }],
+        cta: { label: "Go", href: "/go" },
+      },
+      // An emptied field stays empty, with no value from code.
+      footer: { tagline: "CMS tagline", copyright: "© {year} CMS" },
+    });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const url = new URL(String(fetchSpy.mock.calls[0]?.[0]));
+    expect(url.searchParams.get("$ids")).toBe('["header","footer"]');
+    expect(url.searchParams.get("perspective")).toBe("published");
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  test("one that isn't published comes from code, with a warning", async () => {
+    respond([cmsHeader]);
+    const { header: read, footer: fromCode } = await getHeaderAndFooter();
+    expect(read.logoAlt).toBe("CMS");
+    expect(fromCode).toEqual(footer);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  test("a failing Sanity is an error", async () => {
+    respond(null, 500);
+    expect(getHeaderAndFooter()).rejects.toThrow("500");
+  });
+
+  test("CommonHandler passes them on", async () => {
+    respond([cmsHeader, cmsFooter]);
+    expect((await getCommonData()).footer.tagline).toBe("CMS tagline");
   });
 });

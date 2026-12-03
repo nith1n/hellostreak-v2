@@ -16,16 +16,18 @@ const config = () => {
 
 export const isSanityConfigured = () => Boolean(process.env.SANITY_PROJECT_ID);
 
-const fetchDocument = async (id: string): Promise<Raw | null> => {
+const query = async <T>(groq: string, params: Record<string, unknown>): Promise<T> => {
   const { projectId, dataset } = config();
   const url = new URL(`https://${projectId}.api.sanity.io/v${API_VERSION}/data/query/${dataset}`);
-  url.searchParams.set("query", "*[_id == $id][0]");
-  url.searchParams.set("$id", JSON.stringify(id));
+  url.searchParams.set("query", groq);
+  for (const [name, value] of Object.entries(params)) url.searchParams.set(`$${name}`, JSON.stringify(value));
   url.searchParams.set("perspective", "published");
   const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error(`[sanity] ${response.status} ${(await response.text()).slice(0, 300)}`);
-  return ((await response.json()) as { result: Raw | null }).result;
+  return ((await response.json()) as { result: T }).result;
 };
+
+const fetchDocument = (id: string) => query<Raw | null>("*[_id == $id][0]", { id });
 
 // An image's id holds what its URL needs: "image-<hash>-<width>x<height>-<format>".
 const imageUrl = (image: unknown) => {
@@ -83,4 +85,18 @@ export const getSanityListPage = async (id: string): Promise<Partial<ListPage> |
     ...(head && { head: toData(widgets.pageHead.fields, head) }),
     ...(items && { widgets: items.flatMap((item) => toPlaced(id, item)) }),
   };
+};
+
+/**
+ * Published documents whose fields are their content, such as the header, by id, each read
+ * with its fields from code. A document that isn't published is left out.
+ */
+export const getSanityDocuments = async (fieldsById: Record<string, Fields>): Promise<Record<string, Raw>> => {
+  const documents = await query<Raw[]>("*[_id in $ids]", { ids: Object.keys(fieldsById) });
+  return Object.fromEntries(
+    documents.flatMap((document) => {
+      const fields = fieldsById[String(document._id)];
+      return fields ? [[String(document._id), toData(fields, document)]] : [];
+    }),
+  );
 };

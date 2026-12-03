@@ -11,14 +11,13 @@
 // argument: `export default async ({ common }) => {...}`.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { footer } from "../content/footer";
-import { header } from "../content/header";
 import type { CommonData } from "../lib/siteCommon";
+import { getHeaderAndFooter } from "../source";
 
 const getCommonData = async (): Promise<Required<CommonData>> => {
   console.info("[CommonHandler] fetching shared site data...");
 
-  return { header, footer };
+  return getHeaderAndFooter();
 };
 
 export default getCommonData;
