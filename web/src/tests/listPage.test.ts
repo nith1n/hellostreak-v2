@@ -3,7 +3,16 @@ import { WidgetPlaceholder } from "streak-forge/components";
 import { listPage } from "../content/definePage";
 import { home } from "../content/home";
 import ListPageLayout from "../layouts/ListPageLayout";
-import { sitemapWidgets, slotsOf } from "../lib/listPageSitemap";
+import { CODE_PAGE_URLS, PAGE_SLUG } from "../content/codePages";
+import {
+  cmsPageEntry,
+  isCmsEntry,
+  sitemapWidgets,
+  slotsOf,
+  slugProblems,
+  type SitemapEntry,
+} from "../lib/listPageSitemap";
+import sitemap from "../../streak.sitemap.json";
 
 const placeholders = (node: unknown): string[] => {
   if (Array.isArray(node)) return node.flatMap(placeholders);
@@ -43,5 +52,46 @@ describe("list pages", () => {
       "HelloFooter",
     ]);
     expect(placeholders(ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter"]);
+  });
+});
+
+describe("pages made in the CMS in the sitemap", () => {
+  test("an entry from the page's id, slug and widgets", () => {
+    const entry = cmsPageEntry({ id: "abc", slug: "blog/first", slots: [{ id: "b", type: "HelloBanner" }] }, "1.0.0");
+    expect(entry.url).toBe("/blog/first");
+    expect(entry.renderConfig).toMatchObject({
+      renderId: "page-abc",
+      metadata: { pageName: "abc", widgets: [{ id: "b", type: "HelloBanner" }] },
+      dataHandler: "ListPageHandler",
+      rootLayout: "ListPageLayout",
+      version: "1.0.0",
+    });
+    expect(isCmsEntry(entry)).toBe(true);
+  });
+
+  test("the pages in code are the sitemap's entries that aren't from the CMS", () => {
+    const code = (sitemap as SitemapEntry[]).filter((entry) => !isCmsEntry(entry)).map(({ url }) => url);
+    expect(code.sort()).toEqual([...CODE_PAGE_URLS].sort());
+  });
+
+  test("slugs that can't go into the sitemap", () => {
+    const problems = slugProblems(
+      [
+        { id: "ok", slug: "pricing" },
+        { id: "nested", slug: "blog/first-post" },
+        { id: "none", slug: null },
+        { id: "bad", slug: "Pricing Page" },
+        { id: "code", slug: "about" },
+        { id: "twice", slug: "pricing" },
+      ],
+      CODE_PAGE_URLS,
+      PAGE_SLUG,
+    );
+    expect(problems).toEqual([
+      "page none has no URL",
+      'page bad: "Pricing Page" is not a valid URL',
+      "page code: /about is already a page in code",
+      "page twice: /pricing is already page ok",
+    ]);
   });
 });

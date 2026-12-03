@@ -1,9 +1,6 @@
 import {defineField, defineType} from 'sanity'
-import {CODE_PAGE_URLS} from '../../web/src/content/codePages'
+import {CODE_PAGE_URLS, PAGE_SLUG} from '../../web/src/content/codePages'
 import {widgetList} from './home'
-
-// "pricing", "blog/first-post": lowercase words joined by hyphens, parts joined by slashes.
-const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*$/
 
 // A page editors make: its metadata, its URL, then its widgets, like Home.
 export const page = defineType({
@@ -45,7 +42,7 @@ export const page = defineType({
         rule.required().custom((slug) => {
           const current = slug?.current
           if (!current) return true
-          if (!SLUG.test(current)) return 'Use lowercase letters, numbers and hyphens, with "/" between parts'
+          if (!PAGE_SLUG.test(current)) return 'Use lowercase letters, numbers and hyphens, with "/" between parts'
           if (CODE_PAGE_URLS.includes(`/${current}`)) return `/${current} is a page in code`
           return true
         }),

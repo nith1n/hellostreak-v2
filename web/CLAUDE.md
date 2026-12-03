@@ -75,7 +75,7 @@ Build output: `out/<renderId>/index.html` — complete, self-contained static HT
 | `src/layouts/MainLayout.tsx` | Layout for `/docs` and `/about`, with fixed WidgetPlaceholder slots |
 | `src/content/` | Widget field definitions (`widgets/`), page content in code (`home.ts`), the list of those pages (`pages.ts`), and the header and footer (`header.ts`, `footer.ts`) |
 | `src/source.ts`, `src/sources/sanity.ts` | Where content comes from: Sanity if configured and published, else code |
-| `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the home widget list into `streak.sitemap.json` |
+| `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes Home's widget list and the pages made in the CMS into `streak.sitemap.json` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |
 | `src/scripts/streak-validate.ts` | Structural validator (`bun run validate`) |
 | `eslint.config.js` | ESLint 9 flat config + inline Streak-specific rules |
@@ -101,8 +101,12 @@ Build output: `out/<renderId>/index.html` — complete, self-contained static HT
   `.env.local` (see `.env.example`); without them everything comes from code.
 - Home's widgets are a list in Sanity: editors add, remove and reorder them. Once Home is
   published, Sanity's list decides what is on the page. There are no default values in Sanity.
-- After the list changes, run `bun run sitemap` (`bun run build` runs it). The dev server picks up
-  the new sitemap; until then the handler warns that the widgets have changed.
+- Editors can also create pages in Sanity (Pages in Studio): metadata, a URL and a widget list, like
+  Home. They have no content in code, and can't use the URLs in `src/content/codePages.ts`. Their
+  sitemap entries have renderIds starting with `page-`.
+- After pages or their widgets change, run `bun run sitemap` (`bun run build` runs it). It adds
+  published pages and removes ones that are gone. The dev server picks up the new sitemap; until
+  then the handler warns that the widgets have changed.
 - A widget can be on a page more than once: build every DOM id, Script id and Dynamic id from
   `props?.data?.idSuffix ?? ""` (empty for the first use), and pass it to Scripts via `options`.
 - Show nothing for an empty optional field instead of a fallback text.

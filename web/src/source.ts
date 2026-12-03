@@ -3,7 +3,7 @@ import { listPage, withIdSuffixes, type ListPage, type PageContent } from "./con
 import { footer, footerDefinition, type FooterData } from "./content/footer";
 import { header, headerDefinition, type HeaderData } from "./content/header";
 import pages from "./content/pages";
-import { getSanityDocuments, getSanityListPage, isSanityConfigured } from "./sources/sanity";
+import { getSanityDocuments, getSanityListPage, getSanityPageList, isSanityConfigured } from "./sources/sanity";
 
 /**
  * A page's page head and widget list, in order. Once the CMS has the page, its list decides
@@ -23,6 +23,10 @@ export const getCmsPage = async (id: string): Promise<ListPage | undefined> => {
   const cms = isSanityConfigured() ? await getSanityListPage(id) : undefined;
   return cms && { head: cms.head ?? {}, widgets: withIdSuffixes(cms.widgets ?? []) };
 };
+
+/** Every page published in the CMS, by document id and URL slug; none without a CMS. */
+export const getCmsPageList = async (): Promise<{ id: string; slug: string | null }[]> =>
+  isSanityConfigured() ? getSanityPageList() : [];
 
 /** Any list page by id: one with content in code (src/content/pages.ts), else one made in the CMS. */
 export const getPage = (id: string): Promise<ListPage | undefined> => {

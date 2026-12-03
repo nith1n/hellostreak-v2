@@ -24,3 +24,42 @@ export const sitemapWidgets = (slots: Slot[]) => [
   ...slots.map((slot, i) => (i === 0 ? slot : { ...slot, loadingStrategy: "lazy" as const })),
   { id: "HelloFooter", type: "HelloFooter", loadingStrategy: "lazy" as const },
 ];
+
+export interface SitemapEntry {
+  url: string;
+  renderConfig: Record<string, unknown>;
+}
+
+/** Entries for pages made in the CMS have renderIds starting with this; the rest are pages in code. */
+export const CMS_RENDER_ID = "page-";
+
+export const isCmsEntry = ({ renderConfig }: SitemapEntry) => String(renderConfig.renderId).startsWith(CMS_RENDER_ID);
+
+/** A page made in the CMS: its URL from its slug, its widgets from the CMS. */
+export const cmsPageEntry = (page: { id: string; slug: string; slots: Slot[] }, version: unknown): SitemapEntry => {
+  const metadata: ListPageMetadata = { pageName: page.id, widgets: page.slots };
+  return {
+    url: `/${page.slug}`,
+    renderConfig: {
+      renderId: `${CMS_RENDER_ID}${page.id}`,
+      metadata,
+      dataHandler: "ListPageHandler",
+      rootLayout: "ListPageLayout",
+      widgets: sitemapWidgets(page.slots),
+      version,
+    },
+  };
+};
+
+/** What stops CMS pages from going into the sitemap: a missing or malformed slug, or a URL already taken. */
+export const slugProblems = (pages: { id: string; slug: string | null }[], codeUrls: string[], pattern: RegExp) => {
+  const problems: string[] = [];
+  const taken = new Map(codeUrls.map((url) => [url, "a page in code"]));
+  for (const { id, slug } of pages) {
+    if (!slug) problems.push(`page ${id} has no URL`);
+    else if (!pattern.test(slug)) problems.push(`page ${id}: "${slug}" is not a valid URL`);
+    else if (taken.has(`/${slug}`)) problems.push(`page ${id}: /${slug} is already ${taken.get(`/${slug}`)}`);
+    else taken.set(`/${slug}`, `page ${id}`);
+  }
+  return problems;
+};

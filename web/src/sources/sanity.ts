@@ -88,6 +88,10 @@ export const getSanityListPage = async (id: string): Promise<Partial<ListPage> |
   };
 };
 
+/** Every published page made in Sanity: its document id and its URL slug. */
+export const getSanityPageList = () =>
+  query<{ id: string; slug: string | null }[]>('*[_type == "page"] | order(slug.current asc){"id": _id, "slug": slug.current}', {});
+
 /**
  * Published documents whose fields are their content, such as the header, by id, each read
  * with its fields from code. A document that isn't published is left out.

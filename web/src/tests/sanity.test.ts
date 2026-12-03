@@ -6,7 +6,7 @@ import getListPageData from "../handlers/ListPageHandler";
 import { footer } from "../content/footer";
 import { header } from "../content/header";
 import getCommonData from "../handlers/CommonHandler";
-import { getHeaderAndFooter, getListPage, getPage } from "../source";
+import { getCmsPageList, getHeaderAndFooter, getListPage, getPage } from "../source";
 
 const ENV = ["SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
 const saved = ENV.map((name) => process.env[name]);
@@ -228,8 +228,17 @@ describe("pages made in the CMS", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  test("are listed by id and slug, from the published pages", async () => {
+    respond([{ id: "abc-123", slug: "pricing" }]);
+    expect(await getCmsPageList()).toEqual([{ id: "abc-123", slug: "pricing" }]);
+    const url = new URL(String(fetchSpy.mock.calls[0]?.[0]));
+    expect(url.searchParams.get("query")).toContain('_type == "page"');
+    expect(url.searchParams.get("perspective")).toBe("published");
+  });
+
   test("don't exist without Sanity", async () => {
     delete process.env.SANITY_PROJECT_ID;
+    expect(await getCmsPageList()).toEqual([]);
     expect(await getPage("abc-123")).toBeUndefined();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
