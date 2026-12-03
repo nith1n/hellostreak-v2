@@ -1,4 +1,5 @@
+import {headerFooterTypes} from './headerFooter'
 import {home} from './home'
 import {widgetTypes} from './widgets'
 
-export const schemaTypes = [home, ...widgetTypes]
+export const schemaTypes = [home, ...headerFooterTypes, ...widgetTypes]

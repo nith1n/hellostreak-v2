@@ -3,9 +3,13 @@ import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {schemaTypes} from './schemaTypes'
 
-// Pages that exist once, with a fixed document id: editors can't create, copy or delete them.
+// Documents that exist once, with a fixed document id: editors can't create, copy or delete them.
 const SINGLE_PAGES = [{type: 'home', title: 'Home'}]
-const isSinglePage = (type: string) => SINGLE_PAGES.some((page) => page.type === type)
+const SITE_PARTS = [
+  {type: 'header', title: 'Header'},
+  {type: 'footer', title: 'Footer'},
+]
+const isSingle = (type: string) => [...SINGLE_PAGES, ...SITE_PARTS].some((single) => single.type === type)
 const HIDDEN_ACTIONS = ['duplicate', 'delete', 'unpublish']
 
 export default defineConfig({
@@ -17,27 +21,26 @@ export default defineConfig({
 
   plugins: [
     structureTool({
-      structure: (S) =>
-        S.list()
-          .title('Pages')
-          .items(
-            SINGLE_PAGES.map(({type, title}) =>
-              S.listItem()
-                .id(type)
-                .title(title)
-                .child(S.document().schemaType(type).documentId(type).title(title)),
-            ),
-          ),
+      structure: (S) => {
+        const single = ({type, title}: {type: string; title: string}) =>
+          S.listItem()
+            .id(type)
+            .title(title)
+            .child(S.document().schemaType(type).documentId(type).title(title))
+        return S.list()
+          .title('Content')
+          .items([...SINGLE_PAGES.map(single), S.divider(), ...SITE_PARTS.map(single)])
+      },
     }),
     visionTool(),
   ],
 
   document: {
     actions: (actions, {schemaType}) =>
-      isSinglePage(schemaType)
+      isSingle(schemaType)
         ? actions.filter(({action}) => !action || !HIDDEN_ACTIONS.includes(action))
         : actions,
-    newDocumentOptions: (options) => options.filter(({templateId}) => !isSinglePage(templateId)),
+    newDocumentOptions: (options) => options.filter(({templateId}) => !isSingle(templateId)),
   },
 
   schema: {

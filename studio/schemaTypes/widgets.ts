@@ -81,7 +81,7 @@ const validationOf = (field: Field) => (rule: Rule) => {
   return result
 }
 
-const toFields = (fields: Fields): FieldDefinition[] =>
+export const toFields = (fields: Fields): FieldDefinition[] =>
   Object.entries(fields).map(([name, field]) =>
     defineField({
       name,
