@@ -6,7 +6,15 @@ const FIXED = [widgets.pageHead.name]
 
 const listed = Object.values(widgets).filter(({name}) => !FIXED.includes(name))
 
-// The home page: its page head, then the widgets editors add, remove and drag into order.
+/** The widgets editors add, remove and drag into order. Home and every page have one. */
+export const widgetList = defineField({
+  name: 'widgets',
+  title: 'Widgets',
+  type: 'array',
+  of: listed.map(({name}) => defineArrayMember({type: name})),
+})
+
+// The home page: its page head, then its widgets.
 export const home = defineType({
   name: 'home',
   title: 'Home',
@@ -19,12 +27,7 @@ export const home = defineType({
       options: {collapsible: true, collapsed: false},
       validation: (rule) => rule.required(),
     }),
-    defineField({
-      name: 'widgets',
-      title: 'Widgets',
-      type: 'array',
-      of: listed.map(({name}) => defineArrayMember({type: name})),
-    }),
+    widgetList,
   ],
   preview: {prepare: () => ({title: 'Home'})},
 })

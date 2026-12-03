@@ -29,7 +29,12 @@ export default defineConfig({
             .child(S.document().schemaType(type).documentId(type).title(title))
         return S.list()
           .title('Content')
-          .items([...SINGLE_PAGES.map(single), S.divider(), ...SITE_PARTS.map(single)])
+          .items([
+            ...SINGLE_PAGES.map(single),
+            S.documentTypeListItem('page').title('Pages'),
+            S.divider(),
+            ...SITE_PARTS.map(single),
+          ])
       },
     }),
     visionTool(),
