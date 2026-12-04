@@ -89,6 +89,8 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 
 ## Content and the CMS
 
+Step-by-step guides are in [`../docs/`](../docs/README.md).
+
 - Each content widget has a definition in `src/content/widgets/` (its fields). Studio generates
   its Sanity schema from it, so add a definition whenever you add a content widget, and type the
   widget's props with `WidgetData<typeof definition>`.

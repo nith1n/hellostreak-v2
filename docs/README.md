@@ -1,0 +1,44 @@
+# Docs
+
+How the site is built, and how to change it.
+
+## The basics
+
+The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors change content.
+
+- **Static site**: the site uses Streak.js. Every page is rendered to plain HTML at build time;
+  nothing renders in the browser.
+- **Widgets**: a page is made of widgets, such as a banner, a feature list or a quote. Each is a
+  React component in `web/src/widgets/`.
+- **Definitions**: a widget with content has a definition in `web/src/content/widgets/` listing its
+  fields (a heading, an image, a list of items…). The CMS builds its forms from these, so the code
+  and the CMS always match.
+- **Content in code**: Home, the header and the footer have their content in `web/src/content/`.
+  It's the starting content, and the site uses it when no CMS is connected.
+- **The CMS**: once content is published in the CMS, the site uses it instead of the code. Editors
+  can change Home's widgets, the header and footer, and create new pages. A reset puts the CMS back
+  to the content in code.
+- **Sitemap**: `web/streak.sitemap.json` lists every page and its widgets. `bun run sitemap`
+  updates it from the CMS.
+- **Fixed pages**: `/docs` and `/about` are only in code.
+
+## Guides
+
+| Guide | When |
+|---|---|
+| [Adding a widget](adding-a-widget.md) | A new section for pages |
+| [Adding a field type](adding-a-field-type.md) | A field that isn't `string`, `text`, `image`… yet |
+| [Page content in code](page-content.md) | Changing Home, the header or the footer in code |
+
+## Sanity
+
+| Guide | When |
+|---|---|
+| [Sanity setup](sanity/README.md) | Connecting the site and running Studio |
+| [Editing in Studio](sanity/editing.md) | Changing Home, creating pages, the header and footer |
+| [Resetting to the code](sanity/reset.md) | Putting Sanity back to the content in code |
+
+## More
+
+- [web/README.md](../web/README.md): commands, project structure and how Streak.js works.
+- [web/CLAUDE.md](../web/CLAUDE.md): the rules widgets, handlers and layouts must follow.

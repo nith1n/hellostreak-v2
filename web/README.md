@@ -77,7 +77,7 @@ web/
 ├── package.json
 ├── tsconfig.json
 ├── eslint.config.js             # ESLint 9 flat config + inline Streak plugin
-├── .env.example                 # copy to .env.local to read content from Sanity
+├── .env.example                 # copy to .env.local to read content from the CMS
 │
 ├── src/
 │   ├── content/                 # content in code; Studio loads these files too
@@ -86,10 +86,10 @@ web/
 │   │   ├── pages.ts             # every page with content in code, by CMS document id
 │   │   ├── header.ts, footer.ts # the header and footer: their fields and content in code
 │   │   └── codePages.ts         # URLs of the pages in code, which CMS pages can't use
-│   ├── source.ts                # where content comes from: Sanity if configured and published, else code
-│   ├── sources/sanity.ts        # the only code that knows about Sanity
+│   ├── source.ts                # where content comes from: the CMS if configured and published, else code
+│   ├── sources/sanity.ts        # the only code that knows which CMS is used
 │   ├── handlers/
-│   │   ├── ListPageHandler.ts   # data for "/" and the pages made in Sanity
+│   │   ├── ListPageHandler.ts   # data for "/" and the pages made in the CMS
 │   │   ├── HomeDataHandler.ts   # data for "/docs" and "/about" (content in code only)
 │   │   ├── CommonHandler.ts     # once-per-build shared data: the header and footer
 │   │   └── Middleware.ts        # route resolution hook ("/dynamic/test" -> "/" demo)
@@ -113,7 +113,7 @@ web/
 │   │   └── test-render.ts       # renders every page into out/ (bun run test-render)
 │   ├── common/styles/
 │   │   └── input.css            # Tailwind entry point
-│   └── tests/                   # handlers, widgets, sitemap, and reading Sanity (with fetch mocked)
+│   └── tests/                   # handlers, widgets, sitemap, and reading the CMS (with fetch mocked)
 │
 ├── public/
 │   ├── images/streak-logo.svg
@@ -126,18 +126,17 @@ web/
     └── <url>/<version>/raw-content.json
 ```
 
-## Content and Sanity
+## Content and the CMS
 
-Pages are defined in code, and their content in code is the starting point that Sanity can
-replace. In Sanity Studio (`../studio`), editors can:
+Pages are defined in code, and their content in code is the starting point that the CMS can
+replace. In the CMS (`../studio`), editors can:
 
 - add, remove, reorder and repeat Home's widgets;
 - edit the header and footer;
 - create new pages, each with metadata, a URL and a widget list, like Home.
 
-`/docs` and `/about` stay in code. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` in `.env.local`
-to read from Sanity; without them everything comes from code. After content changes in Sanity,
-run `bun run sitemap` (`bun run build` runs it). See `CLAUDE.md` for the details.
+`/docs` and `/about` stay in code. See the [docs](../docs/README.md): adding a widget, field
+types, page content in code, and [the CMS](../docs/sanity/README.md).
 
 ---
 
@@ -336,7 +335,7 @@ Test files live in `src/tests/`. The pattern is to test handler data shape and i
 - **Streak.js / streak-forge** — static site generator
 - **Bun** — runtime, package manager, test runner
 - **TailwindCSS v4** — utility-first CSS
-- **Sanity** — content editing (Studio in `../studio`)
+- **CMS** — content editing (Studio in `../studio`)
 - **TypeScript** — strict mode
 - **ESLint 9** — flat config with inline Streak plugin
 - **Motion.js** — animation library (loaded via Web Worker)
