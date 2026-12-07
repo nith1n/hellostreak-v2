@@ -30,7 +30,7 @@ bun run dev:streak    # streak-forge dev only
 bun run css-dev       # Tailwind watch only
 
 # Build
-bun run sitemap       # write Home's widget list and the pages made in the CMS into streak.sitemap.json
+bun run sitemap       # write the pages in code (Home, Contact) and the pages made in the CMS into streak.sitemap.json
 bun run build         # sitemap + css-build + streak-forge pre-build  →  .prebuild/
 bun run test-render   # render every page in the sitemap  →  out/<url>/<version>/raw-content.json
 
@@ -71,14 +71,14 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 
 | File | Purpose |
 |---|---|
-| `streak.sitemap.json` | Page registry. Pages in code are written here by hand; `bun run sitemap` writes Home's widgets and the pages made in the CMS |
-| `src/handlers/ListPageHandler.ts` | Data for `/` and pages made in the CMS: page head and widget list from `src/source.ts` |
-| `src/layouts/ListPageLayout.tsx` | Layout for `/` and pages made in the CMS: places the widget list from the sitemap's metadata |
+| `streak.sitemap.json` | Page registry. Pages in code are written here by hand; `bun run sitemap` writes the pages with content in code and the pages made in the CMS |
+| `src/handlers/ListPageHandler.ts` | Data for the pages in code (`/`, `/contact`) and pages made in the CMS: page head and widget list from `src/source.ts` |
+| `src/layouts/ListPageLayout.tsx` | Layout for the pages in code and pages made in the CMS: places the widget list from the sitemap's metadata |
 | `src/handlers/HomeDataHandler.ts` | Data for `/docs` and `/about` (content from code only) |
 | `src/layouts/MainLayout.tsx` | Layout for `/docs` and `/about`, with fixed WidgetPlaceholder slots |
-| `src/content/` | Widget field definitions (`widgets/`), page content in code (`home.ts`), the list of those pages (`pages.ts`), and the header and footer (`header.ts`, `footer.ts`) |
+| `src/content/` | Widget field definitions (`widgets/`), page content in code (`home.ts`, `contact.ts`), the list of those pages (`pages.ts`) and their URLs (`codePages.ts`), and the header and footer (`header.ts`, `footer.ts`) |
 | `src/source.ts`, `src/sources/sanity.ts` | Where content comes from: Sanity if configured and published, else code |
-| `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes Home's widget list and the pages made in the CMS into `streak.sitemap.json` |
+| `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |
 | `src/scripts/streak-validate.ts` | Structural validator (`bun run validate`) |
 | `eslint.config.js` | ESLint 9 flat config + inline Streak-specific rules |
@@ -95,7 +95,8 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   its Sanity schema from it, so add a definition whenever you add a content widget, and type the
   widget's props with `WidgetData<typeof definition>`.
 - `src/content/home.ts` is the home page's content in code: the initial content and widget order.
-  Every page with content in code is listed in `src/content/pages.ts`; its name there is its
+  Every page with content in code (Home, Contact) is listed in `src/content/pages.ts`, with its URL
+  in `PAGE_URLS` (`src/content/codePages.ts`); its name there is its
   document id in the CMS.
 - The header and footer content is in code in `src/content/header.ts` and `src/content/footer.ts`.
   `CommonHandler` passes it to every page, and HelloNav and HelloFooter read it from `props.common`.

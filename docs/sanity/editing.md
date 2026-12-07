@@ -2,7 +2,7 @@
 
 Start Studio first (see [Sanity setup](README.md#run-studio)).
 
-## Home
+## Home and the other pages in code
 
 Change the page head and the widgets: add, remove, drag to reorder, or add the same widget twice.
 Once Home is published, its widget list decides what is on the page.
@@ -13,7 +13,7 @@ Once Home is published, its widget list decides what is on the page.
 2. Fill in:
    - **Metadata**: title and description, for the browser tab and search engines.
    - **URL**: such as `pricing` or `blog/first-post` (lowercase, words joined by `-`). It can't be
-     `/`, `docs` or `about`, which are pages in code.
+     `/`, `contact`, `docs` or `about`, which are pages in code.
    - **Widgets**: the page's sections.
 3. **Publish**.
 

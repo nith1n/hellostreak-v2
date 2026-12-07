@@ -6,13 +6,14 @@ content is used instead, and [reset](sanity/reset.md) puts the CMS back to the c
 | What | File |
 |---|---|
 | Home | [`web/src/content/home.ts`](../web/src/content/home.ts) |
+| Contact | [`web/src/content/contact.ts`](../web/src/content/contact.ts) |
 | Header | [`web/src/content/header.ts`](../web/src/content/header.ts) |
 | Footer | [`web/src/content/footer.ts`](../web/src/content/footer.ts) |
 | `/docs` and `/about` | [`web/src/handlers/HomeDataHandler.ts`](../web/src/handlers/HomeDataHandler.ts) (code only, not in the CMS) |
 
-## Home
+## A page's widgets
 
-Home lists its widgets in order, by name, with their values. `PageHead` is the page's title and
+A page, such as Home, lists its widgets in order, by name, with their values. `PageHead` is the page's title and
 description:
 
 ```ts
@@ -36,7 +37,33 @@ export const home = definePage({
   SecondQuote: use("HelloMessage", { quote: "Second" }),
   ```
 
-After changing Home's widgets, run `bun run sitemap` in `web`.
+After changing a page's widgets, run `bun run sitemap` in `web`.
+
+## Adding a page
+
+Example: `/pricing`.
+
+1. Create `web/src/content/pricing.ts` with its widgets, like `contact.ts`:
+
+   ```ts
+   import { definePage } from "./definePage";
+
+   export const pricing = definePage({
+     PageHead: { title: "Pricing", description: "…" },
+     HelloBanner: { heading: "Pricing" },
+   });
+   ```
+
+2. Add it to [`web/src/content/pages.ts`](../web/src/content/pages.ts):
+   `const pages = { home, contact, pricing };`
+3. Give it a URL in [`web/src/content/codePages.ts`](../web/src/content/codePages.ts):
+   `PAGE_URLS = { …, pricing: "/pricing" }`.
+4. In `web`, run `bun run sitemap`.
+
+The CMS gets a Pricing document by itself. Until it is published there, the site uses the content
+in code; to put it in the CMS, [reset](sanity/reset.md) it: `bun run reset pricing`.
+
+To link to it, add it to the header's links in `header.ts`.
 
 ## Header and footer
 

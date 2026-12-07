@@ -13,7 +13,8 @@ The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors c
 - **Definitions**: a widget with content has a definition in `web/src/content/widgets/` listing its
   fields (a heading, an image, a list of items…). The CMS builds its forms from these, so the code
   and the CMS always match.
-- **Content in code**: Home, the header and the footer have their content in `web/src/content/`.
+- **Content in code**: pages (Home, Contact), the header and the footer have their content in
+  `web/src/content/`.
   It's the starting content, and the site uses it when no CMS is connected.
 - **The CMS**: once content is published in the CMS, the site uses it instead of the code. Editors
   can change Home's widgets, the header and footer, and create new pages. A reset puts the CMS back
@@ -28,7 +29,7 @@ The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors c
 |---|---|
 | [Adding a widget](adding-a-widget.md) | A new section for pages |
 | [Adding a field type](adding-a-field-type.md) | A field that isn't `string`, `text`, `image`… yet |
-| [Page content in code](page-content.md) | Changing Home, the header or the footer in code |
+| [Page content in code](page-content.md) | Adding a page, or changing a page, the header or the footer in code |
 
 ## Sanity
 

@@ -195,5 +195,60 @@
       ],
       "version": "1.0.0"
     }
+  },
+  {
+    "url": "/contact",
+    "renderConfig": {
+      "renderId": "contactRenderId",
+      "version": "1.0.0",
+      "metadata": {
+        "pageName": "contact",
+        "widgets": [
+          {
+            "id": "HelloBanner",
+            "type": "HelloBanner"
+          },
+          {
+            "id": "HelloFeatures",
+            "type": "HelloFeatures"
+          },
+          {
+            "id": "HelloMessage",
+            "type": "HelloMessage"
+          }
+        ]
+      },
+      "dataHandler": "ListPageHandler",
+      "rootLayout": "ListPageLayout",
+      "widgets": [
+        {
+          "id": "PageHead",
+          "type": "PageHead"
+        },
+        {
+          "id": "HelloNav",
+          "type": "HelloNav"
+        },
+        {
+          "id": "HelloBanner",
+          "type": "HelloBanner"
+        },
+        {
+          "id": "HelloFeatures",
+          "type": "HelloFeatures",
+          "loadingStrategy": "lazy"
+        },
+        {
+          "id": "HelloMessage",
+          "type": "HelloMessage",
+          "loadingStrategy": "lazy"
+        },
+        {
+          "id": "HelloFooter",
+          "type": "HelloFooter",
+          "loadingStrategy": "lazy"
+        }
+      ]
+    }
   }
 ]

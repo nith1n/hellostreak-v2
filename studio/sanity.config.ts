@@ -2,9 +2,11 @@ import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {schemaTypes} from './schemaTypes'
+import {codePages} from './schemaTypes/codePages'
 
 // Documents that exist once, with a fixed document id: editors can't create, copy or delete them.
-const SINGLE_PAGES = [{type: 'home', title: 'Home'}]
+// The pages in code (Home, Contact…), then the header and footer.
+const SINGLE_PAGES = codePages
 const SITE_PARTS = [
   {type: 'header', title: 'Header'},
   {type: 'footer', title: 'Footer'},

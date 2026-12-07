@@ -10,7 +10,7 @@ export interface Slot {
 
 /** What Streak passes to a list page's layout and handler. */
 export interface ListPageMetadata {
-  /** "home", or the id of a page made in the CMS. */
+  /** A page in code ("home", "contact"), or the id of a page made in the CMS. */
   pageName: string;
   widgets: Slot[];
 }
@@ -34,6 +34,29 @@ export interface SitemapEntry {
 export const CMS_RENDER_ID = "page-";
 
 export const isCmsEntry = ({ renderConfig }: SitemapEntry) => String(renderConfig.renderId).startsWith(CMS_RENDER_ID);
+
+/**
+ * A page with content in code, from its entry already in the sitemap if there is one (keeping its
+ * renderId and other metadata): its widgets from the CMS, or from code until the CMS has it.
+ */
+export const codePageEntry = (
+  page: { name: string; url: string; slots: Slot[] },
+  existing: SitemapEntry | undefined,
+  version: unknown,
+): SitemapEntry => {
+  const config = existing?.renderConfig ?? { renderId: `${page.name}RenderId`, version };
+  const metadata: ListPageMetadata = { ...(config.metadata as object), pageName: page.name, widgets: page.slots };
+  return {
+    url: page.url,
+    renderConfig: {
+      ...config,
+      metadata,
+      dataHandler: "ListPageHandler",
+      rootLayout: "ListPageLayout",
+      widgets: sitemapWidgets(page.slots),
+    },
+  };
+};
 
 /** A page made in the CMS: its URL from its slug, its widgets from the CMS. */
 export const cmsPageEntry = (page: { id: string; slug: string; slots: Slot[] }, version: unknown): SitemapEntry => {

@@ -49,7 +49,7 @@ bun run dev:streak    # streak-forge dev server only
 bun run css-dev       # Tailwind CSS watch only
 
 # Production build
-bun run sitemap       # write Home's widgets and the CMS pages into streak.sitemap.json
+bun run sitemap       # write the pages in code and the CMS pages into streak.sitemap.json
 bun run build         # sitemap + compile CSS + streak-forge pre-build  →  .prebuild/
 bun run test-render   # render every page  →  out/
 
@@ -73,7 +73,7 @@ bun test --watch      # watch mode
 
 ```
 web/
-├── streak.sitemap.json          # page registry: pages in code by hand, Home's widgets and CMS pages by `bun run sitemap`
+├── streak.sitemap.json          # page registry: pages in code by hand, pages with content in code and CMS pages by `bun run sitemap`
 ├── package.json
 ├── tsconfig.json
 ├── eslint.config.js             # ESLint 9 flat config + inline Streak plugin
@@ -82,14 +82,14 @@ web/
 ├── src/
 │   ├── content/                 # content in code; Studio loads these files too
 │   │   ├── widgets/             # each content widget's fields (Studio builds its schema from them)
-│   │   ├── home.ts              # Home's content in code: the starting content and widget order
+│   │   ├── home.ts, contact.ts  # pages' content in code: the starting content and widget order
 │   │   ├── pages.ts             # every page with content in code, by CMS document id
 │   │   ├── header.ts, footer.ts # the header and footer: their fields and content in code
-│   │   └── codePages.ts         # URLs of the pages in code, which CMS pages can't use
+│   │   └── codePages.ts         # URLs of the pages in code (PAGE_URLS), which CMS pages can't use
 │   ├── source.ts                # where content comes from: the CMS if configured and published, else code
 │   ├── sources/sanity.ts        # the only code that knows which CMS is used
 │   ├── handlers/
-│   │   ├── ListPageHandler.ts   # data for "/" and the pages made in the CMS
+│   │   ├── ListPageHandler.ts   # data for "/", "/contact" and the pages made in the CMS
 │   │   ├── HomeDataHandler.ts   # data for "/docs" and "/about" (content in code only)
 │   │   ├── CommonHandler.ts     # once-per-build shared data: the header and footer
 │   │   └── Middleware.ts        # route resolution hook ("/dynamic/test" -> "/" demo)

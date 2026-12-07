@@ -7,7 +7,7 @@ from the [content in code](../page-content.md).
 
 | In Studio | What |
 |---|---|
-| Home | The home page: title, description and its widgets |
+| Home, Contact | The pages in code: title, description and their widgets |
 | Pages | Pages editors create, each with its own URL |
 | Header, Footer | Logo, links, button, tagline and copyright |
 
@@ -42,7 +42,7 @@ SANITY_STUDIO_DATASET=production bun run dev   # the "production" dataset
 | Reading from the CMS (the only web code that knows which CMS is used) | [`web/src/sources/sanity.ts`](../../web/src/sources/sanity.ts) |
 | CMS or code? | [`web/src/source.ts`](../../web/src/source.ts) |
 | Studio schema, built from the widget definitions | [`studio/schemaTypes/`](../../studio/schemaTypes/) |
-| Studio menu (Home, Pages, Header, Footer) | [`studio/sanity.config.ts`](../../studio/sanity.config.ts) |
+| Studio menu (pages in code, Pages, Header, Footer) | [`studio/sanity.config.ts`](../../studio/sanity.config.ts) |
 | Reset command | [`studio/scripts/reset.ts`](../../studio/scripts/reset.ts) |
 
 ## Next

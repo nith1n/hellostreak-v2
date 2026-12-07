@@ -3,9 +3,11 @@ import { WidgetPlaceholder } from "streak-forge/components";
 import { listPage } from "../content/definePage";
 import { home } from "../content/home";
 import ListPageLayout from "../layouts/ListPageLayout";
-import { CODE_PAGE_URLS, PAGE_SLUG } from "../content/codePages";
+import { CODE_PAGE_URLS, PAGE_SLUG, PAGE_URLS } from "../content/codePages";
+import pages from "../content/pages";
 import {
   cmsPageEntry,
+  codePageEntry,
   isCmsEntry,
   sitemapWidgets,
   slotsOf,
@@ -52,6 +54,35 @@ describe("list pages", () => {
       "HelloFooter",
     ]);
     expect(placeholders(ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter"]);
+  });
+});
+
+describe("pages in code in the sitemap", () => {
+  test("every page in code has a URL, and an entry for it", () => {
+    expect(Object.keys(PAGE_URLS).sort()).toEqual(Object.keys(pages).sort());
+    for (const [name, url] of Object.entries(PAGE_URLS)) {
+      const entry = (sitemap as SitemapEntry[]).find((e) => e.url === url);
+      expect(entry?.renderConfig).toMatchObject({ metadata: { pageName: name }, dataHandler: "ListPageHandler" });
+    }
+  });
+
+  test("a new page gets an entry; a page already there keeps its renderId and metadata", () => {
+    const slots = [{ id: "HelloBanner", type: "HelloBanner" }];
+    const added = codePageEntry({ name: "contact", url: "/contact", slots }, undefined, "1.0.0");
+    expect(added.renderConfig).toMatchObject({
+      renderId: "contactRenderId",
+      metadata: { pageName: "contact", widgets: slots },
+      rootLayout: "ListPageLayout",
+      version: "1.0.0",
+    });
+    expect(isCmsEntry(added)).toBe(false);
+
+    const existing = { url: "/", renderConfig: { renderId: "homeRenderId", metadata: { seoTitle: "Home" }, version: "2.0.0" } };
+    expect(codePageEntry({ name: "home", url: "/", slots }, existing, "1.0.0").renderConfig).toMatchObject({
+      renderId: "homeRenderId",
+      metadata: { seoTitle: "Home", pageName: "home", widgets: slots },
+      version: "2.0.0",
+    });
   });
 });
 
