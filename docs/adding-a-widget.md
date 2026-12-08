@@ -68,11 +68,8 @@ Rules:
 
 ## 3. Put it on a page
 
-- **Home**: add it to [Home's content in code](page-content.md#home), or add it in Studio.
+- **Pages in code** (Home, Docs, About, Contact): add it to the page's [content in code](page-content.md#a-pages-widgets), or add it in Studio.
 - **Pages made in Studio**: add it in Studio.
-- `/docs` and `/about`: these have fixed widgets. Add a `WidgetPlaceholder` in
-  `web/src/layouts/MainLayout.tsx`, an entry in `web/streak.sitemap.json` and its data in
-  `web/src/handlers/HomeDataHandler.ts`.
 
 Then update the sitemap and check:
 

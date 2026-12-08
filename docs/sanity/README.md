@@ -7,11 +7,9 @@ from the [content in code](../page-content.md).
 
 | In Studio | What |
 |---|---|
-| Home, Contact | The pages in code: title, description and their widgets |
+| Home, Docs, About, Contact | The pages in code: title, description and their widgets |
 | Pages | Pages editors create, each with its own URL |
 | Header, Footer | Logo, links, button, tagline and copyright |
-
-`/docs` and `/about` are only in code.
 
 The fields come from the code (`web/src/content/`), so Studio always matches the widgets. There
 are no default values in the CMS: a widget added in Studio starts empty.

@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import {afterEach, beforeEach, expect, spyOn, test} from 'bun:test'
 import {listPage} from '../../web/src/content/definePage'
-import {home} from '../../web/src/content/home'
+import {home} from '../../web/src/content/pages/home'
 import {footer, footerDefinition} from '../../web/src/content/footer'
 import {header, headerDefinition} from '../../web/src/content/header'
 import {getHeaderAndFooter} from '../../web/src/source'

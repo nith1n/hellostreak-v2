@@ -1,5 +1,5 @@
 // Data only: the reset command in studio builds the Home document from this file.
-import { definePage } from "./definePage";
+import { definePage } from "../definePage";
 
 export const home = definePage({
   PageHead: {
@@ -49,10 +49,10 @@ export const home = definePage({
   HelloTerminal: {
     lines: [
       "$ cat streak.sitemap.json",
-      "→ 3 pages · 8 widgets each",
+      "→ 4 pages · 8 widgets on this one",
       "$ streak-forge build",
-      "✓ HomeDataHandler   → data",
-      "✓ MainLayout        → shell",
+      "✓ ListPageHandler   → data",
+      "✓ ListPageLayout    → shell",
       "✓ 8 widgets         → HTML strings",
       "✓ out/1.0.0/raw-content.json ready",
       "$ _",

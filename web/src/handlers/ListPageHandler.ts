@@ -1,5 +1,5 @@
-// Data for list pages: Home and the pages made in the CMS. The sitemap's metadata names the page
-// (pageName: "home", or the CMS document's id) and the widgets the layout has places for.
+// Data for every page: the pages in code and the pages made in the CMS. The sitemap's metadata names
+// the page (pageName: "home", "contact"…, or the CMS document's id) and the widgets the layout has places for.
 import { slotsOf, type ListPageMetadata } from "../lib/listPageSitemap";
 import { siteCommon, type CommonData } from "../lib/siteCommon";
 import { getPage } from "../source";

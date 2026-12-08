@@ -5,7 +5,7 @@
 //
 //   bun run sitemap
 import { join } from "path";
-import { CODE_PAGE_URLS, PAGE_SLUG, PAGE_URLS } from "../content/codePages";
+import { CODE_PAGE_URLS, PAGE_SLUG, PAGE_URLS } from "../content/pages/urls";
 import pages from "../content/pages";
 import { cmsPageEntry, codePageEntry, isCmsEntry, slotsOf, slugProblems, type SitemapEntry } from "../lib/listPageSitemap";
 import { getCmsPageList, getPage } from "../source";

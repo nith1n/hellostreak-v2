@@ -1,5 +1,5 @@
 import {defineField, defineType} from 'sanity'
-import {CODE_PAGE_URLS, PAGE_SLUG} from '../../web/src/content/codePages'
+import {CODE_PAGE_URLS, PAGE_SLUG} from '../../web/src/content/pages/urls'
 import {widgetList} from './codePages'
 
 // A page editors make: its metadata, its URL, then its widgets, like Home.

@@ -88,10 +88,36 @@
       "renderId": "docsRenderId",
       "metadata": {
         "pageName": "docs",
-        "seoTitle": "Hello Streak — Docs"
+        "seoTitle": "Hello Streak — Docs",
+        "widgets": [
+          {
+            "id": "HelloBanner",
+            "type": "HelloBanner"
+          },
+          {
+            "id": "HelloFeatures",
+            "type": "HelloFeatures"
+          },
+          {
+            "id": "HelloTerminal",
+            "type": "HelloTerminal"
+          },
+          {
+            "id": "HelloAnimated",
+            "type": "HelloAnimated"
+          },
+          {
+            "id": "HelloMessage",
+            "type": "HelloMessage"
+          },
+          {
+            "id": "HelloDynamicScript",
+            "type": "HelloDynamicScript"
+          }
+        ]
       },
-      "dataHandler": "HomeDataHandler",
-      "rootLayout": "MainLayout",
+      "dataHandler": "ListPageHandler",
+      "rootLayout": "ListPageLayout",
       "widgets": [
         {
           "id": "PageHead",
@@ -145,10 +171,36 @@
       "renderId": "aboutRenderId",
       "metadata": {
         "pageName": "about",
-        "seoTitle": "Hello Streak — About"
+        "seoTitle": "Hello Streak — About",
+        "widgets": [
+          {
+            "id": "HelloBanner",
+            "type": "HelloBanner"
+          },
+          {
+            "id": "HelloFeatures",
+            "type": "HelloFeatures"
+          },
+          {
+            "id": "HelloTerminal",
+            "type": "HelloTerminal"
+          },
+          {
+            "id": "HelloAnimated",
+            "type": "HelloAnimated"
+          },
+          {
+            "id": "HelloMessage",
+            "type": "HelloMessage"
+          },
+          {
+            "id": "HelloDynamicScript",
+            "type": "HelloDynamicScript"
+          }
+        ]
       },
-      "dataHandler": "HomeDataHandler",
-      "rootLayout": "MainLayout",
+      "dataHandler": "ListPageHandler",
+      "rootLayout": "ListPageLayout",
       "widgets": [
         {
           "id": "PageHead",

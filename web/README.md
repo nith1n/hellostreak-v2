@@ -82,20 +82,20 @@ web/
 ├── src/
 │   ├── content/                 # content in code; Studio loads these files too
 │   │   ├── widgets/             # each content widget's fields (Studio builds its schema from them)
-│   │   ├── home.ts, contact.ts  # pages' content in code: the starting content and widget order
-│   │   ├── pages.ts             # every page with content in code, by CMS document id
+│   │   ├── pages/
+│   │   │   ├── home.ts, docs.ts, about.ts, contact.ts # each page's content in code: starting content and widget order
+│   │   │   ├── index.ts         # every page with content in code, by CMS document id
+│   │   │   └── urls.ts          # their URLs (PAGE_URLS), which CMS pages can't use
 │   │   ├── header.ts, footer.ts # the header and footer: their fields and content in code
-│   │   └── codePages.ts         # URLs of the pages in code (PAGE_URLS), which CMS pages can't use
+│   │   └── definePage.ts, defineWidget.ts # helpers for writing pages and widget definitions
 │   ├── source.ts                # where content comes from: the CMS if configured and published, else code
 │   ├── sources/sanity.ts        # the only code that knows which CMS is used
 │   ├── handlers/
-│   │   ├── ListPageHandler.ts   # data for "/", "/contact" and the pages made in the CMS
-│   │   ├── HomeDataHandler.ts   # data for "/docs" and "/about" (content in code only)
+│   │   ├── ListPageHandler.ts   # data for every page: the pages in code and the pages made in the CMS
 │   │   ├── CommonHandler.ts     # once-per-build shared data: the header and footer
 │   │   └── Middleware.ts        # route resolution hook ("/dynamic/test" -> "/" demo)
 │   ├── layouts/
-│   │   ├── ListPageLayout.tsx   # places a page's widget list from the sitemap's metadata
-│   │   └── MainLayout.tsx       # fixed WidgetPlaceholder slots, for "/docs" and "/about"
+│   │   └── ListPageLayout.tsx   # places a page's widget list from the sitemap's metadata
 │   ├── lib/                     # sitemap entries for list pages, shared header/footer data
 │   ├── widgets/
 │   │   ├── PageHead.tsx         # <head> content — title, meta, stylesheet link
@@ -131,11 +131,11 @@ web/
 Pages are defined in code, and their content in code is the starting point that the CMS can
 replace. In the CMS (`../studio`), editors can:
 
-- add, remove, reorder and repeat Home's widgets;
+- add, remove, reorder and repeat the widgets of the pages in code (Home, Docs, About, Contact);
 - edit the header and footer;
 - create new pages, each with metadata, a URL and a widget list, like Home.
 
-`/docs` and `/about` stay in code. See the [docs](../docs/README.md): adding a widget, field
+See the [docs](../docs/README.md): adding a widget, field
 types, page content in code, and [the CMS](../docs/sanity/README.md).
 
 ---

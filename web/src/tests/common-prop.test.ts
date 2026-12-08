@@ -1,27 +1,34 @@
 /**
  * Tests for the handler `common` key contract.
  *
- * HomeDataHandler returns a `common` key — Streak passes this as props.common
+ * ListPageHandler returns a `common` key — Streak passes this as props.common
  * to every widget on the page, giving all widgets access to shared data
  * (header, footer, year) without repeating it in each widget's own key.
  *
  * Run with:  bun test
  */
 
-import { describe, test, expect, beforeAll } from "bun:test";
-import getHomeData from "../handlers/HomeDataHandler";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import getListPageData from "../handlers/ListPageHandler";
+import pages from "../content/pages";
 import HelloFooter from "../widgets/HelloFooter";
 import HelloNav from "../widgets/HelloNav";
 
-let data: Awaited<ReturnType<typeof getHomeData>>;
+let data: Awaited<ReturnType<typeof getListPageData>>;
+
+// Content from code: these tests don't read the CMS.
+const ENV = ["SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
+const saved = ENV.map((name) => process.env[name]);
+afterAll(() => ENV.forEach((name, i) => saved[i] !== undefined && (process.env[name] = saved[i])));
 
 beforeAll(async () => {
-  data = await getHomeData();
+  ENV.forEach((name) => delete process.env[name]);
+  data = await getListPageData();
 });
 
 // ─── Handler returns common key ───────────────────────────────────────────────
 
-describe("HomeDataHandler — common key shape", () => {
+describe("ListPageHandler — common key shape", () => {
   test("returns a common key", () => {
     expect(data).toHaveProperty("common");
   });
@@ -92,13 +99,9 @@ describe("HelloFooter — reads the footer and year from props.common", () => {
 
 // ─── common is stable across page variants ───────────────────────────────────
 
-describe("HomeDataHandler — common is consistent across page variants", () => {
-  test("all page variants return the same header and footer", async () => {
-    const home  = await getHomeData({ pageName: "home" });
-    const docs  = await getHomeData({ pageName: "docs" });
-    const about = await getHomeData({ pageName: "about" });
-
-    expect(home.common).toEqual(docs.common);
-    expect(home.common).toEqual(about.common);
+describe("ListPageHandler — common is consistent across pages", () => {
+  test("every page in code gets the same header and footer", async () => {
+    const commons = await Promise.all(Object.keys(pages).map(async (pageName) => (await getListPageData({ pageName })).common));
+    for (const common of commons) expect(common).toEqual(commons[0]!);
   });
 });

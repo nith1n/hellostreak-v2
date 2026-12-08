@@ -1,5 +1,5 @@
 // Resets documents in Sanity to their content in code, replacing what is there: the pages in
-// web/src/content/pages.ts, the header and the footer.
+// web/src/content/pages/index.ts, the header and the footer.
 //   bun run reset home                     → a draft of Home, to review and publish in Studio
 //   bun run reset home header --publish    → publishes them straight away
 //   bun run reset all                      → every document with content in code

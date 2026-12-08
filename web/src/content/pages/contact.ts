@@ -1,5 +1,5 @@
 // Data only: the reset command in studio builds the Contact document from this file.
-import { definePage } from "./definePage";
+import { definePage } from "../definePage";
 
 export const contact = definePage({
   PageHead: {

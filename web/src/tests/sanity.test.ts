@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
-import { home } from "../content/home";
+import { home } from "../content/pages/home";
 import { definePage, listPage, use } from "../content/definePage";
-import getHomeData from "../handlers/HomeDataHandler";
 import getListPageData from "../handlers/ListPageHandler";
 import { footer } from "../content/footer";
 import { header } from "../content/header";
@@ -127,15 +126,13 @@ describe("Sanity's widget list", () => {
 });
 
 describe("handlers", () => {
-  test("/ reads Sanity; docs and about don't", async () => {
+  test("/ reads Sanity", async () => {
     respond({ pageHead, widgets: [{ _key: "b", _type: "helloBanner", heading: "CMS" }] });
     const homeData = (await getListPageData({ pageName: "home", widgets: [{ id: "b", type: "HelloBanner" }] })) as Record<string, unknown>;
     expect(homeData.b).toEqual({ heading: "CMS" });
     expect(homeData.PageHead).toEqual({ title: "CMS", description: "CMS" });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(warn).not.toHaveBeenCalled();
-    expect((await getHomeData({ pageName: "docs" })).HelloBanner.heading).toBe("Read the docs.");
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   test("/ warns when the list no longer matches the sitemap", async () => {

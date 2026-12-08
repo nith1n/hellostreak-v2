@@ -28,7 +28,7 @@ export const getCmsPage = async (id: string): Promise<ListPage | undefined> => {
 export const getCmsPageList = async (): Promise<{ id: string; slug: string | null }[]> =>
   isSanityConfigured() ? getSanityPageList() : [];
 
-/** Any list page by id: one with content in code (src/content/pages.ts), else one made in the CMS. */
+/** Any list page by id: one with content in code (src/content/pages/index.ts), else one made in the CMS. */
 export const getPage = (id: string): Promise<ListPage | undefined> => {
   const code = (pages as Record<string, PageContent>)[id];
   return code ? getListPage(id, code) : getCmsPage(id);

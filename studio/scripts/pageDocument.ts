@@ -1,4 +1,4 @@
-// Documents built from their content in code: pages (web/src/content/pages.ts), the header and the footer.
+// Documents built from their content in code: pages (web/src/content/pages/index.ts), the header and the footer.
 import type {Field, Fields} from '../../web/src/content/defineWidget'
 import {listPage, widgetNamed, type PageContent} from '../../web/src/content/definePage'
 import widgets from '../../web/src/content/widgets'

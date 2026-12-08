@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { WidgetPlaceholder } from "streak-forge/components";
 import { listPage } from "../content/definePage";
-import { home } from "../content/home";
+import { home } from "../content/pages/home";
 import ListPageLayout from "../layouts/ListPageLayout";
-import { CODE_PAGE_URLS, PAGE_SLUG, PAGE_URLS } from "../content/codePages";
+import { CODE_PAGE_URLS, PAGE_SLUG, PAGE_URLS } from "../content/pages/urls";
 import pages from "../content/pages";
 import {
   cmsPageEntry,

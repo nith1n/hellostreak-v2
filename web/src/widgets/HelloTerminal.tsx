@@ -62,7 +62,7 @@ const HelloTerminal = (props: HelloTerminalProps) => {
 
       {/*
         Script: typewriter reveal. `lines` and `typeSpeedMs` are server-derived
-        (from HomeDataHandler) and only survive `.toString()` serialization
+        (from the page handler) and only survive `.toString()` serialization
         via `options` — see CLAUDE.md's Script section.
       */}
       <Script id={`hello-terminal-script${idSuffix}`} options={{ lines, typeSpeedMs, idSuffix }}>

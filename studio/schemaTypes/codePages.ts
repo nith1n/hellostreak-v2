@@ -16,7 +16,7 @@ export const widgetList = defineField({
   of: listed.map(({name}) => defineArrayMember({type: name})),
 })
 
-/** The pages with content in code (web/src/content/pages.ts), each one document: "home" → Home. */
+/** The pages with content in code (web/src/content/pages/index.ts), each one document: "home" → Home. */
 export const codePages = Object.keys(pages).map((name) => ({type: name, title: titleOf(name)}))
 
 // A page in code: its page head, then its widgets.

@@ -3,14 +3,14 @@ import type { ListPageMetadata } from "../lib/listPageSitemap";
 
 // Streak renders the layout with the sitemap entry's metadata as props:
 // metadata.widgets is the page's widget list, in order (see `bun run sitemap`).
-// Home and every page made in the CMS use it.
+// Every page uses it: the pages in code and the pages made in the CMS.
 const ListPageLayout = (props: Partial<ListPageMetadata>) => (
   <html dir="ltr" lang="en">
     <head>
       <WidgetPlaceholder id="PageHead" type="PageHead" />
     </head>
     <body className="bg-white text-gray-900 antialiased">
-      {/* Grain overlay, as in MainLayout. */}
+      {/* Grain overlay. */}
       <div
         aria-hidden="true"
         style={{
