@@ -6,6 +6,7 @@ import { footer } from "../content/footer";
 import { header } from "../content/header";
 import getCommonData from "../handlers/CommonHandler";
 import { getCmsPageList, getHeaderAndFooter, getListPage, getPage } from "../source";
+import { getSanityDocuments } from "../sources/sanity";
 
 const ENV = ["SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
 const saved = ENV.map((name) => process.env[name]);
@@ -38,7 +39,7 @@ const page = definePage({
 });
 
 const IMAGE = { _type: "image", asset: { _type: "reference", _ref: "image-abc123-600x400-jpg" } };
-const item = { _key: "k1", _type: "item", title: "T", description: "D", image: IMAGE, imageAlt: "A" };
+const item = { _key: "k1", _type: "item", title: "T", description: "D", image: { ...IMAGE, alt: "A" } };
 const features = { _key: "f", _type: "helloFeatures", heading: "CMS", features: [item] };
 const pageHead = { _type: "pageHead", title: "CMS", description: "CMS" };
 
@@ -87,11 +88,11 @@ describe("Sanity's widget list", () => {
         { _key: "b2", _type: "helloBanner", heading: "Again" },
       ],
     });
-    const image = "https://cdn.sanity.io/images/project/dataset/abc123-600x400.jpg";
+    const image = { src: "https://cdn.sanity.io/images/project/dataset/abc123-600x400.jpg", width: 600, height: 400 };
     expect(await getListPage("x", page)).toEqual({
       head: { title: "CMS", description: "CMS" },
       widgets: [
-        { id: "f", type: "HelloFeatures", data: { heading: "CMS", features: [{ id: "k1", title: "T", description: "D", image, imageAlt: "A" }] } },
+        { id: "f", type: "HelloFeatures", data: { heading: "CMS", features: [{ id: "k1", title: "T", description: "D", image: { ...image, alt: "A" } }] } },
         { id: "b1", type: "HelloBanner", data: { heading: "CMS", cta: { label: "Go", href: "/go" }, backgroundImage: image } },
         { id: "b2", type: "HelloBanner", data: { heading: "Again", idSuffix: "-b2" } },
       ],
@@ -107,6 +108,35 @@ describe("Sanity's widget list", () => {
   test("an emptied optional field stays empty, with no value from code", async () => {
     respond({ pageHead, widgets: [{ _key: "b", _type: "helloBanner", heading: "CMS", cta: null, subheading: "" }] });
     expect((await getListPage("x", page)).widgets[0]?.data).toEqual({ heading: "CMS" });
+  });
+
+  test("images and videos: URLs and sizes from their files, and only the parts that are filled in", async () => {
+    const VIDEO = { _type: "file", asset: { _type: "reference", _ref: "file-vid1-mp4" } };
+    respond([
+      {
+        _id: "media",
+        noFile: { _type: "image", alt: "Only alt" },
+        decoration: { ...IMAGE, alt: "" },
+        clip: { ...VIDEO, poster: IMAGE, title: "Tour" },
+        bare: VIDEO,
+      },
+    ]);
+    const fields = {
+      noFile: { type: "image" },
+      decoration: { type: "image" },
+      clip: { type: "video" },
+      bare: { type: "video" },
+    } as const;
+    const cdn = "https://cdn.sanity.io";
+    expect((await getSanityDocuments({ media: fields })).media).toEqual({
+      decoration: { src: `${cdn}/images/project/dataset/abc123-600x400.jpg`, width: 600, height: 400 },
+      clip: {
+        src: `${cdn}/files/project/dataset/vid1.mp4`,
+        poster: `${cdn}/images/project/dataset/abc123-600x400.jpg`,
+        title: "Tour",
+      },
+      bare: { src: `${cdn}/files/project/dataset/vid1.mp4` },
+    });
   });
 
   test("a widget code doesn't have is left out, with a warning", async () => {
@@ -147,8 +177,7 @@ describe("the header and footer", () => {
   const cmsHeader = {
     _id: "header",
     _type: "header",
-    logo: LOGO,
-    logoAlt: "CMS",
+    logo: { ...LOGO, alt: "CMS" },
     links: [{ _key: "l1", _type: "item", label: "Blog", href: "/blog" }],
     cta: { label: "Go", href: "/go" },
   };
@@ -164,8 +193,7 @@ describe("the header and footer", () => {
     respond([cmsHeader, cmsFooter]);
     expect(await getHeaderAndFooter()).toEqual({
       header: {
-        logo: "https://cdn.sanity.io/images/project/dataset/logo1-32x32.svg",
-        logoAlt: "CMS",
+        logo: { src: "https://cdn.sanity.io/images/project/dataset/logo1-32x32.svg", alt: "CMS", width: 32, height: 32 },
         links: [{ id: "l1", label: "Blog", href: "/blog" }],
         cta: { label: "Go", href: "/go" },
       },
@@ -182,7 +210,7 @@ describe("the header and footer", () => {
   test("one that isn't published comes from code, with a warning", async () => {
     respond([cmsHeader]);
     const { header: read, footer: fromCode } = await getHeaderAndFooter();
-    expect(read.logoAlt).toBe("CMS");
+    expect(read.logo?.alt).toBe("CMS");
     expect(fromCode).toEqual(footer);
     expect(warn).toHaveBeenCalledTimes(1);
   });

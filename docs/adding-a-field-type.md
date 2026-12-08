@@ -12,7 +12,9 @@ A widget's fields are set in its definition (see [Adding a widget](adding-a-widg
 | `number` | `3` | A number |
 | `boolean` | `true` | A switch |
 | `color` | `"#818cf8"` | Text, checked to be a hex colour |
-| `image` | `"https://…"` or `"/images/logo.svg"` (in `web/public`) | An image upload |
+| `image` | `{ src: "/images/logo.svg", alt: "…" }` | An image upload, with its alt text |
+| `video` | `{ src: "/videos/intro.mp4", poster: "/images/intro.jpg", title: "…" }` | A video upload, with a poster image and a title |
+| `date` | `"2026-12-08"` | A date picker |
 | `link` | `{ label: "Docs", href: "/docs" }` | A label and a link |
 | `list` | `[{ id: "a", title: "…" }, …]` | A list of items with the fields in `of` |
 
@@ -30,9 +32,20 @@ features: {
 
 Each list item in code has an `id`, so don't name a field `id`.
 
+### Images and videos
+
+`src` and `poster` are URLs, or paths in `web/public`. Everything but `src` is optional:
+
+- **Image**: `alt` describes it to screen readers (leave it out for decoration). `width` and
+  `height` avoid layout shift; images from the CMS always have them, so give them in code if you
+  know them.
+- **Video**: `poster` is the image shown before it plays, and `title` describes it to screen readers.
+
+A widget reads them as `props?.data?.photo?.src`, `props?.data?.photo?.alt` and so on.
+
 ## Adding a field type
 
-Example: a `date` type. Change these places:
+Example: a `time` type. Change these places:
 
 1. **The type and its value**: add it to `Values` in
    [`web/src/content/defineWidget.ts`](../web/src/content/defineWidget.ts):
@@ -40,21 +53,23 @@ Example: a `date` type. Change these places:
    ```ts
    interface Values {
      // …
-     date: string;
+     time: string;
    }
    ```
 
-2. **Its CMS field**: add a `case` to `typeOf` in
-   [`studio/schemaTypes/widgets.ts`](../studio/schemaTypes/widgets.ts). Add checks to
-   `validationOf` in the same file if it needs any.
+2. **Its CMS field**: add an entry to `fieldTypes` in
+   [`studio/schemaTypes/fieldTypes.ts`](../studio/schemaTypes/fieldTypes.ts). Studio's typecheck
+   fails until every type has one.
 
    ```ts
-   case 'date':
-     return {type: 'date'}
+   time: {field: {type: 'string', placeholder: '18:30'}},
    ```
 
-3. **Only if the CMS stores it differently from the value in code** (like `image`, which the CMS
-   stores as an asset and the site uses as a URL):
+   If it needs checks, add `validate` (always) or `required` (when the field is required), like
+   `color` and `image` there.
+
+3. **Only if the CMS stores it differently from the value in code** (like `image` and `video`, which the
+   CMS stores as uploaded files and the site uses as URLs):
    - reading it from the CMS: `toValue` in [`web/src/sources/sanity.ts`](../web/src/sources/sanity.ts);
    - writing it for [reset](sanity/reset.md): `toValue` in
      [`studio/scripts/pageDocument.ts`](../studio/scripts/pageDocument.ts).

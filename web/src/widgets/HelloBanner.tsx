@@ -24,11 +24,11 @@ const HelloBanner = (props: HelloBannerProps) => {
       {/* Background image with overlay - Preload hints browser to fetch early */}
       {backgroundImage && (
         <>
-          <Preload href={backgroundImage} as="image" media="" />
+          <Preload href={backgroundImage.src} as="image" media="" />
           <img
-            src={backgroundImage}
-            alt="Hero background"
-            aria-hidden="true"
+            src={backgroundImage.src}
+            alt={backgroundImage.alt ?? ""}
+            aria-hidden={backgroundImage.alt ? undefined : "true"}
             className="absolute inset-0 w-full h-full object-cover opacity-20"
             loading="eager"
           />

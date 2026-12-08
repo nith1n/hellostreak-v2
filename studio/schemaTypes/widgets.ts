@@ -1,10 +1,10 @@
-import {defineArrayMember, defineField, defineType, type FieldDefinition, type Rule} from 'sanity'
+import {defineField, defineType, type FieldDefinition, type Rule} from 'sanity'
 import type {Field, Fields, Widget} from '../../web/src/content/defineWidget'
 import widgets from '../../web/src/content/widgets'
+import {fieldTypes, firstOf} from './fieldTypes'
 
-// One schema per widget defined in web/src/content/widgets.
-
-const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
+// One schema per widget defined in web/src/content/widgets. What each field type is in the CMS is
+// in fieldTypes.ts; nothing here changes when a type is added.
 
 /** "HelloBanner", "accentColor" → "Hello banner", "Accent color" */
 export const titleOf = (name: string) => {
@@ -12,73 +12,19 @@ export const titleOf = (name: string) => {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-const linkFields = [
-  defineField({name: 'label', type: 'string', validation: (rule) => rule.required()}),
-  defineField({
-    name: 'href',
-    title: 'Link',
-    type: 'string',
-    description: 'A page ("/about"), a section ("#features") or a full URL.',
-    validation: (rule) =>
-      rule
-        .required()
-        .custom((href) =>
-          !href || /^(\/|#|https?:\/\/|mailto:|tel:)/.test(href)
-            ? true
-            : 'Start with "/", "#", "https://", "mailto:" or "tel:"',
-        ),
-  }),
-]
-
-const firstOf = (fields: Fields, ...types: Field['type'][]) =>
-  Object.entries(fields).find(([, field]) => types.includes(field.type))?.[0]
-
 const typeOf = (field: Field) => {
-  switch (field.type) {
-    case 'string':
-    case 'text':
-    case 'number':
-    case 'boolean':
-    case 'image':
-      return {type: field.type}
-    case 'strings':
-      return {type: 'array', of: [defineArrayMember({type: 'string'})]}
-    case 'color':
-      return {type: 'string', placeholder: '#818cf8'}
-    case 'link':
-      return {type: 'object', fields: linkFields}
-    case 'list': {
-      const title = firstOf(field.of, 'string', 'text')
-      const media = firstOf(field.of, 'image')
-      return {
-        type: 'array',
-        of: [
-          defineArrayMember({
-            type: 'object',
-            name: 'item',
-            fields: toFields(field.of),
-            preview: {select: {...(title && {title}), ...(media && {media})}},
-          }),
-        ],
-      }
-    }
-  }
+  const {field: sanityField} = fieldTypes[field.type] as (typeof fieldTypes)['list']
+  return typeof sanityField === 'function' ? sanityField(field as never, toFields) : sanityField
 }
 
 const validationOf = (field: Field) => (rule: Rule) => {
+  const {required, validate} = fieldTypes[field.type]
   let result = rule
   if (field.required) {
     result = result.required()
-    if (field.type === 'list' || field.type === 'strings') result = result.min(1)
-    // Sanity counts an image field without a file as filled in.
-    if (field.type === 'image') result = result.assetRequired()
+    if (required) result = required(result)
   }
-  if (field.type === 'color') {
-    result = result.custom((value) =>
-      !value || HEX_COLOR.test(String(value)) ? true : 'Use a hex colour such as #818cf8',
-    )
-  }
-  return result
+  return validate ? validate(result) : result
 }
 
 export const toFields = (fields: Fields): FieldDefinition[] =>

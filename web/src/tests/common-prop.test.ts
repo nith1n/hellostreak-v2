@@ -56,8 +56,7 @@ describe("ListPageHandler — common key shape", () => {
 describe("HelloNav — reads the header from props.common", () => {
   const common = {
     header: {
-      logo: "/logo.svg",
-      logoAlt: "TestApp",
+      logo: { src: "/logo.svg", alt: "TestApp" },
       links: [{ id: "home", label: "Home", href: "/" }, { id: "docs", label: "Docs", href: "/docs" }],
       cta: { label: "Star", href: "#" },
     },
@@ -80,7 +79,7 @@ describe("HelloNav — reads the header from props.common", () => {
 
 describe("HelloFooter — reads the footer and year from props.common", () => {
   const common = {
-    footer: { logo: "/logo.svg", logoAlt: "TestApp", tagline: "Fast sites.", copyright: "© {year} Test." },
+    footer: { logo: { src: "/logo.svg", alt: "TestApp" }, tagline: "Fast sites.", copyright: "© {year} Test." },
     year: 2026,
   };
 

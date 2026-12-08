@@ -12,18 +12,18 @@ import type {PageContent} from '../../web/src/content/definePage'
 import {footer, footerDefinition} from '../../web/src/content/footer'
 import {header, headerDefinition} from '../../web/src/content/header'
 import pages from '../../web/src/content/pages'
-import {buildFieldsDocument, buildPage, imageUrls, type ImageOf} from './pageDocument'
+import {assetUrls, buildFieldsDocument, buildPage, type AssetKind, type AssetOf} from './pageDocument'
 
 // Every document with content in code, by name (its document id).
-const inCode: Record<string, (imageOf: ImageOf) => Record<string, unknown> & {_id: string; _type: string}> = {
+const inCode: Record<string, (assetOf: AssetOf) => Record<string, unknown> & {_id: string; _type: string}> = {
   ...Object.fromEntries(
     Object.entries(pages).map(([name, content]) => [
       name,
-      (imageOf: ImageOf) => buildPage(name, content as unknown as PageContent, imageOf),
+      (assetOf: AssetOf) => buildPage(name, content as unknown as PageContent, assetOf),
     ]),
   ),
-  header: (imageOf) => buildFieldsDocument('header', headerDefinition.fields, header, imageOf),
-  footer: (imageOf) => buildFieldsDocument('footer', footerDefinition.fields, footer, imageOf),
+  header: (assetOf) => buildFieldsDocument('header', headerDefinition.fields, header, assetOf),
+  footer: (assetOf) => buildFieldsDocument('footer', footerDefinition.fields, footer, assetOf),
 }
 
 const args = process.argv.slice(2)
@@ -45,8 +45,8 @@ const selected = names.includes('all') ? known : [...new Set(names)]
 
 const client = getCliClient({apiVersion: '2025-02-19'})
 
-// An image in code is a URL, or a path in web/public such as "/images/logo.svg".
-const readImage = async (url: string) => {
+// An image or video in code is a URL, or a path in web/public such as "/images/logo.svg".
+const readFileFromCode = async (url: string) => {
   if (url.startsWith('/')) {
     return {data: await readFile(resolve(process.cwd(), '../web/public', `.${url}`)), filename: basename(url)}
   }
@@ -56,30 +56,30 @@ const readImage = async (url: string) => {
   return {data: Buffer.from(await response.arrayBuffer()), filename}
 }
 
-// Each image is uploaded once; after that it is found by its URL in code.
-const uploadImage = async (url: string) => {
-  const found = await client.fetch<string | null>(
-    '*[_type == "sanity.imageAsset" && source.id == $url][0]._id',
-    {url},
-  )
+// Each image or video is uploaded once; after that it is found by its URL in code.
+const upload = async (url: string, kind: AssetKind) => {
+  const found = await client.fetch<string | null>('*[_type == $type && source.id == $url][0]._id', {
+    type: `sanity.${kind}Asset`,
+    url,
+  })
   if (found) return found
-  const {data, filename} = await readImage(url)
-  const asset = await client.assets.upload('image', data, {filename, source: {name: 'code', id: url, url}})
+  const {data, filename} = await readFileFromCode(url)
+  const asset = await client.assets.upload(kind, data, {filename, source: {name: 'code', id: url, url}})
   console.info(`Uploaded ${url}`)
   return asset._id
 }
 
 const refs = new Map<string, string>()
 if (!dryRun) {
-  for (const url of new Set(selected.flatMap((name) => imageUrls(inCode[name]!)))) {
-    refs.set(url, await uploadImage(url))
+  for (const {url, kind} of selected.flatMap((name) => assetUrls(inCode[name]!))) {
+    if (!refs.has(`${kind} ${url}`)) refs.set(`${kind} ${url}`, await upload(url, kind))
   }
 }
 
 const documents = selected.map((name) =>
-  inCode[name]!((url) => ({
-    _type: 'image',
-    asset: {_type: 'reference', _ref: refs.get(url) ?? url},
+  inCode[name]!((url, kind) => ({
+    _type: kind,
+    asset: {_type: 'reference', _ref: refs.get(`${kind} ${url}`) ?? url},
   })),
 )
 

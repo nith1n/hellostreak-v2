@@ -13,7 +13,7 @@ export const home = definePage({
     subheading:
       "Build blazing-fast static sites with React components, zero runtime overhead.",
     cta: { label: "Get Started", href: "#features" },
-    backgroundImage: "https://picsum.photos/seed/streakjs-hero/1600/900",
+    backgroundImage: { src: "https://picsum.photos/seed/streakjs-hero/1600/900" },
   },
 
   HelloFeatures: {
@@ -24,24 +24,21 @@ export const home = definePage({
         title: "Static HTML at Build Time",
         description:
           "Every page is pre-rendered to plain HTML. No framework ships to the browser — just fast, indexable markup.",
-        image: "https://picsum.photos/seed/streak-feat-1/600/400",
-        imageAlt: "Server rack with code",
+        image: { src: "https://picsum.photos/seed/streak-feat-1/600/400", alt: "Server rack with code" },
       },
       {
         id: "f2",
         title: "Widget-Driven Pages",
         description:
           "Pages are assembled from independent widgets. Each widget owns its markup, styles, and optional client script.",
-        image: "https://picsum.photos/seed/streak-feat-2/600/400",
-        imageAlt: "Modular component blocks",
+        image: { src: "https://picsum.photos/seed/streak-feat-2/600/400", alt: "Modular component blocks" },
       },
       {
         id: "f3",
         title: "Dynamic on Demand",
         description:
           "Heavy content is deferred with <Dynamic>. Load it on scroll, on click, or after a delay — your call.",
-        image: "https://picsum.photos/seed/streak-feat-3/600/400",
-        imageAlt: "Loading spinner to finished state",
+        image: { src: "https://picsum.photos/seed/streak-feat-3/600/400", alt: "Loading spinner to finished state" },
       },
     ],
   },

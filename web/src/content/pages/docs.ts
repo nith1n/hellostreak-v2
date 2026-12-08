@@ -12,7 +12,7 @@ export const docs = definePage({
     heading: "Read the docs.",
     subheading: "Every widget on this site demonstrates a real Streak.js primitive — this page is the index.",
     cta: { label: "Jump to concepts", href: "#features" },
-    backgroundImage: "https://picsum.photos/seed/streakjs-hero-docs/1600/900",
+    backgroundImage: { src: "https://picsum.photos/seed/streakjs-hero-docs/1600/900" },
     accentColor: "#34d399",
   },
 

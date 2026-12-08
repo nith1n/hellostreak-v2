@@ -24,8 +24,8 @@ const HelloNav = (props: HelloNavProps) => {
         <a href="/" className="flex items-center gap-3 group">
           {header?.logo && (
             <img
-              src={header.logo}
-              alt={header?.logoAlt ?? ""}
+              src={header.logo.src}
+              alt={header.logo.alt ?? ""}
               width={32}
               height={32}
               className="w-8 h-8"

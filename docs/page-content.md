@@ -20,7 +20,7 @@ description:
 ```ts
 export const home = definePage({
   PageHead: { title: "Hello Streak", description: "…" },
-  HelloBanner: { heading: "Hello, World.", backgroundImage: "https://…" },
+  HelloBanner: { heading: "Hello, World.", backgroundImage: { src: "https://…" } },
   HelloMessage: { quote: "…" },
 });
 ```
@@ -74,7 +74,9 @@ To link to it, add it to the header's links in `header.ts`.
 
 ## Images
 
-An image can be a URL or a path in `web/public`, such as `"/images/streak-logo.svg"`.
+An image is its `src` (a URL or a path in `web/public`) and its alt text:
+`{ src: "/images/streak-logo.svg", alt: "Streak.js" }`. Videos are like this too, with a poster
+image and a title. See [Images and videos](adding-a-field-type.md#images-and-videos).
 
 ## The CMS has the old content?
 

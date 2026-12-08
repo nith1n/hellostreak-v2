@@ -5,8 +5,8 @@ import {home} from '../../web/src/content/pages/home'
 import {footer, footerDefinition} from '../../web/src/content/footer'
 import {header, headerDefinition} from '../../web/src/content/header'
 import {getHeaderAndFooter} from '../../web/src/source'
-import {getSanityListPage} from '../../web/src/sources/sanity'
-import {buildFieldsDocument, buildPage} from './pageDocument'
+import {getSanityDocuments, getSanityListPage} from '../../web/src/sources/sanity'
+import {assetUrls, buildFieldsDocument, buildPage, type AssetKind} from './pageDocument'
 
 const ENV = ['SANITY_PROJECT_ID', 'SANITY_DATASET'] as const
 const saved = ENV.map((name) => process.env[name])
@@ -23,21 +23,35 @@ afterEach(() => {
   })
 })
 
-// Stands in for uploading: each image URL gets one asset id, and the CDN URL the site reads back.
+// Stands in for uploading: each image or video URL gets one asset id, and the CDN URL the site reads back.
 const fakeUploads = () => {
   const cdnUrls = new Map<string, string>()
   const hashes = new Map<string, string>()
-  const imageOf = (url: string) => {
+  const assetOf = (url: string, kind: AssetKind = 'image') => {
     const hash = hashes.get(url) ?? `h${hashes.size}`
     hashes.set(url, hash)
+    if (kind === 'file') {
+      cdnUrls.set(url, `https://cdn.sanity.io/files/project/dataset/${hash}.mp4`)
+      return {_type: 'file', asset: {_type: 'reference', _ref: `file-${hash}-mp4`}}
+    }
     cdnUrls.set(url, `https://cdn.sanity.io/images/project/dataset/${hash}-600x400.jpg`)
     return {_type: 'image', asset: {_type: 'reference', _ref: `image-${hash}-600x400-jpg`}}
   }
-  return {cdnUrls, imageOf}
+  // Content in code as the site reads it back: files on the CDN, images with their size.
+  const read = (value: unknown): unknown => {
+    if (typeof value === 'string') return cdnUrls.get(value) ?? value
+    if (Array.isArray(value)) return value.map(read)
+    if (!value || typeof value !== 'object') return value
+    const fields = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, read(item)]))
+    const isImage = 'src' in value && String(fields.src).includes('/images/')
+    return isImage ? {...fields, width: 600, height: 400} : fields
+  }
+  const onCdn = <T,>(value: T) => read(value) as T
+  return {cdnUrls, assetOf, onCdn}
 }
 
 test('widget ids in code become keys, and image URLs become images', () => {
-  const document = buildPage('home', home, fakeUploads().imageOf)
+  const document = buildPage('home', home, fakeUploads().assetOf)
   expect(document._id).toBe('home')
   expect(document.widgets.map(({_key}) => _key)).toEqual(listPage(home).widgets.map(({id}) => id))
   const features = document.widgets.find(({_type}) => _type === 'helloFeatures') as Record<string, any>
@@ -46,40 +60,61 @@ test('widget ids in code become keys, and image URLs become images', () => {
 })
 
 test('the site reads back the content in code', async () => {
-  const {cdnUrls, imageOf} = fakeUploads()
-  const document = buildPage('home', home, imageOf)
+  const {assetOf, onCdn} = fakeUploads()
+  const document = buildPage('home', home, assetOf)
   const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
     Response.json({result: document})) as unknown as typeof fetch)
   try {
-    const read = await getSanityListPage('home')
     // The same content, with images on Sanity's CDN instead of their URLs in code.
-    const expected = JSON.parse(
-      JSON.stringify(listPage(home)).replace(/"(https?:[^"]+)"/g, (match, url) =>
-        cdnUrls.has(url) ? JSON.stringify(cdnUrls.get(url)) : match,
-      ),
-    )
-    expect(read).toEqual(expected)
+    expect(await getSanityListPage('home')).toEqual(onCdn(listPage(home)))
   } finally {
     fetchSpy.mockRestore()
   }
 })
 
 test('the site reads back the header and footer in code', async () => {
-  const {cdnUrls, imageOf} = fakeUploads()
+  const {assetOf, onCdn} = fakeUploads()
   const documents = [
-    buildFieldsDocument('header', headerDefinition.fields, header, imageOf),
-    buildFieldsDocument('footer', footerDefinition.fields, footer, imageOf),
+    buildFieldsDocument('header', headerDefinition.fields, header, assetOf),
+    buildFieldsDocument('footer', footerDefinition.fields, footer, assetOf),
   ]
   expect(documents[0]?._id).toBe('header')
   const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
     Response.json({result: documents})) as unknown as typeof fetch)
   try {
-    const read = await getHeaderAndFooter()
-    const withCdn = (data: object) => {
-      const {logo, ...rest} = data as {logo?: string}
-      return {...rest, ...(logo && {logo: cdnUrls.get(logo)})}
-    }
-    expect(read).toEqual({header: withCdn(header), footer: withCdn(footer)})
+    expect(await getHeaderAndFooter()).toEqual(onCdn({header, footer}))
+  } finally {
+    fetchSpy.mockRestore()
+  }
+})
+
+test('images and videos keep their alt text, poster and title; a date stays as it is', async () => {
+  const fields = {clip: {type: 'video'}, photo: {type: 'image'}, launch: {type: 'date'}} as const
+  const data = {
+    clip: {src: '/videos/intro.mp4', poster: '/images/poster.jpg', title: 'Product tour'},
+    photo: {src: '/images/team.jpg', alt: 'The team', width: 1200, height: 800},
+    launch: '2026-12-08',
+  }
+  const {assetOf, onCdn} = fakeUploads()
+  const document = buildFieldsDocument('promo', fields, data, assetOf)
+  // Sizes come from the uploaded file, so they aren't stored.
+  expect(document).toMatchObject({
+    clip: {_type: 'file', poster: {_type: 'image'}, title: 'Product tour'},
+    photo: {_type: 'image', alt: 'The team'},
+    launch: '2026-12-08',
+  })
+  expect((document as Record<string, unknown>).photo).not.toHaveProperty('width')
+  expect(assetUrls((assetOf) => buildFieldsDocument('promo', fields, data, assetOf))).toEqual([
+    {url: '/videos/intro.mp4', kind: 'file'},
+    {url: '/images/poster.jpg', kind: 'image'},
+    {url: '/images/team.jpg', kind: 'image'},
+  ])
+  const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
+    Response.json({result: [document]})) as unknown as typeof fetch)
+  try {
+    expect((await getSanityDocuments({promo: fields})).promo).toEqual(
+      onCdn({...data, photo: {src: data.photo.src, alt: 'The team'}}),
+    )
   } finally {
     fetchSpy.mockRestore()
   }

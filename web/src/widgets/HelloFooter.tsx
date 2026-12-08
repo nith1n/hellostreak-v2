@@ -24,8 +24,8 @@ const HelloFooter = (props: HelloFooterProps) => {
         <div className="flex items-center gap-3">
           {footer?.logo && (
             <img
-              src={footer.logo}
-              alt={footer?.logoAlt ?? ""}
+              src={footer.logo.src}
+              alt={footer.logo.alt ?? ""}
               width={28}
               height={28}
               className="w-7 h-7 opacity-80"

@@ -12,7 +12,7 @@ bun run reset all --dry-run            # shows the documents, writes nothing
 ```
 
 - Without `--publish`, it writes drafts: publish them in Studio.
-- Images in code (URLs, or paths in `web/public`) are uploaded once, then reused.
+- Images and videos in code (URLs, or paths in `web/public`) are uploaded once, then reused.
 - Pages made in Studio have no content in code, so `reset` doesn't touch them.
 - It uses the dataset Studio uses. For production:
 

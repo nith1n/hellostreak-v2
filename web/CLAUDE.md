@@ -100,7 +100,7 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   `CommonHandler` passes it to every page, and HelloNav and HelloFooter read it from `props.common`.
 - To put pages, the header or the footer in Sanity back to their content in code, run in `studio`:
   `bun run reset home` (writes drafts), `bun run reset header footer --publish`, or `bun run reset all`.
-  It replaces what editors changed. Images in code can be URLs or paths in `public/`.
+  It replaces what editors changed. Images and videos in code can be URLs or paths in `public/`.
 - Only `src/sources/` knows about Sanity. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` in
   `.env.local` (see `.env.example`); without them everything comes from code.
 - Each page's widgets are a list in Sanity: editors add, remove and reorder them. Once a page is

@@ -33,12 +33,12 @@ const HelloFeatures = (props: HelloFeaturesProps) => {
               {/* Image */}
               <div className="relative overflow-hidden h-48">
                 <img
-                  src={feature.image}
-                  alt={feature.imageAlt}
+                  src={feature.image?.src}
+                  alt={feature.image?.alt ?? ""}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
-                  width={600}
-                  height={400}
+                  width={feature.image?.width ?? 600}
+                  height={feature.image?.height ?? 400}
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />
               </div>

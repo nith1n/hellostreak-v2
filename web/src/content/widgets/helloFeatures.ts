@@ -11,7 +11,6 @@ export default defineWidget({
         title: { type: "string", required: true },
         description: { type: "text", required: true },
         image: { type: "image", required: true },
-        imageAlt: { type: "string", required: true, description: "Describes the image to screen readers." },
       },
     },
   },

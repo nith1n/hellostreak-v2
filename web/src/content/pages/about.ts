@@ -12,7 +12,7 @@ export const about = definePage({
     heading: "About Streak.js.",
     subheading: "The missing link between a React component tree and a genuinely static website.",
     cta: { label: "See how it's built", href: "#features" },
-    backgroundImage: "https://picsum.photos/seed/streakjs-hero-about/1600/900",
+    backgroundImage: { src: "https://picsum.photos/seed/streakjs-hero-about/1600/900" },
     accentColor: "#f472b6",
   },
 

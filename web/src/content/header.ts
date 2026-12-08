@@ -6,7 +6,6 @@ export const headerDefinition = defineWidget({
   name: "header",
   fields: {
     logo: { type: "image" },
-    logoAlt: { type: "string" },
     links: {
       type: "list",
       of: {
@@ -21,8 +20,7 @@ export const headerDefinition = defineWidget({
 export type HeaderData = Partial<Data<typeof headerDefinition.fields>>;
 
 export const header: HeaderData = {
-  logo: "/images/streak-logo.svg",
-  logoAlt: "Streak.js",
+  logo: { src: "/images/streak-logo.svg", alt: "Streak.js" },
   links: [
     { id: "home", label: "Home", href: "/" },
     { id: "docs", label: "Docs", href: "/docs" },

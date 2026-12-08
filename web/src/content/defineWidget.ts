@@ -5,6 +5,22 @@ interface Link {
   href: string;
 }
 
+/** An image: a URL, or a path in public/ ("/images/logo.svg"). */
+export interface Image {
+  src: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+}
+
+/** A video file: a URL, or a path in public/ ("/videos/intro.mp4"). */
+export interface Video {
+  src: string;
+  /** The image shown before it plays: a URL, or a path in public/. */
+  poster?: string;
+  title?: string;
+}
+
 /** Field types, and the value each one holds. */
 interface Values {
   string: string;
@@ -13,7 +29,9 @@ interface Values {
   number: number;
   boolean: boolean;
   color: string;
-  image: string;
+  image: Image;
+  video: Video;
+  date: string;
   link: Link;
 }
 
@@ -48,10 +66,14 @@ export interface Widget<F extends Fields = Fields> {
   defaults?: Partial<Data<F>>;
 }
 
-export const defineWidget = <const F extends Fields>(widget: Widget<F>): Widget<F> => widget;
+export const defineWidget = <const F extends Fields>(
+  widget: Widget<F>,
+): Widget<F> => widget;
 
 /**
  * A widget's props.data. idSuffix is added to its DOM ids so a page can have it more
  * than once: empty for the first on a page, unique for the others.
  */
-export type WidgetData<W extends { fields: Fields }> = Partial<Data<W["fields"]>> & { idSuffix?: string };
+export type WidgetData<W extends { fields: Fields }> = Partial<
+  Data<W["fields"]>
+> & { idSuffix?: string };
