@@ -1,11 +1,12 @@
 import {defineCliConfig} from 'sanity/cli'
-import {dataset, projectId} from './env'
+import {dataset, projectId, studioHost} from './env'
 
 export default defineCliConfig({
   api: {
     projectId,
     dataset,
   },
+  studioHost,
   deployment: {
     /**
      * Enable auto-updates for studios.

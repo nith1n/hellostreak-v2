@@ -6,3 +6,6 @@ if (!projectId) {
 }
 
 export const dataset = process.env.SANITY_STUDIO_DATASET || 'development'
+
+// Where `bun run deploy` puts Studio: <host>.sanity.studio. Created on the first deploy.
+export const studioHost = process.env.SANITY_STUDIO_HOST || undefined

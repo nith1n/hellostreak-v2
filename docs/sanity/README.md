@@ -44,6 +44,26 @@ bun run dev                                    # http://localhost:3333, "develop
 SANITY_STUDIO_DATASET=production bun run dev   # the "production" dataset
 ```
 
+## Deploy Studio
+
+Studio is hosted by Sanity at `<name>.sanity.studio`. Its schema is built from
+`web/src/content/`, so it is built from the whole repo, then uploaded.
+
+**From GitHub:** [`.github/workflows/studio.yml`](../../.github/workflows/studio.yml) deploys it on
+every push to `develop` that changes `studio/` or `web/src/content/`, after Studio's checks pass.
+It also has a "Run workflow" button. In the repo's Settings → Secrets and variables → Actions, set:
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `SANITY_AUTH_TOKEN` | A token with the *Deploy Studio* permission (sanity.io/manage → API → Tokens) |
+| Variable | `SANITY_STUDIO_PROJECT_ID` | Your project id |
+| Variable | `SANITY_STUDIO_HOST` | The studio's name: `<name>.sanity.studio`. Must be free; created on the first deploy |
+| Variable | `SANITY_STUDIO_DATASET` | Optional, `development` if not set |
+
+**From your machine:** set `SANITY_STUDIO_HOST` in `studio/.env.local`, then `bun run deploy` in `studio`.
+
+One Studio edits one dataset. For `production`, deploy from another branch to another host.
+
 ## Where the code is
 
 | Part | File |

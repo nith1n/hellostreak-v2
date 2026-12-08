@@ -1,0 +1,44 @@
+# Deploys Studio to <SANITY_STUDIO_HOST>.sanity.studio when Studio or the widget definitions change.
+# Studio's schema is built from web/src/content, so the whole repo is checked out and built here.
+# Set in GitHub (Settings → Secrets and variables → Actions):
+#   secret   SANITY_AUTH_TOKEN         a token with the "Deploy Studio" permission (sanity.io/manage → API → Tokens)
+#   variable SANITY_STUDIO_PROJECT_ID  your project id
+#   variable SANITY_STUDIO_HOST        the studio name: <name>.sanity.studio
+#   variable SANITY_STUDIO_DATASET     optional, "development" if not set
+name: Deploy Studio
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'studio/**'
+      - 'web/src/content/**'
+      - 'bun.lock'
+      - '.github/workflows/studio.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-studio
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_STUDIO_PROJECT_ID }}
+      SANITY_STUDIO_DATASET: ${{ vars.SANITY_STUDIO_DATASET || 'development' }}
+      SANITY_STUDIO_HOST: ${{ vars.SANITY_STUDIO_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Check
+        working-directory: studio
+        run: |
+          bunx tsc --noEmit
+          bun test
+      - name: Deploy
+        working-directory: studio
+        run: bun run deploy --yes
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
