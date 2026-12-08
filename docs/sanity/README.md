@@ -14,14 +14,25 @@ from the [content in code](../page-content.md).
 The fields come from the code (`web/src/content/`), so Studio always matches the widgets. There
 are no default values in the CMS: a widget added in Studio starts empty.
 
-## Connect the site
+## Set up your project
 
-In `web`, copy `.env.example` to `.env.local`:
+1. Create a project at [sanity.io/manage](https://www.sanity.io/manage), with a public dataset
+   named `development` (and `production` later). Note its project id.
+2. In `studio`, copy `.env.example` to `.env.local` and set the project id:
 
-```bash
-SANITY_PROJECT_ID=29qh9g9v
-SANITY_DATASET=development
-```
+   ```bash
+   SANITY_STUDIO_PROJECT_ID=your-project-id
+   SANITY_STUDIO_DATASET=development
+   ```
+
+3. Put the content in code into the CMS: `bun run reset all --publish` in `studio`
+   (see [Resetting to the code](reset.md)).
+4. In `web`, copy `.env.example` to `.env.local` with the same project and dataset:
+
+   ```bash
+   SANITY_PROJECT_ID=your-project-id
+   SANITY_DATASET=development
+   ```
 
 The site reads only **published** content. Without these values, it uses the code.
 

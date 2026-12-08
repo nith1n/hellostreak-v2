@@ -7,7 +7,7 @@ what editors changed.
 cd studio
 bun run reset home                     # a draft of Home, to check and publish in Studio
 bun run reset header footer --publish  # published straight away
-bun run reset all                      # Home, Header and Footer
+bun run reset all                      # every page in code, the header and the footer
 bun run reset all --dry-run            # shows the documents, writes nothing
 ```
 
@@ -20,5 +20,5 @@ bun run reset all --dry-run            # shows the documents, writes nothing
   SANITY_STUDIO_DATASET=production bun run reset all --publish
   ```
 
-After a reset that changes Home's widgets, run `bun run sitemap` in `web`
+After a reset that changes a page's widgets, run `bun run sitemap` in `web`
 (see [After publishing](editing.md#after-publishing)).

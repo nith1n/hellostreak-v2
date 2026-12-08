@@ -3,9 +3,10 @@ import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {schemaTypes} from './schemaTypes'
 import {codePages} from './schemaTypes/codePages'
+import {dataset, projectId} from './env'
 
 // Documents that exist once, with a fixed document id: editors can't create, copy or delete them.
-// The pages in code (Home, Contact…), then the header and footer.
+// The pages in code (Home, Docs, About, Contact…), then the header and footer.
 const SINGLE_PAGES = codePages
 const SITE_PARTS = [
   {type: 'header', title: 'Header'},
@@ -18,8 +19,8 @@ export default defineConfig({
   name: 'default',
   title: 'hello-streak-v2',
 
-  projectId: '29qh9g9v',
-  dataset: process.env.SANITY_STUDIO_DATASET || 'development',
+  projectId,
+  dataset,
 
   plugins: [
     structureTool({

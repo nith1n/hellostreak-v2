@@ -1,10 +1,13 @@
 # Studio
 
-The CMS for the site in `../web`: Home, pages editors create, the header and the footer.
+The CMS for the site in `../web`: the pages in code, pages editors create, the header and the footer.
+
+First copy `.env.example` to `.env.local` and set your Sanity project id
+(see [Sanity setup](../docs/sanity/README.md#set-up-your-project)).
 
 ```bash
 bun run dev                         # Studio on http://localhost:3333, "development" dataset
-bun run reset home                  # put Home in the CMS back to its content in code (a draft)
+bun run reset all --publish         # put every page, the header and footer back to their content in code
 bun test
 ```
 
