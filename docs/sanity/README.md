@@ -47,23 +47,31 @@ SANITY_STUDIO_DATASET=production bun run dev   # the "production" dataset
 
 ## Deploy Studio
 
-Studio is hosted by Sanity at `<name>.sanity.studio`. Its schema is built from
-`web/src/content/`, so it is built from the whole repo, then uploaded.
+Studio is hosted on Cloudflare Pages, one Pages project per environment (dev, qa, prod), each
+editing its own dataset. Its schema is built from `web/src/content/`, so it is built from the whole
+repo, then uploaded.
 
-**From GitHub:** [`.github/workflows/studio.yml`](../../.github/workflows/studio.yml) deploys it on
-every push to `develop` that changes `studio/` or `web/src/content/`, after Studio's checks pass.
-It also has a "Run workflow" button. In the repo's Settings → Secrets and variables → Actions, set:
+[`.github/workflows/cd-sanity-pages.yml`](../../.github/workflows/cd-sanity-pages.yml)
+(**Actions → CD: CMS Deploy → Run workflow**, then pick the environment) checks Studio, builds it
+with that environment's project id and dataset, and uploads `studio/dist` to its Pages project.
+
+It reads these from the GitHub Environment. Onboarding sets the variables from `extra_variables`
+in [`.github/iac-config.json`](../../.github/iac-config.json):
 
 | Kind | Name | Value |
 |---|---|---|
-| Secret | `SANITY_AUTH_TOKEN` | A token with the *Deploy Studio* permission (sanity.io/manage → API → Tokens) |
+| Secret | `CF_API_TOKEN` | The Cloudflare token (see [Infrastructure](../infra.md)) |
 | Variable | `SANITY_STUDIO_PROJECT_ID` | Your project id |
-| Variable | `SANITY_STUDIO_HOST` | The studio's name: `<name>.sanity.studio`. Must be free; created on the first deploy |
-| Variable | `SANITY_STUDIO_DATASET` | Optional, `development` if not set |
+| Variable | `SANITY_STUDIO_DATASET` | The environment's dataset |
+| Variable | `CF_ACCOUNT_ID` | Your Cloudflare account id |
+| Variable | `CF_PAGES_WEB_CMS_NAME` | The Pages project: the `cms-sanity` application's `pages_name` |
+| Variable | `CF_PAGES_PROD_BRANCH` | Its `pages_prod_branch`; deploying to it makes a production deploy |
 
-**From your machine:** set `SANITY_STUDIO_HOST` in `studio/.env.local`, then `bun run deploy` in `studio`.
+Studio's address must be a CORS origin in Sanity, with credentials allowed, or editors can't log
+in: sanity.io/manage → API → CORS origins, add `https://cms-qa.<domain>` and
+`https://<pages_name>.pages.dev`.
 
-One Studio edits one dataset. For `production`, deploy from another branch to another host.
+Setting up a new project: see [New project setup](../new-project.md).
 
 ## Where the code is
 

@@ -27,3 +27,5 @@ To edit content in the CMS, set up your own Sanity project first
 ```bash
 bun run dev:studio   # the CMS on http://localhost:3333
 ```
+
+To host a new site on Cloudflare, see [New project setup](docs/new-project.md).

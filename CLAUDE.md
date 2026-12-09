@@ -34,10 +34,10 @@ bunx tsc --noEmit && bun test      # what CI runs before deploying
 bunx sanity schema validate
 bun run reset home                 # write Home's content in code to Sanity as a draft
 bun run reset all --publish        # every page in code + header + footer, published (--dry-run to preview)
-bun run deploy                     # needs SANITY_STUDIO_HOST
+bun run build                      # → studio/dist (what the Pages deploy uploads)
 ```
 
-Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`) and `studio/.env.local` (`SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`, `SANITY_STUDIO_HOST`); see each `.env.example`. Without `CMS` (or with `CMS=none`) the site runs entirely from code. Studio throws without a project id.
+Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`) and `studio/.env.local` (`SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`); see each `.env.example`. Without `CMS` (or with `CMS=none`) the site runs entirely from code. Studio throws without a project id.
 
 ## Architecture
 
@@ -60,7 +60,12 @@ Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`) and `studio
 
 ## CI
 
-`.github/workflows/studio.yml` deploys Studio on pushes to `develop` touching `studio/`, `web/src/content/` or `bun.lock`, after `tsc` and `bun test` in `studio/`. `web/.github/workflows/ci.yml` is nested under `web/`, so GitHub does not run it.
+All workflows are run by hand (`workflow_dispatch`) and pick an environment (dev/qa/prod).
+
+- `cd-sanity-pages.yml` builds Studio and deploys `studio/dist` to that environment's Cloudflare Pages project, with values from the GitHub Environment.
+- `iac-cf-*.yml` (onboard, create, destroy, offboard) come from the DevOps team's `streakjs-common-infra`: they check it out at `releases/2.3.0` and run its Terraform against `.github/iac-config.json`. Onboard turns that file's `extra_variables` and `extra_secret_vars` into GitHub variables and placeholder secrets. Keep the four in step with that repo rather than editing them freely. Guide: `docs/infra.md`; per-project steps: `docs/new-project.md`.
+
+`.github/iac-config.json` is a template: placeholders, plus example applications each project deletes if unused. `web/.github/workflows/ci.yml` is nested under `web/`, so GitHub does not run it.
 
 ## Style
 

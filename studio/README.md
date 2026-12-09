@@ -9,7 +9,7 @@ First copy `.env.example` to `.env.local` and set your Sanity project id
 bun run dev                         # Studio on http://localhost:3333, "development" dataset
 bun run reset all --publish         # put every page, the header and footer back to their content in code
 bun test
-bun run deploy                      # to <SANITY_STUDIO_HOST>.sanity.studio (GitHub deploys it on push to develop)
+bun run build                       # → dist/, which GitHub deploys to Cloudflare Pages
 ```
 
 See the docs:

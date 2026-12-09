@@ -38,6 +38,13 @@ The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors c
 | [Editing in Studio](sanity/editing.md) | Changing Home, creating pages, the header and footer |
 | [Resetting to the code](sanity/reset.md) | Putting Sanity back to the content in code |
 
+## Hosting
+
+| Guide | When |
+|---|---|
+| [New project setup](new-project.md) | Starting a site from this starter: Sanity, GitHub and Cloudflare, once per project |
+| [Infrastructure](infra.md) | The Cloudflare token, `iac-config.json` fields, and the onboard/create/destroy workflows |
+
 ## More
 
 - [web/README.md](../web/README.md): commands, project structure and how Streak.js works.
