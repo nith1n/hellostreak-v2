@@ -1,0 +1,85 @@
+# Builds the site (web/.prebuild) and attaches it as build-output.zip to a new GitHub Release.
+# Nexus takes the zip from the release, renders the pages and puts them in the environment's R2 bucket.
+# See docs/new-project.md.
+name: "CD: Streak Release"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Release tag (e.g. v1.2.3)
+        required: true
+        type: string
+      release_name:
+        description: Release name (e.g. "Pricing page")
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cd-streak-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build & Release
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: web
+
+    env:
+      TAG_NAME: ${{ inputs.tag_name }}
+      RELEASE_NAME: ${{ inputs.release_name }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Check tag name
+        run: |
+          git check-ref-format "refs/tags/$TAG_NAME" || { echo "Not a valid tag name: $TAG_NAME"; exit 1; }
+          if git ls-remote --tags origin "refs/tags/$TAG_NAME" | grep -q .; then
+            echo "Tag $TAG_NAME already exists"
+            exit 1
+          fi
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - name: Install
+        working-directory: .
+        run: bun install --frozen-lockfile
+
+      - name: Check
+        run: |
+          bun run lint
+          bun run typecheck
+          bun test
+
+      # The sitemap is built from the pages in code only (CMS=none), as committed.
+      - name: Build
+        env:
+          CMS: none
+        run: |
+          bun run build
+          bun run validate
+
+      - name: Zip build
+        run: |
+          cd .prebuild
+          zip -r ../build-output.zip .
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag_name }}
+          name: ${{ inputs.release_name }}
+          target_commitish: ${{ github.sha }}
+          files: web/build-output.zip
+          fail_on_unmatched_files: true

@@ -62,6 +62,7 @@ Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`) and `studio
 
 All workflows are run by hand (`workflow_dispatch`) and pick an environment (dev/qa/prod).
 
+- `cd-streak-release.yml` (tag and release name, no environment) checks and builds `web/` with `CMS=none`, and attaches `.prebuild/` as `build-output.zip` to a new GitHub Release. Nexus, the DevOps team's platform that runs streak-forge's render step, takes the zip from the release, renders the pages and puts them in the environment's R2 bucket; the handlers read the CMS env values there, at render time.
 - `cd-sanity-pages.yml` builds Studio and deploys `studio/dist` to that environment's Cloudflare Pages project, with values from the GitHub Environment.
 - `iac-cf-*.yml` (onboard, create, destroy, offboard) come from the DevOps team's `streakjs-common-infra`: they check it out at `releases/2.3.0` and run its Terraform against `.github/iac-config.json`. Onboard turns that file's `extra_variables` and `extra_secret_vars` into GitHub variables and placeholder secrets. Keep the four in step with that repo rather than editing them freely. Guide: `docs/infra.md`; per-project steps: `docs/new-project.md`.
 

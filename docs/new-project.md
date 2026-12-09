@@ -65,7 +65,16 @@ Then the [manual steps after the first apply](infra.md#6-manual-steps-after-firs
 
 3. **Actions → CD: CMS Deploy**, for each environment. Open Studio and log in.
 
-## 6. Worker secrets
+## 6. The site
+
+**Actions → CD: Streak Release**, with a new tag (`v0.1.0`) and a name. It checks and builds
+`web/`, and attaches the build to a GitHub Release as `build-output.zip`. Nexus takes it from
+the release, renders the pages and puts them in the environment's R2 bucket.
+
+Release again after a change in code. The release builds the sitemap from the code only
+(`CMS=none`), so pages made in Studio, and widgets added or reordered in Studio, aren't in it yet.
+
+## 7. Worker secrets
 
 Only if a worker in `iac-config.json` lists `secret_vars`: set them in the `WORKER_SECRETS`
 environment secret ([how](infra.md#worker-secrets-secret_vars)), then run Create again.
