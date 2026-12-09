@@ -1,106 +1,69 @@
+# CLAUDE.md
 
-Default to using Bun instead of Node.js.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-- Use `bun <file>` instead of `node <file>` or `ts-node <file>`
-- Use `bun test` instead of `jest` or `vitest`
-- Use `bun build <file.html|file.ts|file.css>` instead of `webpack` or `esbuild`
-- Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`
-- Use `bun run <script>` instead of `npm run <script>` or `yarn run <script>` or `pnpm run <script>`
-- Use `bunx <package> <command>` instead of `npx <package> <command>`
-- Bun automatically loads .env, so don't use dotenv.
+A starter for Streak.js static sites whose content is editable in a CMS (Sanity). Bun workspaces:
 
-## APIs
+- `web/` — the site (Streak.js / `streak-forge`). **Read [web/CLAUDE.md](web/CLAUDE.md) before touching widgets, handlers, layouts, Script blocks or the sitemap**; it holds the Streak rules. `web/.claude/skills/streak-forge` has deeper Streak context.
+- `studio/` — Sanity Studio. Its schema is generated from `web/src/content/`.
+- `docs/` — step-by-step guides (adding a widget, a field type, a page; Sanity setup, editing, reset). Keep them in step with code changes.
 
-- `Bun.serve()` supports WebSockets, HTTPS, and routes. Don't use `express`.
-- `bun:sqlite` for SQLite. Don't use `better-sqlite3`.
-- `Bun.redis` for Redis. Don't use `ioredis`.
-- `Bun.sql` for Postgres. Don't use `pg` or `postgres.js`.
-- `WebSocket` is built-in. Don't use `ws`.
-- Prefer `Bun.file` over `node:fs`'s readFile/writeFile
-- Bun.$`ls` instead of execa.
+Use Bun for everything (`bun`, `bun test`, `bun run`, `bunx`, `bun install`); Bun loads `.env` files itself.
 
-## Testing
+## Commands
 
-Use `bun test` to run tests.
+From the root: `bun install`, `bun run dev` (site), `bun run dev:studio` (Studio on :3333).
 
-```ts#index.test.ts
-import { test, expect } from "bun:test";
+In `web/`:
 
-test("hello world", () => {
-  expect(1).toBe(1);
-});
+```bash
+bun run dev                        # Tailwind watch + streak-forge dev server
+bun run sitemap                    # regenerate streak.sitemap.json (build runs it too)
+bun run build                      # sitemap + CSS + streak-forge pre-build → .prebuild/
+bun run test-render                # render every page → out/<url>/<version>/raw-content.json
+bun run validate && bun run lint && bun run typecheck && bun test   # checks before committing
+bun test src/tests/listPage.test.ts          # one test file
+bun test -t "part of a test name"            # tests by name
 ```
 
-## Frontend
+In `studio/`:
 
-Use HTML imports with `Bun.serve()`. Don't use `vite`. HTML imports fully support React, CSS, Tailwind.
-
-Server:
-
-```ts#index.ts
-import index from "./index.html"
-
-Bun.serve({
-  routes: {
-    "/": index,
-    "/api/users/:id": {
-      GET: (req) => {
-        return new Response(JSON.stringify({ id: req.params.id }));
-      },
-    },
-  },
-  // optional websocket support
-  websocket: {
-    open: (ws) => {
-      ws.send("Hello, world!");
-    },
-    message: (ws, message) => {
-      ws.send(message);
-    },
-    close: (ws) => {
-      // handle close
-    }
-  },
-  development: {
-    hmr: true,
-    console: true,
-  }
-})
+```bash
+bun run dev                        # Studio (dataset from SANITY_STUDIO_DATASET, default "development")
+bunx tsc --noEmit && bun test      # what CI runs before deploying
+bunx sanity schema validate
+bun run reset home                 # write Home's content in code to Sanity as a draft
+bun run reset all --publish        # every page in code + header + footer, published (--dry-run to preview)
+bun run deploy                     # needs SANITY_STUDIO_HOST
 ```
 
-HTML files can import .tsx, .jsx or .js files directly and Bun's bundler will transpile & bundle automatically. `<link>` tags can point to stylesheets and Bun's CSS bundler will bundle.
+Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`) and `studio/.env.local` (`SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`, `SANITY_STUDIO_HOST`); see each `.env.example`. Without `CMS` (or with `CMS=none`) the site runs entirely from code. Studio throws without a project id.
 
-```html#index.html
-<html>
-  <body>
-    <h1>Hello, world!</h1>
-    <script type="module" src="./frontend.tsx"></script>
-  </body>
-</html>
-```
+## Architecture
 
-With the following `frontend.tsx`:
+**Code is the single source of truth for structure; the CMS overrides content.**
 
-```tsx#frontend.tsx
-import React from "react";
-import { createRoot } from "react-dom/client";
+- `web/src/content/widgets/*.ts` — each content widget's field definition (`defineWidget`), registered in `widgets/index.ts`. Widget components in `web/src/widgets/` type their props with `WidgetData<typeof definition>`.
+- `web/src/content/pages/*.ts` — pages with content in code (`definePage`, widgets in order by name; `use()` for a second copy of a widget). Listed in `pages/index.ts`, whose key is also the page's Sanity document id; URLs in `pages/urls.ts` (`PAGE_URLS`, a test keeps them in step).
+- `web/src/content/header.ts`, `footer.ts` — their field definitions and content. `CommonHandler` passes them to every page; `HelloNav`/`HelloFooter` read `props.common`.
+- `web/src/content/` is imported by Studio too, so it must not import React, streak-forge or anything CMS-specific.
 
-// import .css files directly and it works
-import './index.css';
+**Where content comes from**: `web/src/source.ts` decides per document: the CMS selected by the `CMS` env value (`sanity`, or `none`/unset for code only) if it has the document published, else code (with a console warning). It asks `getCms()` (`web/src/sources/index.ts`) for the configured CMS, which provides the `Cms` interface in `web/src/sources/cms.ts`; `web/src/sources/sanity.ts` is the only web code that knows about Sanity. To add a CMS, add a file providing `Cms` and add it to `cmses` in `sources/index.ts`; `CMS=<name>` selects it. An unknown name, or a selected CMS missing its env values, is an error. Only published content is read.
 
-const root = createRoot(document.body);
+**Rendering**: every page in `web/streak.sitemap.json` uses `ListPageHandler` + `ListPageLayout`. The sitemap entry's metadata names the page (`pageName`) and its widget slots; the layout can only place widgets the sitemap was generated with, so after a page's widget list changes (in code or the CMS), run `bun run sitemap`. Pages created in Studio get renderIds starting `page-`; before committing the sitemap run `CMS=none bun run sitemap` so dataset-only pages stay out of git.
 
-export default function Frontend() {
-  return <h1>Hello, world!</h1>;
-}
+**Studio** (`studio/schemaTypes/`): `widgets.ts` turns each widget definition into a Sanity object type; `fieldTypes.ts` maps each field type to its Sanity field (typecheck fails until every type in `Values` in `defineWidget.ts` has an entry); `codePages.ts` makes one singleton document type per page in code; `page.ts` is editor-created pages; `headerFooter.ts` the header/footer singletons. `sanity.config.ts` locks singletons (no duplicate/delete/unpublish). There are no default values in Sanity.
 
-root.render(<Frontend />);
-```
+**Field types that the CMS stores differently from code** (image, video: uploaded assets in Sanity, URLs/`public/` paths in code) need conversion in two places: reading in `web/src/sources/sanity.ts` (`toValue`) and writing for reset in `studio/scripts/pageDocument.ts` (`toValue`).
 
-Then, run index.ts
+**Widgets can repeat on a page**: build every DOM id, Script id and Dynamic id from `props?.data?.idSuffix ?? ""`. Show nothing for an empty optional field, not fallback text.
 
-```sh
-bun --hot ./index.ts
-```
+## CI
 
-For more information, read the Bun API docs in `node_modules/bun-types/docs/**.mdx`.
+`.github/workflows/studio.yml` deploys Studio on pushes to `develop` touching `studio/`, `web/src/content/` or `bun.lock`, after `tsc` and `bun test` in `studio/`. `web/.github/workflows/ci.yml` is nested under `web/`, so GitHub does not run it.
+
+## Style
+
+- `web/`: double quotes, semicolons, ESLint with custom Streak rules (`web/eslint.config.js`).
+- `studio/`: Prettier — no semicolons, single quotes, no bracket spacing, width 100.
+- Commit messages: a single conventional-commit line (`feat:`, `fix:`, `refactor:`, `chore:`, `ci:`).
