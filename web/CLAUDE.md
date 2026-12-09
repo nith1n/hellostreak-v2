@@ -75,7 +75,7 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 | `src/handlers/ListPageHandler.ts` | Data for every page: the pages in code (`/`, `/docs`, `/about`, `/contact`) and pages made in the CMS: page head and widget list from `src/source.ts` |
 | `src/layouts/ListPageLayout.tsx` | Layout for every page: the pages in code and pages made in the CMS: places the widget list from the sitemap's metadata |
 | `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `docs.ts`, `about.ts`, `contact.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), and the header and footer (`header.ts`, `footer.ts`) |
-| `src/source.ts`, `src/sources/sanity.ts` | Where content comes from: Sanity if configured and published, else code |
+| `src/source.ts`, `src/sources/` | Where content comes from: the CMS selected by `CMS` if it has the content published, else code. `sources/cms.ts` is what any CMS provides, `sources/index.ts` picks it by `CMS`, `sources/sanity.ts` is Sanity |
 | `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |
 | `src/scripts/streak-validate.ts` | Structural validator (`bun run validate`) |
@@ -101,14 +101,15 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
 - To put pages, the header or the footer in Sanity back to their content in code, run in `studio`:
   `bun run reset home` (writes drafts), `bun run reset header footer --publish`, or `bun run reset all`.
   It replaces what editors changed. Images and videos in code can be URLs or paths in `public/`.
-- Only `src/sources/` knows about Sanity. Set `SANITY_PROJECT_ID` and `SANITY_DATASET` in
-  `.env.local` (see `.env.example`); without them everything comes from code.
+- Only `src/sources/` knows about Sanity. `CMS` in `.env.local` picks the CMS (see `.env.example`):
+  `CMS=sanity` with `SANITY_PROJECT_ID` and `SANITY_DATASET`, or `none` (the default) so everything
+  comes from code. An unknown name, or a selected CMS missing its values, is an error.
 - Each page's widgets are a list in Sanity: editors add, remove and reorder them. Once a page is
   published, Sanity's list decides what is on the page. There are no default values in Sanity.
 - Editors can also create pages in Sanity (Pages in Studio): metadata, a URL and a widget list, like
   Home. They have no content in code, and can't use the URLs in `src/content/pages/urls.ts` (keep it
   in step with the pages in code; a test checks it). Their sitemap entries have renderIds starting
-  with `page-`. Before committing, run `SANITY_PROJECT_ID= bun run sitemap` so pages that exist only
+  with `page-`. Before committing, run `CMS=none bun run sitemap` so pages that exist only
   in one dataset stay out of git.
 - After pages or their widgets change, run `bun run sitemap` (`bun run build` runs it). It adds
   published pages and removes ones that are gone. The dev server picks up the new sitemap; until

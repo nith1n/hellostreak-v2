@@ -30,11 +30,12 @@ are no default values in the CMS: a widget added in Studio starts empty.
 4. In `web`, copy `.env.example` to `.env.local` with the same project and dataset:
 
    ```bash
+   CMS=sanity
    SANITY_PROJECT_ID=your-project-id
    SANITY_DATASET=development
    ```
 
-The site reads only **published** content. Without these values, it uses the code.
+The site reads only **published** content. Without `CMS`, or with `CMS=none`, it uses only the code.
 
 ## Run Studio
 
@@ -69,6 +70,7 @@ One Studio edits one dataset. For `production`, deploy from another branch to an
 | Part | File |
 |---|---|
 | Reading from the CMS (the only web code that knows which CMS is used) | [`web/src/sources/sanity.ts`](../../web/src/sources/sanity.ts) |
+| What the site needs from any CMS, and which one is used | [`web/src/sources/cms.ts`](../../web/src/sources/cms.ts), [`web/src/sources/index.ts`](../../web/src/sources/index.ts) |
 | CMS or code? | [`web/src/source.ts`](../../web/src/source.ts) |
 | Studio schema, built from the widget definitions | [`studio/schemaTypes/`](../../studio/schemaTypes/) |
 | Studio menu (pages in code, Pages, Header, Footer) | [`studio/sanity.config.ts`](../../studio/sanity.config.ts) |

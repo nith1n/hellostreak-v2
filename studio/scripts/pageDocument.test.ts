@@ -5,13 +5,14 @@ import {home} from '../../web/src/content/pages/home'
 import {footer, footerDefinition} from '../../web/src/content/footer'
 import {header, headerDefinition} from '../../web/src/content/header'
 import {getHeaderAndFooter} from '../../web/src/source'
-import {getSanityDocuments, getSanityListPage} from '../../web/src/sources/sanity'
+import {sanity} from '../../web/src/sources/sanity'
 import {assetUrls, buildFieldsDocument, buildPage, type AssetKind} from './pageDocument'
 
-const ENV = ['SANITY_PROJECT_ID', 'SANITY_DATASET'] as const
+const ENV = ['CMS', 'SANITY_PROJECT_ID', 'SANITY_DATASET'] as const
 const saved = ENV.map((name) => process.env[name])
 
 beforeEach(() => {
+  process.env.CMS = 'sanity'
   process.env.SANITY_PROJECT_ID = 'project'
   process.env.SANITY_DATASET = 'dataset'
 })
@@ -66,7 +67,7 @@ test('the site reads back the content in code', async () => {
     Response.json({result: document})) as unknown as typeof fetch)
   try {
     // The same content, with images on Sanity's CDN instead of their URLs in code.
-    expect(await getSanityListPage('home')).toEqual(onCdn(listPage(home)))
+    expect(await sanity.getListPage('home')).toEqual(onCdn(listPage(home)))
   } finally {
     fetchSpy.mockRestore()
   }
@@ -112,7 +113,7 @@ test('images and videos keep their alt text, poster and title; a date stays as i
   const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
     Response.json({result: [document]})) as unknown as typeof fetch)
   try {
-    expect((await getSanityDocuments({promo: fields})).promo).toEqual(
+    expect((await sanity.getDocuments({promo: fields})).promo).toEqual(
       onCdn({...data, photo: {src: data.photo.src, alt: 'The team'}}),
     )
   } finally {

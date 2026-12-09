@@ -39,7 +39,7 @@ Before committing `web/streak.sitemap.json`, run it without the CMS, so pages ma
 don't go into git:
 
 ```bash
-SANITY_PROJECT_ID= bun run sitemap
+CMS=none bun run sitemap
 ```
 
 ## Something wrong?

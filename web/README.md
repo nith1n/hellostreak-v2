@@ -88,8 +88,10 @@ web/
 │   │   │   └── urls.ts          # their URLs (PAGE_URLS), which CMS pages can't use
 │   │   ├── header.ts, footer.ts # the header and footer: their fields and content in code
 │   │   └── definePage.ts, defineWidget.ts # helpers for writing pages and widget definitions
-│   ├── source.ts                # where content comes from: the CMS if configured and published, else code
-│   ├── sources/sanity.ts        # the only code that knows which CMS is used
+│   ├── source.ts                # where content comes from: the CMS selected by CMS if published there, else code
+│   ├── sources/cms.ts           # what the site needs from any CMS
+│   ├── sources/index.ts         # which CMS is used: getCms, by the CMS env value
+│   ├── sources/sanity.ts        # the only code that knows about Sanity
 │   ├── handlers/
 │   │   ├── ListPageHandler.ts   # data for every page: the pages in code and the pages made in the CMS
 │   │   ├── CommonHandler.ts     # once-per-build shared data: the header and footer

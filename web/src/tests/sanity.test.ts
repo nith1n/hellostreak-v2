@@ -6,9 +6,9 @@ import { footer } from "../content/footer";
 import { header } from "../content/header";
 import getCommonData from "../handlers/CommonHandler";
 import { getCmsPageList, getHeaderAndFooter, getListPage, getPage } from "../source";
-import { getSanityDocuments } from "../sources/sanity";
+import { sanity } from "../sources/sanity";
 
-const ENV = ["SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
+const ENV = ["CMS", "SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
 const saved = ENV.map((name) => process.env[name]);
 let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, "fetch">>;
 let warn: ReturnType<typeof spyOn<Console, "warn">>;
@@ -17,6 +17,7 @@ const respond = (result: unknown, status = 200) =>
   fetchSpy.mockImplementation((async () => Response.json({ result }, { status })) as unknown as typeof fetch);
 
 beforeEach(() => {
+  process.env.CMS = "sanity";
   process.env.SANITY_PROJECT_ID = "project";
   process.env.SANITY_DATASET = "dataset";
   fetchSpy = spyOn(globalThis, "fetch");
@@ -44,8 +45,8 @@ const features = { _key: "f", _type: "helloFeatures", heading: "CMS", features: 
 const pageHead = { _type: "pageHead", title: "CMS", description: "CMS" };
 
 describe("choosing the source", () => {
-  test("code, without a request, when Sanity is not configured", async () => {
-    delete process.env.SANITY_PROJECT_ID;
+  test("code, without a request, when no CMS is selected", async () => {
+    delete process.env.CMS;
     const code = await getListPage("home", home);
     expect(code.head).toEqual(listPage(home).head);
     expect(code.widgets.map(({ id }) => id)).toEqual(listPage(home).widgets.map(({ id }) => id));
@@ -63,9 +64,23 @@ describe("choosing the source", () => {
     expect(getListPage("home", home)).rejects.toThrow("500");
   });
 
-  test("a project without a dataset is an error", async () => {
+  test("code, without a request, when CMS is none, even with Sanity's values set", async () => {
+    process.env.CMS = "none";
+    expect((await getListPage("home", home)).head).toEqual(listPage(home).head);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  test("a CMS that doesn't exist is an error", async () => {
+    process.env.CMS = "wordpress";
+    expect(getListPage("home", home)).rejects.toThrow('CMS="wordpress" is not one of: sanity, none');
+  });
+
+  test("Sanity without its project id or dataset is an error", async () => {
+    delete process.env.SANITY_PROJECT_ID;
+    expect(getListPage("home", home)).rejects.toThrow("CMS=sanity needs SANITY_PROJECT_ID");
     delete process.env.SANITY_DATASET;
-    expect(getListPage("home", home)).rejects.toThrow("SANITY_DATASET");
+    expect(getListPage("home", home)).rejects.toThrow("SANITY_PROJECT_ID and SANITY_DATASET");
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   test("asks for the published page", async () => {
@@ -128,7 +143,7 @@ describe("Sanity's widget list", () => {
       bare: { type: "video" },
     } as const;
     const cdn = "https://cdn.sanity.io";
-    expect((await getSanityDocuments({ media: fields })).media).toEqual({
+    expect((await sanity.getDocuments({ media: fields })).media).toEqual({
       decoration: { src: `${cdn}/images/project/dataset/abc123-600x400.jpg`, width: 600, height: 400 },
       clip: {
         src: `${cdn}/files/project/dataset/vid1.mp4`,
@@ -183,8 +198,8 @@ describe("the header and footer", () => {
   };
   const cmsFooter = { _id: "footer", _type: "footer", tagline: "CMS tagline", copyright: "© {year} CMS", builtWith: "" };
 
-  test("come from code, without a request, when Sanity is not configured", async () => {
-    delete process.env.SANITY_PROJECT_ID;
+  test("come from code, without a request, when no CMS is selected", async () => {
+    delete process.env.CMS;
     expect(await getHeaderAndFooter()).toEqual({ header, footer });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -261,8 +276,8 @@ describe("pages made in the CMS", () => {
     expect(url.searchParams.get("perspective")).toBe("published");
   });
 
-  test("don't exist without Sanity", async () => {
-    delete process.env.SANITY_PROJECT_ID;
+  test("don't exist without a CMS", async () => {
+    delete process.env.CMS;
     expect(await getCmsPageList()).toEqual([]);
     expect(await getPage("abc-123")).toBeUndefined();
     expect(fetchSpy).not.toHaveBeenCalled();

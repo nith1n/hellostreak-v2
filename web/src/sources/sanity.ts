@@ -2,6 +2,7 @@
 import type { Field, Fields } from "../content/defineWidget";
 import { widgetNamed, widgetType, type ListPage, type PlacedWidget } from "../content/definePage";
 import widgets from "../content/widgets";
+import type { Cms } from "./cms";
 
 type Raw = Record<string, unknown>;
 
@@ -14,7 +15,6 @@ const config = () => {
   return { projectId, dataset };
 };
 
-export const isSanityConfigured = () => Boolean(process.env.SANITY_PROJECT_ID);
 
 const query = async <T>(groq: string, params: Record<string, unknown>): Promise<T> => {
   const { projectId, dataset } = config();
@@ -95,7 +95,7 @@ const toPlaced = (id: string, item: Raw): PlacedWidget[] => {
  * A published page with a widget list; undefined if there is no such page.
  * A part the page doesn't have yet (its page head or its list) is left out.
  */
-export const getSanityListPage = async (id: string): Promise<Partial<ListPage> | undefined> => {
+const getListPage = async (id: string): Promise<Partial<ListPage> | undefined> => {
   const document = await fetchDocument(id);
   if (!document) return undefined;
   // Home has a page head; a page made in Sanity has its title and description in its metadata.
@@ -108,14 +108,14 @@ export const getSanityListPage = async (id: string): Promise<Partial<ListPage> |
 };
 
 /** Every published page made in Sanity: its document id and its URL slug. */
-export const getSanityPageList = () =>
+const getPageList = () =>
   query<{ id: string; slug: string | null }[]>('*[_type == "page"] | order(slug.current asc){"id": _id, "slug": slug.current}', {});
 
 /**
  * Published documents whose fields are their content, such as the header, by id, each read
  * with its fields from code. A document that isn't published is left out.
  */
-export const getSanityDocuments = async (fieldsById: Record<string, Fields>): Promise<Record<string, Raw>> => {
+const getDocuments = async (fieldsById: Record<string, Fields>): Promise<Record<string, Raw>> => {
   const documents = await query<Raw[]>("*[_id in $ids]", { ids: Object.keys(fieldsById) });
   return Object.fromEntries(
     documents.flatMap((document) => {
@@ -124,3 +124,6 @@ export const getSanityDocuments = async (fieldsById: Record<string, Fields>): Pr
     }),
   );
 };
+
+/** Sanity as the CMS (see ./cms.ts). */
+export const sanity: Cms = { env: ["SANITY_PROJECT_ID", "SANITY_DATASET"], getListPage, getPageList, getDocuments };
