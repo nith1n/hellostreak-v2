@@ -1,0 +1,313 @@
+{
+  "_comment": "Shared values are defaults for all environments. Any field can be overridden per-environment inside environments.<env>, including nested objects like 'cloudflare' (deep-merged key by key). The 'cloudflare' block holds Cloudflare-specific account/zone settings and is only required if at least one application in that environment has \"platform\": \"cloudflare\" — omit it entirely for environments that don't use Cloudflare. extra_variables and extra_secret_vars also use root-vs-per-env placement to decide GitHub scope: a key/name only declared at the top level becomes a repository-level GitHub variable/secret (created once, shared by every environment via GitHub's automatic fallback); declared under environments.<env> instead, it becomes environment-scoped for that environment, overriding the repo-level one. extra_variables holds real values (set automatically during onboarding); extra_secret_vars holds only secret NAMES — onboarding creates a placeholder secret per name, then fill in the real value in GitHub. Don't list an already-existing secret name (e.g. CF_API_TOKEN) in extra_secret_vars — just reference it directly in that pipeline's workflow YAML instead. Secrets cannot be stored here; pass them at dispatch time.",
+  "project_name": "<website-name-all-smallcase>",
+  "cloudflare": {
+    "account_id": "<your-cloudflare-account-id>",
+    "r2_bucket_location": "<apac-or-us>",
+    "worker_compatibility_date": "<YYYY-MM-DD>",
+    "security_contact": "mailto:<security-email>",
+    "dmarc_policy": "<reject-or-quarantine-or-none>",
+    "dmarc_rua": ""
+  },
+  "extra_variables": {
+    "SANITY_STUDIO_DATASET": "<shared-default-dataset-name>",
+    "SHARED_VAR": "<shared-value>"
+  },
+  "extra_secret_vars": ["SHARED_SECRET"],
+  "environments": {
+    "dev": {
+      "cloudflare": {
+        "manage_zone_resources": "false"
+      },
+      "extra_variables": {
+        "DEV_ONLY_VAR": "<dev-only-value>",
+        "SANITY_STUDIO_DATASET": "<dev-dataset-name>",
+        "SANITY_STUDIO_PROJECT_ID": "<sanity-project-id>",
+        "CF_ACCOUNT_ID": "<your-cloudflare-account-id>",
+        "CF_PAGES_WEB_CMS_NAME": "cms-<website-name>-sanity-dev",
+        "CF_PAGES_PROD_BRANCH": "<dev-git-branch>"
+      },
+      "extra_secret_vars": ["DEV_ONLY_SECRET"],
+      "applications": [
+        {
+          "type": "r2",
+          "platform": "cloudflare",
+          "name": "web-streakjs-deployments",
+          "r2_bucket_name": "web-<website-name>-streakjs-deployments-dev-001"
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "web-streakjs",
+          "worker_name": "web-<website-name>-streakjs-dev-001",
+          "worker_script_path": "iac/cloudflare/scripts/web-streakjs-cf-worker.js",
+          "r2_bucket_name": "web-<website-name>-streakjs-deployments-dev-001",
+          "secret_vars": [],
+          "env_vars": {},
+          "worker_custom_domains": [
+            {
+              "hostname": "dev.<website-name>.com",
+              "zone_id": "<dev-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "pages",
+          "platform": "cloudflare",
+          "name": "cms-sanity",
+          "pages_name": "cms-<website-name>-sanity-dev",
+          "pages_prod_branch": "<dev-git-branch>",
+          "pages_custom_domain": {
+            "hostname": "cms-dev.<website-name>.com",
+            "zone_id": "<dev-zone-id>"
+          }
+        }
+      ]
+    },
+    "qa": {
+      "cloudflare": {
+        "manage_zone_resources": "false"
+      },
+      "extra_variables": {
+        "SANITY_STUDIO_DATASET": "<qa-dataset-name>",
+        "SANITY_STUDIO_PROJECT_ID": "<sanity-project-id>",
+        "CF_ACCOUNT_ID": "<your-cloudflare-account-id>",
+        "CF_PAGES_WEB_CMS_NAME": "cms-<website-name>-sanity-qa",
+        "CF_PAGES_PROD_BRANCH": "<qa-git-branch>"
+      },
+      "applications": [
+        {
+          "type": "r2",
+          "platform": "cloudflare",
+          "name": "web-streakjs-deployments",
+          "r2_bucket_name": "web-<website-name>-streakjs-deployments-qa-001"
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "web-streakjs",
+          "worker_name": "web-<website-name>-streakjs-qa-001",
+          "worker_script_path": "iac/cloudflare/scripts/web-streakjs-cf-worker.js",
+          "r2_bucket_name": "web-<website-name>-streakjs-deployments-qa-001",
+          "secret_vars": [],
+          "env_vars": {},
+          "worker_custom_domains": [
+            {
+              "hostname": "qa.<website-name>.com",
+              "zone_id": "<qa-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "pages",
+          "platform": "cloudflare",
+          "name": "cms-sanity",
+          "pages_name": "cms-<website-name>-sanity-qa",
+          "pages_prod_branch": "<qa-git-branch>",
+          "pages_custom_domain": {
+            "hostname": "cms-qa.<website-name>.com",
+            "zone_id": "<qa-zone-id>"
+          }
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-googleapps",
+          "worker_name": "email-common-google-qa-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-googleapps-cf-worker.js",
+          "secret_vars": ["GOOGLE_SCRIPT_URL", "EMAIL_API_KEY"],
+          "env_vars": {},
+          "worker_custom_domains": [
+            {
+              "hostname": "email-qa.<website-name>.com",
+              "zone_id": "<qa-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-resend",
+          "worker_name": "email-common-resend-qa-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-resend-cf-worker.js",
+          "secret_vars": ["RESEND_API_KEY", "EMAIL_API_KEY"],
+          "env_vars": {
+            "RESEND_FROM_ADDRESS": "no-reply@<website-name>.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email-resend-qa.<website-name>.com",
+              "zone_id": "<qa-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-cloudflare",
+          "worker_name": "email-common-cloudflare-qa-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-cloudflare-cf-worker.js",
+          "secret_vars": ["EMAIL_API_KEY"],
+          "env_vars": {
+            "CONTACT_SENDER_EMAIL": "alerts@<website-name>.com",
+            "CONTACT_RECIPIENT_EMAIL": "contact@<website-name>.com",
+            "ALLOWED_ORIGINS": "https://qa.<website-name>.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email-cf-qa.<website-name>.com",
+              "zone_id": "<qa-zone-id>"
+            }
+          ]
+        }
+      ]
+    },
+    "prod": {
+      "cloudflare": {
+        "manage_zone_resources": "true"
+      },
+      "extra_variables": {
+        "SANITY_STUDIO_DATASET": "<prod-dataset-name>",
+        "SANITY_STUDIO_PROJECT_ID": "<sanity-project-id>",
+        "CF_ACCOUNT_ID": "<your-cloudflare-account-id>",
+        "CF_PAGES_WEB_CMS_NAME": "cms-<website-name>-sanity",
+        "CF_PAGES_PROD_BRANCH": "<prod-git-branch>"
+      },
+      "applications": [
+        {
+          "type": "r2",
+          "platform": "cloudflare",
+          "name": "web-streakjs-deployments",
+          "r2_bucket_name": "web-<website-name>-streakjs-deployments-001"
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "web-streakjs",
+          "worker_name": "web-<website-name>-streakjs-001",
+          "worker_script_path": "iac/cloudflare/scripts/web-streakjs-cf-worker.js",
+          "r2_bucket_name": "web-<website-name>-streakjs-deployments-001",
+          "secret_vars": [],
+          "env_vars": {},
+          "worker_custom_domains": [
+            {
+              "hostname": "www.<website-name>.com",
+              "zone_id": "<prod-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "pages",
+          "platform": "cloudflare",
+          "name": "cms-sanity",
+          "pages_name": "cms-<website-name>-sanity",
+          "pages_prod_branch": "<prod-git-branch>",
+          "pages_custom_domain": {
+            "hostname": "cms.<website-name>.com",
+            "zone_id": "<prod-zone-id>"
+          }
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-googleapps",
+          "worker_name": "email-common-google-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-googleapps-cf-worker.js",
+          "secret_vars": ["GOOGLE_SCRIPT_URL", "EMAIL_API_KEY"],
+          "env_vars": {},
+          "worker_custom_domains": [
+            {
+              "hostname": "email.<website-name>.com",
+              "zone_id": "<prod-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-resend",
+          "worker_name": "email-common-resend-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-resend-cf-worker.js",
+          "secret_vars": ["RESEND_API_KEY", "EMAIL_API_KEY"],
+          "env_vars": {
+            "RESEND_FROM_ADDRESS": "no-reply@<website-name>.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email-resend.<website-name>.com",
+              "zone_id": "<prod-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-cloudflare",
+          "worker_name": "email-common-cloudflare-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-cloudflare-cf-worker.js",
+          "secret_vars": ["EMAIL_API_KEY"],
+          "env_vars": {
+            "CONTACT_SENDER_EMAIL": "alerts@<website-name>.com",
+            "CONTACT_RECIPIENT_EMAIL": "contact@<website-name>.com",
+            "ALLOWED_ORIGINS": "https://www.<website-name>.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email-cf.<website-name>.com",
+              "zone_id": "<prod-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "r2",
+          "platform": "cloudflare",
+          "name": "assets-<website-name>-upload",
+          "r2_bucket_name": "assets-<website-name>-upload-001",
+          "r2_custom_domains": [
+            {
+              "hostname": "assets.<website-name>.com",
+              "zone_id": "<prod-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "transfer-cms-assets-r2",
+          "worker_name": "assets-<website-name>-upload-001",
+          "worker_script_path": "iac/cloudflare/scripts/transfer-cms-assets-r2-cf-worker.js",
+          "r2_bucket_bindings": [
+            {
+              "name": "ASSETS_BUCKET",
+              "bucket_name": "assets-<website-name>-upload-001"
+            }
+          ],
+          "secret_vars": ["REMOTE_FILES_SECRET"],
+          "env_vars": {
+            "ALLOWED_ORIGINS": "https://*.sanity.studio, https://cms.<website-name>.com",
+            "PUBLIC_URL": "https://assets.<website-name>.com",
+            "UPLOAD_PREFIX": "uploads"
+          }
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "batch-sitemap-generator",
+          "worker_name": "batch-<website-name>-sitemap-generator-001",
+          "worker_script_path": "<path-to-worker-script>",
+          "cron_schedule": "<cron-expression-e.g.-30-19-*-*-*>",
+          "r2_bucket_bindings": [
+            {
+              "name": "<binding-name>",
+              "bucket_name": "<r2-bucket-name>"
+            }
+          ],
+          "secret_vars": ["<secret-name>"],
+          "env_vars": {
+            "<var-name>": "<var-value>"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "_comment": "Shared values are defaults for all environments. Any field can be overridden per-environment inside environments.<env>, including nested objects like 'cloudflare' (deep-merged key by key). The 'cloudflare' block holds Cloudflare-specific account/zone settings and is only required if at least one application in that environment has \"platform\": \"cloudflare\" \u2014 omit it entirely for environments that don't use Cloudflare. extra_variables and extra_secret_vars also use root-vs-per-env placement to decide GitHub scope: a key/name only declared at the top level becomes a repository-level GitHub variable/secret (created once, shared by every environment via GitHub's automatic fallback); declared under environments.<env> instead, it becomes environment-scoped for that environment, overriding the repo-level one. extra_variables holds real values (set automatically during onboarding); extra_secret_vars holds only secret NAMES \u2014 onboarding creates a placeholder secret per name, then fill in the real value in GitHub. Don't list an already-existing secret name (e.g. CF_API_TOKEN) in extra_secret_vars \u2014 just reference it directly in that pipeline's workflow YAML instead. Secrets cannot be stored here; pass them at dispatch time.",
+  "project_name": "valoriz",
+  "cloudflare": {
+    "account_id": "8347b9ee9654941108107cb4a43cf3a9",
+    "r2_bucket_location": "apac",
+    "worker_compatibility_date": "2026-06-04",
+    "security_contact": "info@valoriz.com",
+    "dmarc_policy": "reject",
+    "dmarc_rua": ""
+  },
+  "extra_variables": {
+    "SHARED_VAR": "shared-value"
+  },
+  "extra_secret_vars": [
+    "SANITY_AUTH_TOKEN",
+    "SHARED_SECRET"
+  ],
+  "environments": {
+    "dev": {
+      "cloudflare": {
+        "manage_zone_resources": "false"
+      },
+      "extra_variables": {
+        "DEV_ONLY_VAR": "dev-only-value"
+      },
+      "extra_secret_vars": [
+        "DEV_ONLY_SECRET"
+      ],
+      "applications": [
+        {
+          "type": "r2",
+          "platform": "cloudflare",
+          "name": "web-streakjs-deployments",
+          "r2_bucket_name": "web-valoriz-streakjs-deployments-dev-001"
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "web-streakjs",
+          "worker_name": "web-valoriz-streakjs-dev-001",
+          "worker_script_path": "iac/cloudflare/scripts/web-streakjs-cf-worker.js",
+          "r2_bucket_name": "web-valoriz-streakjs-deployments-dev-001",
+          "secret_vars": [],
+          "env_vars": {},
+          "worker_custom_domains": [
+            {
+              "hostname": "dev.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        }
+      ]
+    },
+    "qa": {
+      "cloudflare": {
+        "manage_zone_resources": "false"
+      },
+      "extra_variables": {
+        "SANITY_DATA_SET": "qa"
+      },
+      "applications": [
+        {
+          "type": "r2",
+          "platform": "cloudflare",
+          "name": "web-streakjs-deployments",
+          "r2_bucket_name": "web-valoriz-streakjs-deployments-qa-001"
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "web-streakjs",
+          "worker_name": "web-valoriz-streakjs-qa-001",
+          "worker_script_path": "iac/cloudflare/scripts/web-streakjs-cf-worker.js",
+          "r2_bucket_name": "web-valoriz-streakjs-deployments-qa-001",
+          "secret_vars": [],
+          "env_vars": {},
+          "worker_custom_domains": [
+            {
+              "hostname": "qa.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "pages",
+          "platform": "cloudflare",
+          "name": "cms-sanity",
+          "pages_name": "cms-valoriz-sanity-qa",
+          "pages_prod_branch": "qa",
+          "pages_custom_domain": {
+            "hostname": "cms-qa.valoriz.com",
+            "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+          }
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-googleapps",
+          "worker_name": "email-common-google-qa-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-googleapps-cf-worker.js",
+          "secret_vars": [
+            "GOOGLE_SCRIPT_URL",
+            "EMAIL_API_KEY"
+          ],
+          "env_vars": {
+            "ALLOWED_ORIGINS": "https://qa.streakjs.com, https://qa.valoriz.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email-qa.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-resend",
+          "worker_name": "email-common-resend-qa-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-resend-cf-worker.js",
+          "secret_vars": [
+            "RESEND_API_KEY",
+            "EMAIL_API_KEY"
+          ],
+          "env_vars": {
+            "RESEND_FROM_ADDRESS": "no-reply@valoriz.com",
+            "ALLOWED_ORIGINS": "https://qa.streakjs.com, https://qa.valoriz.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email-resend-qa.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-cloudflare",
+          "worker_name": "email-common-cloudflare-qa-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-cloudflare-cf-worker.js",
+          "secret_vars": [
+            "EMAIL_API_KEY",
+            "CF_TURNSTILE_SECRET_KEY"
+          ],
+          "env_vars": {
+            "CONTACT_SENDER_EMAIL": "alerts@streakjs.com",
+            "CONTACT_RECIPIENT_EMAIL": "tinoy.thomas@valoriz.com",
+            "ALLOWED_ORIGINS": "https://qa.streakjs.com, https://qa.valoriz.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email-cf-qa.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "r2",
+          "platform": "cloudflare",
+          "name": "assets-valoriz-upload",
+          "r2_bucket_name": "assets-valoriz-upload-qa-001",
+          "r2_custom_domains": [
+            {
+              "hostname": "qa-assets.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "transfer-cms-assets-r2",
+          "worker_name": "assets-valoriz-upload-qa",
+          "worker_script_path": "iac/cloudflare/scripts/transfer-cms-assets-r2-cf-worker.js",
+          "r2_bucket_bindings": [
+            {
+              "name": "ASSETS_BUCKET",
+              "bucket_name": "assets-valoriz-upload-qa-001"
+            }
+          ],
+          "secret_vars": [
+            "REMOTE_FILES_SECRET"
+          ],
+          "env_vars": {
+            "ALLOWED_ORIGINS": "http://localhost:3333, https://*.sanity.studio, https://cms-qa.valoriz.com",
+            "PUBLIC_URL": "https://qa-assets.valoriz.com",
+            "UPLOAD_PREFIX": "uploads"
+          }
+        }
+      ]
+    },
+    "prod": {
+      "cloudflare": {
+        "manage_zone_resources": "true"
+      },
+      "extra_variables": {
+        "SANITY_DATA_SET": "production"
+      },
+      "applications": [
+        {
+          "type": "r2",
+          "platform": "cloudflare",
+          "name": "web-streakjs-deployments",
+          "r2_bucket_name": "web-valoriz-streakjs-deployments-001"
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "web-streakjs",
+          "worker_name": "web-valoriz-streakjs-001",
+          "worker_script_path": "iac/cloudflare/scripts/web-streakjs-cf-worker.js",
+          "r2_bucket_name": "web-valoriz-streakjs-deployments-001",
+          "secret_vars": [],
+          "env_vars": {},
+          "worker_custom_domains": [
+            {
+              "hostname": "www.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "pages",
+          "platform": "cloudflare",
+          "name": "cms-sanity",
+          "pages_name": "cms-valoriz-sanity",
+          "pages_prod_branch": "main",
+          "pages_custom_domain": {
+            "hostname": "cms.valoriz.com",
+            "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+          }
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-googleapps",
+          "worker_name": "email-common-google-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-googleapps-cf-worker.js",
+          "secret_vars": [
+            "GOOGLE_SCRIPT_URL",
+            "EMAIL_API_KEY"
+          ],
+          "env_vars": {
+            "ALLOWED_ORIGINS": "https://www.streakjs.com, https://www.valoriz.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-resend",
+          "worker_name": "email-common-resend-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-resend-cf-worker.js",
+          "secret_vars": [
+            "RESEND_API_KEY",
+            "EMAIL_API_KEY"
+          ],
+          "env_vars": {
+            "RESEND_FROM_ADDRESS": "no-reply@valoriz.com",
+            "ALLOWED_ORIGINS": "https://www.streakjs.com, https://www.valoriz.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email-resend.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "email-cloudflare",
+          "worker_name": "email-common-cloudflare-001",
+          "worker_script_path": "iac/cloudflare/scripts/email-cloudflare-cf-worker.js",
+          "secret_vars": [
+            "EMAIL_API_KEY",
+            "CF_TURNSTILE_SECRET_KEY"
+          ],
+          "env_vars": {
+            "CONTACT_SENDER_EMAIL": "alerts@streakjs.com",
+            "CONTACT_RECIPIENT_EMAIL": "contact@valoriz.com",
+            "ALLOWED_ORIGINS": "https://www.streakjs.com, https://www.valoriz.com"
+          },
+          "worker_custom_domains": [
+            {
+              "hostname": "email-cf.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "r2",
+          "platform": "cloudflare",
+          "name": "assets-valoriz-upload",
+          "r2_bucket_name": "assets-valoriz-upload-001",
+          "r2_custom_domains": [
+            {
+              "hostname": "assets.valoriz.com",
+              "zone_id": "41f54660f54f726834c95bdb7d0e419f"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "transfer-cms-assets-r2",
+          "worker_name": "assets-valoriz-upload-001",
+          "worker_script_path": "iac/cloudflare/scripts/transfer-cms-assets-r2-cf-worker.js",
+          "r2_bucket_bindings": [
+            {
+              "name": "ASSETS_BUCKET",
+              "bucket_name": "assets-valoriz-upload-001"
+            }
+          ],
+          "secret_vars": [
+            "REMOTE_FILES_SECRET"
+          ],
+          "env_vars": {
+            "ALLOWED_ORIGINS": "https://*.sanity.studio, https://cms.valoriz.com",
+            "PUBLIC_URL": "https://assets.valoriz.com",
+            "UPLOAD_PREFIX": "uploads"
+          }
+        },
+        {
+          "_comment": "Sitemap generator — runs on a cron schedule. cron_schedule provisions a Cloudflare Cron Trigger so Cloudflare invokes this worker automatically at the specified UTC time. Omit cron_schedule on workers that should not run on a schedule.",
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "batch-sitemap-generator",
+          "worker_name": "batch-valoriz-sitemap-generator-001",
+          "worker_script_path": ".github/scripts/sitemap-r2-worker.js",
+          "cron_schedule": "30 19 * * *",
+          "r2_bucket_bindings": [
+            {
+              "name": "STREAK_BUCKET",
+              "bucket_name": "web-valoriz-streakjs-deployments-001"
+            }
+          ],
+          "secret_vars": [
+            "WORKER_AUTH_SECRET",
+            "CLOUDFLARE_API_TOKEN"
+          ],
+          "env_vars": {
+            "SANITY_PROJECT_ID": "dummy-sanity-project-id",
+            "SANITY_DATASET": "production",
+            "SITE_BASE_URL": "https://www.valoriz.com",
+            "CLOUDFLARE_ZONE_ID": "41f54660f54f726834c95bdb7d0e419f"
+          }
+        }
+      ]
+    }
+  }
+}
