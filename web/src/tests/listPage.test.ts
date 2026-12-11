@@ -3,6 +3,7 @@ import { WidgetPlaceholder } from "streak-forge/components";
 import { listPage } from "../content/definePage";
 import { home } from "../content/pages/home";
 import ListPageLayout from "../layouts/ListPageLayout";
+import { LOCALES, localePath } from "../content/locales";
 import { CODE_PAGE_URLS, PAGE_SLUG, PAGE_URLS } from "../content/pages/urls";
 import pages from "../content/pages";
 import {
@@ -55,54 +56,78 @@ describe("list pages", () => {
     ]);
     expect(placeholders(ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter"]);
   });
+
+  test("the layout sets the page's language and direction from its locale", () => {
+    expect(ListPageLayout({ locale: "ar-ae" }).props).toMatchObject({ lang: "ar-AE", dir: "rtl" });
+    expect(ListPageLayout({ locale: "en-ae" }).props).toMatchObject({ lang: "en-AE", dir: "ltr" });
+    expect(ListPageLayout({}).props).toMatchObject({ lang: "en-AE", dir: "ltr" });
+  });
 });
 
 describe("pages in code in the sitemap", () => {
-  test("every page in code has a URL, and an entry for it", () => {
+  test("every page in code has a URL, and an entry for it in each locale", () => {
     expect(Object.keys(PAGE_URLS).sort()).toEqual(Object.keys(pages).sort());
     for (const [name, url] of Object.entries(PAGE_URLS)) {
-      const entry = (sitemap as SitemapEntry[]).find((e) => e.url === url);
-      expect(entry?.renderConfig).toMatchObject({ metadata: { pageName: name }, dataHandler: "ListPageHandler" });
+      for (const locale of LOCALES) {
+        const entry = (sitemap as SitemapEntry[]).find((e) => e.url === localePath(locale, url));
+        expect(entry?.renderConfig).toMatchObject({ metadata: { pageName: name, locale }, dataHandler: "ListPageHandler" });
+      }
     }
   });
 
   test("a new page gets an entry; a page already there keeps its renderId and metadata", () => {
     const slots = [{ id: "HelloBanner", type: "HelloBanner" }];
-    const added = codePageEntry({ name: "contact", url: "/contact", slots }, undefined, "1.0.0");
+    const added = codePageEntry({ name: "contact", url: "/contact", locale: "en-ae", slots }, undefined, "1.0.0");
+    expect(added.url).toBe("/contact");
     expect(added.renderConfig).toMatchObject({
       renderId: "contactRenderId",
-      metadata: { pageName: "contact", widgets: slots },
+      metadata: { pageName: "contact", locale: "en-ae", widgets: slots },
       rootLayout: "ListPageLayout",
       version: "1.0.0",
     });
     expect(isCmsEntry(added)).toBe(false);
 
     const existing = { url: "/", renderConfig: { renderId: "homeRenderId", metadata: { seoTitle: "Home" }, version: "2.0.0" } };
-    expect(codePageEntry({ name: "home", url: "/", slots }, existing, "1.0.0").renderConfig).toMatchObject({
+    expect(codePageEntry({ name: "home", url: "/", locale: "en-ae", slots }, existing, "1.0.0").renderConfig).toMatchObject({
       renderId: "homeRenderId",
       metadata: { seoTitle: "Home", pageName: "home", widgets: slots },
       version: "2.0.0",
     });
   });
+
+  test("another locale's entry has its prefix in the URL and the locale at the end of the renderId", () => {
+    const slots = [{ id: "HelloBanner", type: "HelloBanner" }];
+    const home = codePageEntry({ name: "home", url: "/", locale: "ar-ae", slots }, undefined, "1.0.0");
+    const about = codePageEntry({ name: "about", url: "/about", locale: "ar-ae", slots }, undefined, "1.0.0");
+    expect(home.url).toBe("/ar-ae");
+    expect(about.url).toBe("/ar-ae/about");
+    expect(about.renderConfig).toMatchObject({ renderId: "aboutRenderId-ar-ae", metadata: { locale: "ar-ae" } });
+  });
 });
 
 describe("pages made in the CMS in the sitemap", () => {
   test("an entry from the page's id, slug and widgets", () => {
-    const entry = cmsPageEntry({ id: "abc", slug: "blog/first", slots: [{ id: "b", type: "HelloBanner" }] }, "1.0.0");
+    const slots = [{ id: "b", type: "HelloBanner" }];
+    const entry = cmsPageEntry({ id: "abc", slug: "blog/first", locale: "en-ae", slots }, "1.0.0");
     expect(entry.url).toBe("/blog/first");
     expect(entry.renderConfig).toMatchObject({
       renderId: "page-abc",
-      metadata: { pageName: "abc", widgets: [{ id: "b", type: "HelloBanner" }] },
+      metadata: { pageName: "abc", locale: "en-ae", widgets: [{ id: "b", type: "HelloBanner" }] },
       dataHandler: "ListPageHandler",
       rootLayout: "ListPageLayout",
       version: "1.0.0",
     });
     expect(isCmsEntry(entry)).toBe(true);
+
+    const arabic = cmsPageEntry({ id: "abc", slug: "blog/first", locale: "ar-ae", slots }, "1.0.0");
+    expect(arabic.url).toBe("/ar-ae/blog/first");
+    expect(arabic.renderConfig).toMatchObject({ renderId: "page-abc-ar-ae", metadata: { locale: "ar-ae" } });
+    expect(isCmsEntry(arabic)).toBe(true);
   });
 
   test("the pages in code are the sitemap's entries that aren't from the CMS", () => {
     const code = (sitemap as SitemapEntry[]).filter((entry) => !isCmsEntry(entry)).map(({ url }) => url);
-    expect(code.sort()).toEqual([...CODE_PAGE_URLS].sort());
+    expect(code.sort()).toEqual(LOCALES.flatMap((locale) => CODE_PAGE_URLS.map((url) => localePath(locale, url))).sort());
   });
 
   test("slugs that can't go into the sitemap", () => {
@@ -114,6 +139,8 @@ describe("pages made in the CMS in the sitemap", () => {
         { id: "bad", slug: "Pricing Page" },
         { id: "code", slug: "about" },
         { id: "twice", slug: "pricing" },
+        { id: "prefix", slug: "ar-ae/offers" },
+        { id: "locale", slug: "ar-ae" },
       ],
       CODE_PAGE_URLS,
       PAGE_SLUG,
@@ -123,6 +150,8 @@ describe("pages made in the CMS in the sitemap", () => {
       'page bad: "Pricing Page" is not a valid URL',
       "page code: /about is already a page in code",
       "page twice: /pricing is already page ok",
+      "page prefix: /ar-ae/offers starts with a locale's prefix",
+      "page locale: /ar-ae starts with a locale's prefix",
     ]);
   });
 });

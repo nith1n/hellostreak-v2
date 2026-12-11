@@ -1,0 +1,34 @@
+// The site's locales. The default locale's pages have no prefix ("/about"); every other locale's
+// pages start with its code ("/ar-ae/about"). With one locale the site has no prefixed URLs.
+// Studio loads this file too, so no CMS, React or streak-forge imports here.
+
+/** Every locale, written in lowercase: a language ("en") or a language and region ("en-ae"). */
+export const LOCALES = ["en-ae", "ar-ae"] as const;
+
+export type Locale = (typeof LOCALES)[number];
+
+/** The locale of the URLs without a prefix. */
+export const DEFAULT_LOCALE: Locale = "en-ae";
+
+/** What a locale code looks like: "en", "en-ae". */
+export const LOCALE_CODE = /^[a-z]{2,3}(-[a-z]{2})?$/;
+
+/** Languages written right to left. */
+const RTL_LANGUAGES = ["ar", "he", "fa", "ur"];
+
+export const isLocale = (value: string): value is Locale => (LOCALES as readonly string[]).includes(value);
+
+/** A page's URL in a locale: localePath("ar-ae", "/about") → "/ar-ae/about"; the default locale's has no prefix. */
+export const localePath = (locale: Locale, url: string): string => {
+  if (locale === DEFAULT_LOCALE) return url;
+  return url === "/" ? `/${locale}` : `/${locale}${url}`;
+};
+
+/** The text direction of a locale's language. */
+export const dirOf = (locale: string): "ltr" | "rtl" => (RTL_LANGUAGES.includes(locale.split("-")[0]) ? "rtl" : "ltr");
+
+/** A locale as the HTML lang attribute writes it: "ar-ae" → "ar-AE". */
+export const htmlLang = (locale: string): string => {
+  const [language, region] = locale.split("-");
+  return region ? `${language}-${region.toUpperCase()}` : language;
+};

@@ -1,6 +1,8 @@
 // A list page's place in streak.sitemap.json. Its widgets go into metadata (read by the layout
 // to place them) and widgets[] (read by Streak to render them).
+// Each page has one entry per locale.
 import type { ListPage } from "../content/definePage";
+import { DEFAULT_LOCALE, LOCALES, localePath, type Locale } from "../content/locales";
 
 /** A widget's place on a page. */
 export interface Slot {
@@ -12,6 +14,8 @@ export interface Slot {
 export interface ListPageMetadata {
   /** A page in code ("home", "contact"), or the id of a page made in the CMS. */
   pageName: string;
+  /** The locale the page is rendered in (src/content/locales.ts). */
+  locale: Locale;
   widgets: Slot[];
 }
 
@@ -35,19 +39,29 @@ export const CMS_RENDER_ID = "page-";
 
 export const isCmsEntry = ({ renderConfig }: SitemapEntry) => String(renderConfig.renderId).startsWith(CMS_RENDER_ID);
 
+/** A renderId in a locale: the default locale's is the id itself, the others end with the locale ("homeRenderId-ar-ae"). */
+export const localeRenderId = (renderId: string, locale: Locale) =>
+  locale === DEFAULT_LOCALE ? renderId : `${renderId}-${locale}`;
+
 /**
- * A page with content in code, from its entry already in the sitemap if there is one (keeping its
- * renderId and other metadata): its widgets from the CMS, or from code until the CMS has it.
+ * A page with content in code in a locale, from its entry already in the sitemap if there is one
+ * (keeping its renderId and other metadata): its widgets from the CMS, or from code until the CMS has it.
+ * url is the page's URL in the default locale.
  */
 export const codePageEntry = (
-  page: { name: string; url: string; slots: Slot[] },
+  page: { name: string; url: string; locale: Locale; slots: Slot[] },
   existing: SitemapEntry | undefined,
   version: unknown,
 ): SitemapEntry => {
-  const config = existing?.renderConfig ?? { renderId: `${page.name}RenderId`, version };
-  const metadata: ListPageMetadata = { ...(config.metadata as object), pageName: page.name, widgets: page.slots };
+  const config = existing?.renderConfig ?? { renderId: localeRenderId(`${page.name}RenderId`, page.locale), version };
+  const metadata: ListPageMetadata = {
+    ...(config.metadata as object),
+    pageName: page.name,
+    locale: page.locale,
+    widgets: page.slots,
+  };
   return {
-    url: page.url,
+    url: localePath(page.locale, page.url),
     renderConfig: {
       ...config,
       metadata,
@@ -58,13 +72,16 @@ export const codePageEntry = (
   };
 };
 
-/** A page made in the CMS: its URL from its slug, its widgets from the CMS. */
-export const cmsPageEntry = (page: { id: string; slug: string; slots: Slot[] }, version: unknown): SitemapEntry => {
-  const metadata: ListPageMetadata = { pageName: page.id, widgets: page.slots };
+/** A page made in the CMS in a locale: its URL from its slug, its widgets from the CMS. */
+export const cmsPageEntry = (
+  page: { id: string; slug: string; locale: Locale; slots: Slot[] },
+  version: unknown,
+): SitemapEntry => {
+  const metadata: ListPageMetadata = { pageName: page.id, locale: page.locale, widgets: page.slots };
   return {
-    url: `/${page.slug}`,
+    url: localePath(page.locale, `/${page.slug}`),
     renderConfig: {
-      renderId: `${CMS_RENDER_ID}${page.id}`,
+      renderId: localeRenderId(`${CMS_RENDER_ID}${page.id}`, page.locale),
       metadata,
       dataHandler: "ListPageHandler",
       rootLayout: "ListPageLayout",
@@ -74,13 +91,23 @@ export const cmsPageEntry = (page: { id: string; slug: string; slots: Slot[] }, 
   };
 };
 
-/** What stops CMS pages from going into the sitemap: a missing or malformed slug, or a URL already taken. */
-export const slugProblems = (pages: { id: string; slug: string | null }[], codeUrls: string[], pattern: RegExp) => {
+/**
+ * What stops CMS pages from going into the sitemap: a missing or malformed slug, one starting with
+ * a locale's prefix ("ar-ae/…"), or a URL already taken. A page has the same slug in every locale,
+ * so checking the default locale's URLs is enough.
+ */
+export const slugProblems = (
+  pages: { id: string; slug: string | null }[],
+  codeUrls: string[],
+  pattern: RegExp,
+  locales: readonly string[] = LOCALES,
+) => {
   const problems: string[] = [];
   const taken = new Map(codeUrls.map((url) => [url, "a page in code"]));
   for (const { id, slug } of pages) {
     if (!slug) problems.push(`page ${id} has no URL`);
     else if (!pattern.test(slug)) problems.push(`page ${id}: "${slug}" is not a valid URL`);
+    else if (locales.includes(slug.split("/")[0])) problems.push(`page ${id}: /${slug} starts with a locale's prefix`);
     else if (taken.has(`/${slug}`)) problems.push(`page ${id}: /${slug} is already ${taken.get(`/${slug}`)}`);
     else taken.set(`/${slug}`, `page ${id}`);
   }

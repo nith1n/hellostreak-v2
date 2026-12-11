@@ -76,7 +76,8 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 | `src/layouts/ListPageLayout.tsx` | Layout for every page: the pages in code and pages made in the CMS: places the widget list from the sitemap's metadata |
 | `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `docs.ts`, `about.ts`, `contact.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), and the header and footer (`header.ts`, `footer.ts`) |
 | `src/source.ts`, `src/sources/` | Where content comes from: the CMS selected by `CMS` if it has the content published, else code. `sources/cms.ts` is what any CMS provides, `sources/index.ts` picks it by `CMS`, `sources/sanity.ts` is Sanity |
-| `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json` |
+| `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json`, one entry per locale |
+| `src/content/locales.ts` | The locales and the default one. The default locale's URLs have no prefix (`/about`), the others start with the locale (`/ar-ae/about`); see `../docs/localization.md` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |
 | `src/scripts/streak-validate.ts` | Structural validator (`bun run validate`) |
 | `eslint.config.js` | ESLint 9 flat config + inline Streak-specific rules |
@@ -111,6 +112,9 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   in step with the pages in code; a test checks it). Their sitemap entries have renderIds starting
   with `page-`. Before committing, run `CMS=none bun run sitemap` so pages that exist only
   in one dataset stay out of git.
+- Every page is built once per locale (`src/content/locales.ts`). The sitemap entry's
+  `metadata.locale` sets `<html lang dir>` in the layout and reaches widgets as `props.common.locale`.
+  Default-locale entries keep their renderIds; the others end with the locale (`homeRenderId-ar-ae`).
 - After pages or their widgets change, run `bun run sitemap` (`bun run build` runs it). It adds
   published pages and removes ones that are gone. The dev server picks up the new sitemap; until
   then the handler warns that the widgets have changed.

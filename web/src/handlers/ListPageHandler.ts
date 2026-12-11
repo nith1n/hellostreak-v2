@@ -1,5 +1,6 @@
 // Data for every page: the pages in code and the pages made in the CMS. The sitemap's metadata names
-// the page (pageName: "home", "contact"…, or the CMS document's id) and the widgets the layout has places for.
+// the page (pageName: "home", "contact"…, or the CMS document's id), its locale, and the widgets the
+// layout has places for.
 import { slotsOf, type ListPageMetadata } from "../lib/listPageSitemap";
 import { siteCommon, type CommonData } from "../lib/siteCommon";
 import { getPage } from "../source";
@@ -17,7 +18,7 @@ const getListPageData = async (metadata?: Partial<ListPageMetadata>, { common }:
 
   return {
     ...Object.fromEntries(page.widgets.map(({ id, data }) => [id, data])),
-    common: siteCommon(common),
+    common: siteCommon(common, metadata?.locale),
     PageHead: page.head,
     HelloNav: { streakCount: 128 },
     HelloFooter: {},

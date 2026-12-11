@@ -59,7 +59,7 @@ Example: `/pricing`.
    `const pages = { home, docs, about, contact, pricing };`
 3. Give it a URL in [`web/src/content/pages/urls.ts`](../web/src/content/pages/urls.ts):
    `PAGE_URLS = { …, pricing: "/pricing" }`.
-4. In `web`, run `bun run sitemap`.
+4. In `web`, run `bun run sitemap`. It adds the page in every locale (`/pricing`, `/ar-ae/pricing`).
 
 The CMS gets a Pricing document by itself. Until it is published there, the site uses the content
 in code; to put it in the CMS, [reset](sanity/reset.md) it: `bun run reset pricing`.
