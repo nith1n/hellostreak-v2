@@ -83,6 +83,31 @@ The default locale's pages have no prefix; every other locale's pages start with
 A page has the same path in every locale. A CMS page's slug can't start with a locale's code
 (`ar-ae/…`). With one locale in `LOCALES` the site has no prefixed URLs.
 
+## Links
+
+Content links to pages by their URL in the default locale (`/about`). On another locale's page,
+a link to a page of the site goes to that page in the locale: on `/ar-ae/…`, `/about` becomes
+`/ar-ae/about`, so visitors stay in their locale.
+
+| In content | On `/ar-ae/…` |
+|---|---|
+| `/about`, `/about#team`, `/about?x=1` | `/ar-ae/about`, `/ar-ae/about#team`, `/ar-ae/about?x=1` |
+| `/pricing`, a page only in en-ae | `/pricing` (the page in the default locale) |
+| `/files/a.pdf`, `#features`, `https://…`, `mailto:…`, `/ar-ae/about` | unchanged |
+
+Links are the `href` of `link` fields and `url` fields, in lists too; other values, such as image
+paths, never change. The site's pages are the pages in code and the pages published in the CMS
+(`CommonHandler` lists them once per build). Without a CMS, or before a CMS page is published,
+only the pages in code count.
+
+A widget that writes a page link itself, not from content, builds it from the page's locale:
+
+```tsx
+import { DEFAULT_LOCALE, localePath } from "../content/locales";
+
+<a href={localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/")}>Home</a>   // "/" or "/ar-ae"
+```
+
 ## Sitemap
 
 `bun run sitemap` writes one entry per page per locale. The entry's metadata has the locale, which

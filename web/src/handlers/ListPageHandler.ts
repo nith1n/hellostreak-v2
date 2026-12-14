@@ -1,9 +1,11 @@
 // Data for every page: the pages in code and the pages made in the CMS. The sitemap's metadata names
 // the page (pageName: "home", "contact"…, or the CMS document's id), its locale, and the widgets the
 // layout has places for.
+import { widgetNamed } from "../content/definePage";
 import { DEFAULT_LOCALE } from "../content/locales";
+import { localizeLinks } from "../content/localizeLinks";
 import { slotsOf, type ListPageMetadata } from "../lib/listPageSitemap";
-import { siteCommon, type CommonData } from "../lib/siteCommon";
+import { siteCommon, sitePagesOf, type CommonData } from "../lib/siteCommon";
 import { getPage } from "../source";
 
 const getListPageData = async (metadata?: Partial<ListPageMetadata>, { common }: { common?: CommonData } = {}) => {
@@ -20,8 +22,15 @@ const getListPageData = async (metadata?: Partial<ListPageMetadata>, { common }:
     console.warn(`[ListPageHandler] "${name}"'s widgets have changed: run "bun run sitemap" to show them`);
   }
 
+  // Links to the site's pages go to the page in this locale.
+  const pages = sitePagesOf(common);
+  const dataOf = (type: string, data: object) => {
+    const widget = widgetNamed(type.charAt(0).toLowerCase() + type.slice(1));
+    return widget ? localizeLinks(widget.fields, data, locale, pages) : data;
+  };
+
   return {
-    ...Object.fromEntries(page.widgets.map(({ id, data }) => [id, data])),
+    ...Object.fromEntries(page.widgets.map(({ id, type, data }) => [id, dataOf(type, data)])),
     common: siteCommon(common, locale),
     PageHead: page.head,
     HelloNav: { streakCount: 128 },

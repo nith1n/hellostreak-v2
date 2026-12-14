@@ -34,6 +34,8 @@ interface Values {
   video: Video;
   date: string;
   link: Link;
+  /** A link on its own: a page ("/about"), a section ("#features") or a full URL. */
+  url: string;
 }
 
 /**

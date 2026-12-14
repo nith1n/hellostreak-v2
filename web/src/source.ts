@@ -12,7 +12,9 @@ import {
 import { footer, footerDefinition, type FooterContent } from "./content/footer";
 import { header, headerDefinition, type HeaderContent } from "./content/header";
 import type { Locale } from "./content/locales";
-import pages from "./content/pages";
+import pages, { codeSitePages } from "./content/pages";
+import type { SitePage } from "./content/localizeLinks";
+import { LOCALES } from "./content/locales";
 import widgets from "./content/widgets";
 import { localize } from "./content/localize";
 import { getCms } from "./sources";
@@ -74,3 +76,12 @@ export const getHeaderAndFooter = async (): Promise<{ header: HeaderContent; foo
   }
   return { header: cms.header ?? code.header, footer: cms.footer ?? code.footer };
 };
+
+/**
+ * Every page of the site, to point links at a locale's pages: the pages in code, and the pages
+ * published in the CMS (in every locale).
+ */
+export const getSitePages = async (): Promise<SitePage[]> => [
+  ...codeSitePages(),
+  ...(await getCmsPageList()).flatMap(({ slug }) => (slug ? [{ url: `/${slug}`, locales: LOCALES }] : [])),
+];

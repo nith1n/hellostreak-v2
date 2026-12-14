@@ -17,21 +17,22 @@ interface FieldType<F extends Field = Field> {
 
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
 
+const HREF_DESCRIPTION = 'A page ("/about"), a section ("#features") or a full URL.'
+
+// Where a link can go.
+const hrefProblem = (href: unknown) =>
+  !href || /^(\/|#|https?:\/\/|mailto:|tel:)/.test(String(href))
+    ? true
+    : 'Start with "/", "#", "https://", "mailto:" or "tel:"'
+
 const linkFields = [
   defineField({name: 'label', type: 'string', validation: (rule) => rule.required()}),
   defineField({
     name: 'href',
     title: 'Link',
     type: 'string',
-    description: 'A page ("/about"), a section ("#features") or a full URL.',
-    validation: (rule) =>
-      rule
-        .required()
-        .custom((href) =>
-          !href || /^(\/|#|https?:\/\/|mailto:|tel:)/.test(href)
-            ? true
-            : 'Start with "/", "#", "https://", "mailto:" or "tel:"',
-        ),
+    description: HREF_DESCRIPTION,
+    validation: (rule) => rule.required().custom(hrefProblem),
   }),
 ]
 
@@ -41,14 +42,19 @@ const imageFields = [
     name: 'alt',
     title: 'Alt text',
     type: 'string',
-    description: 'Describes the image to screen readers. Leave it empty if the image is only decoration.',
+    description:
+      'Describes the image to screen readers. Leave it empty if the image is only decoration.',
   }),
 ]
 
 // Next to a video upload: the image shown before it plays, and what it shows.
 const videoFields = [
   defineField({name: 'poster', type: 'image', description: 'Shown before the video plays.'}),
-  defineField({name: 'title', type: 'string', description: 'Describes the video to screen readers.'}),
+  defineField({
+    name: 'title',
+    type: 'string',
+    description: 'Describes the video to screen readers.',
+  }),
 ]
 
 /** The name of the first field of one of these types, for previews. */
@@ -79,6 +85,10 @@ export const fieldTypes: {[T in Field['type']]: FieldType<T extends 'list' ? Lis
   },
   date: {field: {type: 'date'}},
   link: {field: {type: 'object', fields: linkFields}},
+  url: {
+    field: {type: 'string', placeholder: '/about'},
+    validate: (rule) => rule.custom(hrefProblem),
+  },
   // A list of items, each shown by its first text and image.
   list: {
     field: (field, toFields) => {

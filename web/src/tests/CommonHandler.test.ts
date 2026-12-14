@@ -8,6 +8,7 @@
 import { describe, test, expect, beforeAll } from "bun:test";
 import { footer } from "../content/footer";
 import { header } from "../content/header";
+import { codeSitePages } from "../content/pages";
 import getCommonData from "../handlers/CommonHandler";
 
 let data: Awaited<ReturnType<typeof getCommonData>>;
@@ -17,8 +18,8 @@ beforeAll(async () => {
 });
 
 describe("CommonHandler", () => {
-  test("returns the header and footer content in code", () => {
-    expect(data).toEqual({ header, footer });
+  test("returns the header and footer content in code, and the pages in code for links", () => {
+    expect(data).toEqual({ header, footer, pages: codeSitePages() });
   });
 
   test("every header link has a label and href", () => {

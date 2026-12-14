@@ -10,7 +10,7 @@ export const headerDefinition = defineWidget({
       type: "list",
       of: {
         label: { type: "string", required: true },
-        href: { type: "string", required: true, localized: false },
+        href: { type: "url", required: true, description: 'A page ("/about"), a section ("#features") or a full URL.' },
       },
     },
     cta: { type: "link", description: "The button after the links." },

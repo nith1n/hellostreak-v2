@@ -16,6 +16,7 @@ A widget's fields are set in its definition (see [Adding a widget](adding-a-widg
 | `video` | `{ src: "/videos/intro.mp4", poster: "/images/intro.jpg", title: "…" }` | A video upload, with a poster image and a title |
 | `date` | `"2026-12-08"` | A date picker |
 | `link` | `{ label: "Docs", href: "/docs" }` | A label and a link |
+| `url` | `"/docs"` | A link on its own: a page, a section (`#features`) or a full URL |
 | `list` | `[{ id: "a", title: "…" }, …]` | A list of items with the fields in `of` |
 
 Every field can also have `required: true` and a `description` (shown in the CMS).
@@ -42,6 +43,12 @@ Each list item in code has an `id`, so don't name a field `id`.
 - **Video**: `poster` is the image shown before it plays, and `title` describes it to screen readers.
 
 A widget reads them as `props?.data?.photo?.src`, `props?.data?.photo?.alt` and so on.
+
+### Links
+
+Use `link` (a label and a link) or `url` (just the link) for links, not `string`: on another
+locale's page, their links to the site's pages go to the page in that locale
+(see [Localization](localization.md#links)).
 
 ## Adding a field type
 

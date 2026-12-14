@@ -12,12 +12,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { CommonData } from "../lib/siteCommon";
-import { getHeaderAndFooter } from "../source";
+import { getHeaderAndFooter, getSitePages } from "../source";
 
 const getCommonData = async (): Promise<Required<CommonData>> => {
   console.info("[CommonHandler] fetching shared site data...");
 
-  return getHeaderAndFooter();
+  // The pages are for links: each page's links go to the pages of its locale.
+  const [{ header, footer }, pages] = await Promise.all([getHeaderAndFooter(), getSitePages()]);
+  return { header, footer, pages };
 };
 
 export default getCommonData;

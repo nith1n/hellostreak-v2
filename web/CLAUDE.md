@@ -119,6 +119,9 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   `{ "en-ae": …, "ar-ae": … }` or one value for every locale; `localized` on a field overrides
   that. Widgets get the page's locale's values (`src/content/localize.ts` picks them in
   `source.ts` and `siteCommon`). `definePage(…, { locales })` limits the locales a page is in.
+- Links in content are `link` or `url` fields, written in the default locale (`/about`); the
+  handlers point them at the page's locale (`/ar-ae/about`, `src/content/localizeLinks.ts`). A page
+  link written in a widget itself uses `localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/…")`.
 - After pages or their widgets change, run `bun run sitemap` (`bun run build` runs it). It adds
   published pages and removes ones that are gone. The dev server picks up the new sitemap; until
   then the handler warns that the widgets have changed.

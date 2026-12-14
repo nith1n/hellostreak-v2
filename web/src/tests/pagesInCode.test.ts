@@ -71,5 +71,13 @@ test("Arabic pages have Arabic text, and their own banner image on Home", async 
   expect(ar.HelloBanner.heading).toBe("مرحباً بالعالم.");
   expect(ar.HelloBanner.backgroundImage.src).not.toBe(en.HelloBanner.backgroundImage.src);
   expect(ar.common.header.links[0].label).toBe("الرئيسية");
-  expect(ar.common.header.links[0].href).toBe("/");
+});
+
+test("links to the site's pages stay in the page's locale", async () => {
+  const hrefs = (data: Record<string, any>) => data.common.header.links.map(({ href }: { href: string }) => href);
+  const en = (await getListPageData({ pageName: "home", locale: "en-ae" })) as Record<string, any>;
+  const ar = (await getListPageData({ pageName: "home", locale: "ar-ae" })) as Record<string, any>;
+  expect(hrefs(en)).toEqual(["/", "/docs", "/about", "#"]);
+  expect(hrefs(ar)).toEqual(["/ar-ae", "/ar-ae/docs", "/ar-ae/about", "#"]);
+  expect(ar.HelloBanner.cta.href).toBe("#features");
 });

@@ -1,4 +1,5 @@
 import { Dynamic, Script, type GDom } from "streak-forge/components";
+import { DEFAULT_LOCALE, localePath } from "../content/locales";
 import type { SiteCommon } from "../lib/siteCommon";
 
 type HelloNavProps = {
@@ -21,7 +22,7 @@ const HelloNav = (props: HelloNavProps) => {
     >
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
-        <a href="/" className="flex items-center gap-3 group">
+        <a href={localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/")} className="flex items-center gap-3 group">
           {header?.logo && (
             <img
               src={header.logo.src}
