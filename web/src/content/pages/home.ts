@@ -1,98 +1,115 @@
 // Data only: the reset command in studio builds the Home document from this file.
-import { definePage } from "../definePage";
+// A translated field takes { "en-ae": …, "ar-ae": … }; a plain value is the same in every locale.
+import { definePage, use } from "../definePage";
 
 export const home = definePage({
   PageHead: {
-    title: "Hello Streak — Minimal Starter",
-    description:
-      "A minimal Hello World app built with Streak.js — the static site generator for React.",
+    title: { "en-ae": "Hello Streak — Minimal Starter", "ar-ae": "Hello Streak — قالب بداية بسيط" },
+    description: {
+      "en-ae": "A minimal Hello World app built with Streak.js — the static site generator for React.",
+      "ar-ae": "تطبيق Hello World بسيط مبني باستخدام Streak.js — مولّد المواقع الثابتة لـ React.",
+    },
   },
 
   HelloBanner: {
-    heading: "Hello, World.",
-    subheading:
-      "Build blazing-fast static sites with React components, zero runtime overhead.",
-    cta: { label: "Get Started", href: "#features" },
-    backgroundImage: { src: "https://picsum.photos/seed/streakjs-hero/1600/900" },
+    badge: { "en-ae": "Streak.js Hello World", "ar-ae": "Streak.js مرحباً بالعالم" },
+    heading: { "en-ae": "Hello, World.", "ar-ae": "مرحباً بالعالم." },
+    subheading: {
+      "en-ae": "Build blazing-fast static sites with React components, zero runtime overhead.",
+      "ar-ae": "ابنِ مواقع ثابتة فائقة السرعة بمكوّنات React، دون أي عبء وقت التشغيل.",
+    },
+    cta: { label: { "en-ae": "Get Started", "ar-ae": "ابدأ الآن" }, href: "#features" },
+    // A different image per locale, such as a banner with text in it.
+    backgroundImage: {
+      "en-ae": { src: "https://picsum.photos/seed/streakjs-hero/1600/900" },
+      "ar-ae": { src: "https://picsum.photos/seed/streakjs-hero-ar/1600/900" },
+    },
   },
 
   HelloFeatures: {
-    heading: "What Streak.js gives you",
+    heading: { "en-ae": "What Streak.js gives you", "ar-ae": "ما يقدّمه لك Streak.js" },
     features: [
       {
         id: "f1",
-        title: "Static HTML at Build Time",
-        description:
-          "Every page is pre-rendered to plain HTML. No framework ships to the browser — just fast, indexable markup.",
-        image: { src: "https://picsum.photos/seed/streak-feat-1/600/400", alt: "Server rack with code" },
+        title: { "en-ae": "Static HTML at Build Time", "ar-ae": "HTML ثابت وقت البناء" },
+        description: {
+          "en-ae":
+            "Every page is pre-rendered to plain HTML. No framework ships to the browser — just fast, indexable markup.",
+          "ar-ae":
+            "تُعرض كل صفحة مسبقاً كـ HTML عادي. لا يُرسل أي إطار عمل إلى المتصفح — فقط شيفرة سريعة قابلة للفهرسة.",
+        },
+        // The same image in every locale, with its alt text in each.
+        image: {
+          "en-ae": { src: "https://picsum.photos/seed/streak-feat-1/600/400", alt: "Server rack with code" },
+          "ar-ae": { src: "https://picsum.photos/seed/streak-feat-1/600/400", alt: "خزانة خوادم مع شيفرة برمجية" },
+        },
       },
       {
         id: "f2",
-        title: "Widget-Driven Pages",
-        description:
-          "Pages are assembled from independent widgets. Each widget owns its markup, styles, and optional client script.",
-        image: { src: "https://picsum.photos/seed/streak-feat-2/600/400", alt: "Modular component blocks" },
+        title: { "en-ae": "Widget-Driven Pages", "ar-ae": "صفحات مبنية من الودجات" },
+        description: {
+          "en-ae":
+            "Pages are assembled from independent widgets. Each widget owns its markup, styles, and optional client script.",
+          "ar-ae":
+            "تُجمَّع الصفحات من ودجات مستقلة. لكل ودجة شيفرتها وأنماطها وسكربت اختياري يعمل في المتصفح.",
+        },
+        image: {
+          "en-ae": { src: "https://picsum.photos/seed/streak-feat-2/600/400", alt: "Modular component blocks" },
+          "ar-ae": { src: "https://picsum.photos/seed/streak-feat-2/600/400", alt: "مكعبات مكوّنات قابلة للتركيب" },
+        },
       },
       {
         id: "f3",
-        title: "Dynamic on Demand",
-        description:
-          "Heavy content is deferred with <Dynamic>. Load it on scroll, on click, or after a delay — your call.",
-        image: { src: "https://picsum.photos/seed/streak-feat-3/600/400", alt: "Loading spinner to finished state" },
+        title: { "en-ae": "Dynamic on Demand", "ar-ae": "محتوى ديناميكي عند الطلب" },
+        description: {
+          "en-ae":
+            "Heavy content is deferred with <Dynamic>. Load it on scroll, on click, or after a delay — your call.",
+          "ar-ae":
+            "يُؤجَّل المحتوى الثقيل باستخدام <Dynamic>. حمّله عند التمرير أو النقر أو بعد مهلة — القرار لك.",
+        },
+        image: {
+          "en-ae": { src: "https://picsum.photos/seed/streak-feat-3/600/400", alt: "Loading spinner to finished state" },
+          "ar-ae": { src: "https://picsum.photos/seed/streak-feat-3/600/400", alt: "مؤشر تحميل يتحول إلى حالة مكتملة" },
+        },
       },
     ],
+    moreLabel: { "en-ae": "How does the build work?", "ar-ae": "كيف يعمل البناء؟" },
+    moreHeading: { "en-ae": "How the build pipeline works", "ar-ae": "كيف تعمل مراحل البناء" },
+    moreSteps: {
+      "en-ae": [
+        "streak-forge pre-build reads streak.sitemap.json",
+        "It calls each page's data handler and gets back a data object",
+        "Each widget receives its slice as props.data",
+        "React renders the widgets to HTML strings",
+        "Each page's output lands in out/ — done.",
+      ],
+      "ar-ae": [
+        "يقرأ streak-forge pre-build الملف streak.sitemap.json",
+        "يستدعي معالج البيانات لكل صفحة ويحصل على كائن البيانات",
+        "تتلقى كل ودجة جزءها من البيانات في props.data",
+        "يحوّل React الودجات إلى نصوص HTML",
+        "تُكتب كل صفحة في out/ — وانتهى.",
+      ],
+    },
   },
 
-  HelloTerminal: {
-    lines: [
-      "$ cat streak.sitemap.json",
-      "→ 4 pages · 8 widgets on this one",
-      "$ streak-forge build",
-      "✓ ListPageHandler   → data",
-      "✓ ListPageLayout    → shell",
-      "✓ 8 widgets         → HTML strings",
-      "✓ out/1.0.0/raw-content.json ready",
-      "$ _",
-    ],
-  },
-
-  HelloAnimated: {
-    words: ["Fast", "Beautiful", "Powerful", "Reliable"],
-    cards: [
-      {
-        id: "c1",
-        icon: "⚡",
-        title: "Zero Runtime",
-        description:
-          "Pages are pre-rendered at build time. No framework ships to the browser — just lean, fast HTML.",
-      },
-      {
-        id: "c2",
-        icon: "🧩",
-        title: "Widget System",
-        description:
-          "Assemble pages from independent React widgets. Each widget owns its markup, styles, and Scripts.",
-      },
-      {
-        id: "c3",
-        icon: "✨",
-        title: "Script & Dynamic",
-        description:
-          "Drop in client interactivity with Script. Defer heavy content with Dynamic — loaded on demand.",
-      },
-    ],
-  },
-
-  HelloMessage: {
-    quote:
-      "Streak.js is the missing link between a React component tree and a genuinely static website.",
-    bonusFact:
-      "At build time Streak serialises your data handler output, renders every React widget to an HTML string, and stitches it all into a complete page — no hydration, no client bundle.",
-  },
+  // A second banner: the same widget again, with its own content (see use() in definePage.ts).
+  SecondBanner: use("HelloBanner", {
+    heading: { "en-ae": "Edit it in the CMS.", "ar-ae": "عدّله في نظام إدارة المحتوى." },
+    subheading: {
+      "en-ae": "Every text, image and link on this page is a field in Sanity. Code gives the structure; editors change the content.",
+      "ar-ae": "كل نص وصورة ورابط في هذه الصفحة حقل في Sanity. الشيفرة تحدد البنية، والمحررون يغيّرون المحتوى.",
+    },
+    cta: { label: { "en-ae": "About this starter", "ar-ae": "عن هذا القالب" }, href: "/about" },
+    backgroundImage: { src: "https://picsum.photos/seed/streakjs-cms/1600/900" },
+    accentColor: "#34d399",
+  }),
 
   HelloDynamicScript: {
-    label:
-      "Loaded from a Dynamic component — server value passed via Script options.",
+    label: {
+      "en-ae": "Loaded from a Dynamic component — server value passed via Script options.",
+      "ar-ae": "حُمّل من مكوّن Dynamic — قيمة من الخادم مُرّرت عبر خيارات Script.",
+    },
     count: 1,
   },
 });

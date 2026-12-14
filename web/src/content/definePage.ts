@@ -1,15 +1,17 @@
-// A page's content: the values of each widget on it, by widget id.
-import type { Data, Fields, Widget } from "./defineWidget";
+// A page's content: the values of each widget on it, by widget id, and the locales it is in.
+import type { Content, Data, Fields, Widget } from "./defineWidget";
+import { localize } from "./localize";
+import { LOCALES, type Locale } from "./locales";
 import widgets from "./widgets";
 
 type Widgets = typeof widgets;
 type WidgetName = Capitalize<keyof Widgets>;
 type FieldsOf<N extends WidgetName> = Widgets[Uncapitalize<N>]["fields"];
-type Values<N extends WidgetName> = Partial<Data<FieldsOf<N>>>;
+type Values<N extends WidgetName> = Partial<Content<FieldsOf<N>>>;
 
 interface WidgetUse<F extends Fields = Fields> {
   widget: Widget<F>;
-  data: Data<F>;
+  data: Content<F>;
 }
 
 /** Any page. */
@@ -26,15 +28,29 @@ export const use = <N extends WidgetName>(name: N, values: Values<N>) => {
   return { widget, data: { ...widget.defaults, ...values } } as unknown as WidgetUse<FieldsOf<N>>;
 };
 
-/** An id that is a widget's name takes its values; any other id takes a `use`. */
-export const definePage = <P>(page: {
-  [Id in keyof P]: Id extends WidgetName ? Values<Id> : { widget: object; data: object };
-}) =>
-  Object.fromEntries(
+const pageLocales = new WeakMap<object, readonly Locale[]>();
+
+/**
+ * An id that is a widget's name takes its values; any other id takes a `use`. The page is in every
+ * locale unless options.locales lists the ones it is in; it isn't built in the others.
+ */
+export const definePage = <P>(
+  page: { [Id in keyof P]: Id extends WidgetName ? Values<Id> : { widget: object; data: object } },
+  options: { locales?: readonly Locale[] } = {},
+) => {
+  const defined = Object.fromEntries(
     Object.entries(page).map(([id, entry]) => [id, findWidget(id) ? use(id as WidgetName, entry as object) : entry]),
   ) as Page<P>;
+  if (options.locales) pageLocales.set(defined, options.locales);
+  return defined;
+};
 
-type PageData<P> = { [Id in keyof P]: P[Id] extends { data: infer D } ? D : never };
+/** The locales a page in code is in: every locale unless its definePage lists them. */
+export const localesOf = (page: object): readonly Locale[] => pageLocales.get(page) ?? LOCALES;
+
+type PageData<P> = {
+  [Id in keyof P]: P[Id] extends WidgetUse<infer F> ? Data<F> & { idSuffix?: string } : never;
+};
 
 /** A widget placed on a page: its id there, its file in src/widgets, and its data. */
 export interface PlacedWidget {
@@ -65,18 +81,31 @@ export const withIdSuffixes = (placed: PlacedWidget[]): PlacedWidget[] => {
   });
 };
 
-const placedOf = (page: PageContent): PlacedWidget[] =>
-  Object.entries(page).map(([id, { widget, data }]) => ({ id, type: widgetType(widget.name), data }));
+/** A widget's data in a locale, read with its definition; data of a widget with none is kept as it is. */
+export const localizeWidget = (type: string, data: object, locale: Locale): object => {
+  const widget = byName.get(type.charAt(0).toLowerCase() + type.slice(1));
+  return widget ? localize(widget.fields, data, locale) : data;
+};
 
-/** Each widget's data, by widget id. */
-export const pageData = <P extends Record<string, { data: object }>>(page: P): PageData<P> =>
+const placedOf = (page: PageContent, locale?: Locale): PlacedWidget[] =>
+  Object.entries(page).map(([id, { widget, data }]) => ({
+    id,
+    type: widgetType(widget.name),
+    data: locale ? localize(widget.fields, data, locale) : data,
+  }));
+
+/** Each widget's data in a locale, by widget id. */
+export const pageData = <P extends Record<string, { data: object }>>(page: P, locale: Locale): PageData<P> =>
   Object.fromEntries(
-    withIdSuffixes(placedOf(page as unknown as PageContent)).map(({ id, data }) => [id, data]),
+    withIdSuffixes(placedOf(page as unknown as PageContent, locale)).map(({ id, data }) => [id, data]),
   ) as PageData<P>;
 
-/** A page in code as a list page; its widgets are in the order they are written. */
-export const listPage = (page: PageContent): ListPage => {
-  const placed = placedOf(page);
+/**
+ * A page in code as a list page in a locale; its widgets are in the order they are written.
+ * Without a locale, the values are as written, with every locale's.
+ */
+export const listPage = (page: PageContent, locale?: Locale): ListPage => {
+  const placed = placedOf(page, locale);
   const isFixed = (type: string) => FIXED_WIDGETS.some((name) => widgetType(name) === type);
   const head = placed.find(({ type }) => type === widgetType(widgets.pageHead.name));
   return { head: head?.data ?? {}, widgets: placed.filter(({ type }) => !isFixed(type)) };

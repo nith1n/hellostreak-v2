@@ -1,13 +1,24 @@
 #!/usr/bin/env bun
-// Writes the list pages into streak.sitemap.json: every page with content in code (Home, Contact…)
-// and every page published in the CMS (its URL and widgets). Other pages keep their entries. Run it
+// Writes the list pages into streak.sitemap.json, one entry per locale: every page with content in
+// code (Home, About) and every page published in the CMS (its URL and widgets). Other pages keep
+// their entries. Run it
 // after pages or their widgets change; the dev server picks up the new sitemap by itself:
 //
 //   bun run sitemap
 import { join } from "path";
+import { LOCALES, localePath } from "../content/locales";
 import { CODE_PAGE_URLS, PAGE_SLUG, PAGE_URLS } from "../content/pages/urls";
 import pages from "../content/pages";
-import { cmsPageEntry, codePageEntry, isCmsEntry, slotsOf, slugProblems, type SitemapEntry } from "../lib/listPageSitemap";
+import {
+  cmsPageEntry,
+  codePageEntry,
+  isCmsEntry,
+  slotsOf,
+  slugProblems,
+  type ListPageMetadata,
+  type SitemapEntry,
+  type Slot,
+} from "../lib/listPageSitemap";
 import { getCmsPageList, getPage } from "../source";
 
 const path = join(import.meta.dir, "../../streak.sitemap.json");
@@ -17,15 +28,31 @@ const home = sitemap.find(({ url }) => url === PAGE_URLS.home);
 if (!home) throw new Error(`streak.sitemap.json has no "${PAGE_URLS.home}" page`);
 const version = home.renderConfig.version;
 
-// A page in code keeps its entry (its renderId and any other metadata); a new one gets one.
+// A page in code keeps its entry (its renderId and any other metadata); a new one gets one. Entries
+// of pages in code that aren't written again (a locale that was removed) leave the sitemap.
+const codeEntries: SitemapEntry[] = [];
 for (const name of Object.keys(pages) as (keyof typeof pages)[]) {
-  const url = PAGE_URLS[name];
-  const page = await getPage(name);
-  if (!page) throw new Error(`No content for the page "${name}"`);
-  const entry = codePageEntry({ name, url, slots: slotsOf(page) }, sitemap.find((e) => e.url === url), version);
-  sitemap = sitemap.some((e) => e.url === url) ? sitemap.map((e) => (e.url === url ? entry : e)) : [...sitemap, entry];
-  console.info(`${url}: ${slotsOf(page).map(({ id, type }) => (id === type ? id : `${id} (${type})`)).join(", ")}`);
+  let slots: Slot[] | undefined;
+  // Every locale at once: the CMS is asked for the page once.
+  const inLocales = await Promise.all(LOCALES.map((locale) => getPage(name, locale)));
+  for (const [i, locale] of LOCALES.entries()) {
+    const page = inLocales[i];
+    if (!page) continue;
+    slots = slotsOf(page);
+    const existing = sitemap.find((e) => e.url === localePath(locale, PAGE_URLS[name]));
+    codeEntries.push(codePageEntry({ name, url: PAGE_URLS[name], locale, slots }, existing, version));
+  }
+  if (!slots) {
+    console.warn(`${PAGE_URLS[name]}: in none of the locales, left out`);
+    continue;
+  }
+  console.info(`${PAGE_URLS[name]}: ${slots.map(({ id, type }) => (id === type ? id : `${id} (${type})`)).join(", ")}`);
 }
+const codePageNames: string[] = Object.keys(pages);
+const isCodeEntry = (e: SitemapEntry) =>
+  !isCmsEntry(e) && codePageNames.includes(String((e.renderConfig.metadata as Partial<ListPageMetadata>)?.pageName));
+const codeUrls = new Set(codeEntries.map(({ url }) => url));
+sitemap = [...sitemap.filter((e) => !codeUrls.has(e.url) && !isCodeEntry(e)), ...codeEntries];
 
 const cmsPages = await getCmsPageList();
 const problems = slugProblems(cmsPages, CODE_PAGE_URLS, PAGE_SLUG);
@@ -33,8 +60,11 @@ if (problems.length) throw new Error(`Pages in the CMS that can't go into the si
 
 const cmsEntries: SitemapEntry[] = [];
 for (const { id, slug } of cmsPages) {
-  const page = await getPage(id);
-  if (page) cmsEntries.push(cmsPageEntry({ id, slug: slug!, slots: slotsOf(page) }, version));
+  const inLocales = await Promise.all(LOCALES.map((locale) => getPage(id, locale)));
+  for (const [i, locale] of LOCALES.entries()) {
+    const page = inLocales[i];
+    if (page) cmsEntries.push(cmsPageEntry({ id, slug: slug!, locale, slots: slotsOf(page) }, version));
+  }
 }
 
 // Entries of pages made in the CMS are replaced, so a page that is gone leaves the sitemap.

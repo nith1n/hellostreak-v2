@@ -9,6 +9,7 @@
  */
 
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { DEFAULT_LOCALE } from "../content/locales";
 import getListPageData from "../handlers/ListPageHandler";
 import pages from "../content/pages";
 import HelloFooter from "../widgets/HelloFooter";
@@ -101,6 +102,13 @@ describe("HelloFooter — reads the footer and year from props.common", () => {
 describe("ListPageHandler — common is consistent across pages", () => {
   test("every page in code gets the same header and footer", async () => {
     const commons = await Promise.all(Object.keys(pages).map(async (pageName) => (await getListPageData({ pageName })).common));
-    for (const common of commons) expect(common).toEqual(commons[0]!);
+    for (const { header, footer } of commons) expect({ header, footer }).toEqual({ header: commons[0]!.header, footer: commons[0]!.footer });
+  });
+});
+
+describe("ListPageHandler — common.locale", () => {
+  test("is the sitemap entry's locale, else the default locale", async () => {
+    expect((await getListPageData({ pageName: "home", locale: "ar-ae" })).common.locale).toBe("ar-ae");
+    expect((await getListPageData({ pageName: "home" })).common.locale).toBe(DEFAULT_LOCALE);
   });
 });

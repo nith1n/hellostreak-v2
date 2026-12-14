@@ -6,9 +6,7 @@ content is used instead, and [reset](sanity/reset.md) puts the CMS back to the c
 | What | File |
 |---|---|
 | Home | [`web/src/content/pages/home.ts`](../web/src/content/pages/home.ts) |
-| Docs | [`web/src/content/pages/docs.ts`](../web/src/content/pages/docs.ts) |
 | About | [`web/src/content/pages/about.ts`](../web/src/content/pages/about.ts) |
-| Contact | [`web/src/content/pages/contact.ts`](../web/src/content/pages/contact.ts) |
 | Header | [`web/src/content/header.ts`](../web/src/content/header.ts) |
 | Footer | [`web/src/content/footer.ts`](../web/src/content/footer.ts) |
 
@@ -19,11 +17,14 @@ description:
 
 ```ts
 export const home = definePage({
-  PageHead: { title: "Hello Streak", description: "…" },
-  HelloBanner: { heading: "Hello, World.", backgroundImage: { src: "https://…" } },
-  HelloMessage: { quote: "…" },
+  PageHead: { title: { "en-ae": "Hello Streak", "ar-ae": "…" }, description: { "en-ae": "…", "ar-ae": "…" } },
+  HelloBanner: { heading: { "en-ae": "Hello, World.", "ar-ae": "مرحباً بالعالم." }, backgroundImage: { src: "https://…" } },
+  HelloFeatures: { heading: { "en-ae": "…", "ar-ae": "…" }, features: [] },
 });
 ```
+
+Translated fields take a value per locale (`{ "en-ae": …, "ar-ae": … }`) or one value for every
+locale; see [Localization](localization.md#translating-content).
 
 - **Reorder**: move the entries.
 - **Remove**: delete the entry.
@@ -34,8 +35,8 @@ export const home = definePage({
   ```ts
   import { definePage, use } from "./definePage";
 
-  HelloMessage: { quote: "First" },
-  SecondQuote: use("HelloMessage", { quote: "Second" }),
+  HelloBanner: { heading: "First" },
+  SecondBanner: use("HelloBanner", { heading: "Second" }),
   ```
 
 After changing a page's widgets, run `bun run sitemap` in `web`.
@@ -44,7 +45,7 @@ After changing a page's widgets, run `bun run sitemap` in `web`.
 
 Example: `/pricing`.
 
-1. Create `web/src/content/pages/pricing.ts` with its widgets, like `contact.ts`:
+1. Create `web/src/content/pages/pricing.ts` with its widgets, like `about.ts`:
 
    ```ts
    import { definePage } from "../definePage";
@@ -56,10 +57,10 @@ Example: `/pricing`.
    ```
 
 2. Add it to [`web/src/content/pages/index.ts`](../web/src/content/pages/index.ts):
-   `const pages = { home, docs, about, contact, pricing };`
+   `const pages = { home, about, pricing };`
 3. Give it a URL in [`web/src/content/pages/urls.ts`](../web/src/content/pages/urls.ts):
    `PAGE_URLS = { …, pricing: "/pricing" }`.
-4. In `web`, run `bun run sitemap`.
+4. In `web`, run `bun run sitemap`. It adds the page in every locale (`/pricing`, `/ar-ae/pricing`).
 
 The CMS gets a Pricing document by itself. Until it is published there, the site uses the content
 in code; to put it in the CMS, [reset](sanity/reset.md) it: `bun run reset pricing`.
@@ -75,7 +76,8 @@ To link to it, add it to the header's links in `header.ts`.
 ## Images
 
 An image is its `src` (a URL or a path in `web/public`) and its alt text:
-`{ src: "/images/streak-logo.svg", alt: "Streak.js" }`. Videos are like this too, with a poster
+`{ src: "/images/streak-logo.svg", alt: "Streak.js" }`, or one per locale
+(`{ "en-ae": { src, alt }, "ar-ae": { src, alt } }`). Videos are like this too, with a poster
 image and a title. See [Images and videos](adding-a-field-type.md#images-and-videos).
 
 ## The CMS has the old content?

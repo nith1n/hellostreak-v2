@@ -1,18 +1,63 @@
 import { Dynamic, Script, type GDom } from "streak-forge/components";
-import type { SiteCommon } from "../lib/siteCommon";
+import { DEFAULT_LOCALE, htmlLang, localePath } from "../content/locales";
+import type { Alternate, SiteCommon } from "../lib/siteCommon";
 
 type HelloNavProps = {
-  data?: {
-    streakCount?: number;
-  };
+  data?: Record<string, never>;
   common?: Partial<SiteCommon>;
 };
+
+/**
+ * The page in its other locales, each named in its own language, as a pill set apart from the nav
+ * links: a globe, then one segment per locale, the current one filled and not a link.
+ * Nothing when the page is in one locale only.
+ */
+const LocaleSwitcher = ({ alternates, name }: { alternates: Alternate[]; name?: string }) =>
+  alternates.length < 2 ? null : (
+    <div
+      role="group"
+      aria-label={name || undefined}
+      className="inline-flex items-center gap-0.5 rounded-full border border-white/15 bg-white/5 p-1 text-xs font-medium"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        className="w-4 h-4 text-gray-400 ms-1.5 me-1 shrink-0"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.7 3.75 5.7 3.75 9S14.5 18.3 12 21M12 3C9.5 5.7 8.25 8.7 8.25 12S9.5 18.3 12 21" />
+      </svg>
+      {alternates.map(({ locale, label, href, current }) =>
+        current ? (
+          <span key={locale} aria-current="true" lang={htmlLang(locale)} className="rounded-full bg-white/15 px-3 py-1 text-white">
+            {label}
+          </span>
+        ) : (
+          <a
+            key={locale}
+            href={href}
+            lang={htmlLang(locale)}
+            hrefLang={htmlLang(locale)}
+            className="rounded-full px-3 py-1 text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+          >
+            {label}
+          </a>
+        ),
+      )}
+    </div>
+  );
 
 const HelloNav = (props: HelloNavProps) => {
   const header = props?.common?.header;
   const links = header?.links ?? [];
   const cta = header?.cta;
-  const streakCount = props?.data?.streakCount ?? 0;
+  const alternates = props?.common?.alternates ?? [];
+  const locale = props?.common?.locale ?? DEFAULT_LOCALE;
+  const strings = props?.common?.strings;
 
   return (
     <header
@@ -21,7 +66,7 @@ const HelloNav = (props: HelloNavProps) => {
     >
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
-        <a href="/" className="flex items-center gap-3 group">
+        <a href={localePath(locale, "/")} className="flex items-center gap-3 group">
           {header?.logo && (
             <img
               src={header.logo.src}
@@ -31,20 +76,9 @@ const HelloNav = (props: HelloNavProps) => {
               className="w-8 h-8"
             />
           )}
-          <span className="text-white font-semibold text-lg tracking-tight group-hover:opacity-80 transition-opacity">
-            Streak<span className="text-indigo-400">.js</span>
-          </span>
-
-          {/* Streak-count badge — counts up from 0 on mount via Script */}
-          {streakCount > 0 && (
-            <span
-              id="streak-badge"
-              className="hidden sm:inline-flex items-center gap-1 ml-1 px-2.5 py-1 rounded-full text-xs font-semibold border border-orange-500/30 text-orange-300"
-              style={{ background: "rgba(249,115,22,0.1)" }}
-              title={`${streakCount} day streak`}
-            >
-              <span aria-hidden="true">🔥</span>
-              <span id="streak-count">0</span>
+          {header?.name && (
+            <span className="text-white font-semibold text-lg tracking-tight group-hover:opacity-80 transition-opacity">
+              {header.name}
             </span>
           )}
         </a>
@@ -60,6 +94,8 @@ const HelloNav = (props: HelloNavProps) => {
               {link.label}
             </a>
           ))}
+          {alternates.length > 1 && <span aria-hidden="true" className="h-5 w-px bg-white/15" />}
+          <LocaleSwitcher alternates={alternates} name={strings?.languages} />
           {cta?.label && (
             <a
               href={cta.href}
@@ -74,7 +110,7 @@ const HelloNav = (props: HelloNavProps) => {
         <button
           id="mobile-menu-btn"
           className="md:hidden flex flex-col justify-center gap-1.5 w-10 h-10 text-gray-300 hover:text-white transition-colors"
-          aria-label="Toggle menu"
+          aria-label={strings?.menuToggle || undefined}
           aria-expanded="false"
         >
           <span id="ham-top"    className="block w-6 h-0.5 bg-current transition-all duration-300 origin-center"></span>
@@ -104,6 +140,16 @@ const HelloNav = (props: HelloNavProps) => {
               {link.label}
             </a>
           ))}
+          {alternates.length > 1 && (
+            <div className="flex items-center justify-between gap-4 py-3 border-b border-white/5">
+              {strings?.languages && (
+                <span aria-hidden="true" className="text-sm text-gray-400">
+                  {strings.languages}
+                </span>
+              )}
+              <LocaleSwitcher alternates={alternates} name={strings?.languages} />
+            </div>
+          )}
           {cta?.label && (
             <a
               href={cta.href}
@@ -115,25 +161,10 @@ const HelloNav = (props: HelloNavProps) => {
         </nav>
       </Dynamic>
 
-      <Script id="hello-nav-script" options={{ streakCount }}>
-        {(gDom: GDom, options: { streakCount: number }) => {
+      <Script id="hello-nav-script">
+        {(gDom: GDom) => {
           const nav = document.getElementById("site-nav");
           if (!nav) return;
-
-          // Count up the streak badge from 0 -> options.streakCount.
-          const countEl = document.getElementById("streak-count");
-          const target = options.streakCount ?? 0;
-          if (countEl && target > 0) {
-            const durationMs = 900;
-            const start = performance.now();
-            const tick = (now: number) => {
-              const progress = Math.min((now - start) / durationMs, 1);
-              const eased = 1 - Math.pow(1 - progress, 3);
-              countEl.textContent = String(Math.round(eased * target));
-              if (progress < 1) requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-          }
 
           const onScroll = () => {
             if (window.scrollY > 60) {

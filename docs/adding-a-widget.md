@@ -21,6 +21,10 @@ export default defineWidget({
 
 See [field types](adding-a-field-type.md#the-field-types) for what each field can be.
 
+Text, images and videos are translated per locale, a link's label too; other fields are shared.
+`localized: false` or `localized: true` on a field changes that; see
+[Localization](localization.md#translating-content).
+
 Then add it to `web/src/content/widgets/index.ts`:
 
 ```ts
@@ -65,10 +69,14 @@ Rules:
 - No React hooks. For browser code, use `Script` (see [web/CLAUDE.md](../web/CLAUDE.md#script-component-client-interactivity)).
 - A page can have the widget twice, so add `idSuffix` to every DOM id, Script id and Dynamic id.
 - Show nothing for an empty optional field, not a fallback text.
+- `props.data` holds the page's locale's values: the widget doesn't pick a locale itself.
+- Text the widget shows itself, not from its fields (labels, screen-reader text), goes in the UI
+  strings: `props?.common?.strings` (see [UI strings](localization.md#ui-strings)). Numbers, dates
+  and prices go through `web/src/lib/format.ts`.
 
 ## 3. Put it on a page
 
-- **Pages in code** (Home, Docs, About, Contact): add it to the page's [content in code](page-content.md#a-pages-widgets), or add it in Studio.
+- **Pages in code** (Home, About): add it to the page's [content in code](page-content.md#a-pages-widgets), or add it in Studio.
 - **Pages made in Studio**: add it in Studio.
 
 Then update the sitemap and check:

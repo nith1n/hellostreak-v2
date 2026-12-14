@@ -71,6 +71,10 @@ Then the [manual steps after the first apply](infra.md#6-manual-steps-after-firs
 `web/`, and attaches the build to a GitHub Release as `build-output.zip`. Nexus takes it from
 the release, renders the pages and puts them in the environment's R2 bucket.
 
+The pages' canonical and hreflang links need the environment's address in `SITE_URL`
+(`https://www.example.com`), set where Nexus renders the pages, like the CMS values; ask the
+DevOps team to add it for each environment. Without it the pages have none.
+
 Release again after a change in code. The release builds the sitemap from the code only
 (`CMS=none`), so pages made in Studio, and widgets added or reordered in Studio, aren't in it yet.
 

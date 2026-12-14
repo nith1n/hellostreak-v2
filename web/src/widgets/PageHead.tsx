@@ -1,11 +1,19 @@
 import type { WidgetData } from "../content/defineWidget";
+import { DEFAULT_LOCALE, htmlLang } from "../content/locales";
 import type definition from "../content/widgets/pageHead";
+import type { SiteCommon } from "../lib/siteCommon";
 
-type PageHeadProps = { data?: WidgetData<typeof definition> };
+type PageHeadProps = { data?: WidgetData<typeof definition>; common?: Partial<SiteCommon> };
 
 const PageHead = (props: PageHeadProps) => {
   const title = props?.data?.title ?? "Hello Streak";
   const description = props?.data?.description ?? "A Streak.js app";
+
+  // Search engines need absolute URLs: without SITE_URL, no canonical or hreflang links.
+  const siteUrl = props?.common?.siteUrl;
+  const alternates = siteUrl ? (props?.common?.alternates ?? []) : [];
+  const canonical = alternates.find(({ current }) => current);
+  const fallback = alternates.find(({ locale }) => locale === DEFAULT_LOCALE);
 
   return (
     <>
@@ -15,6 +23,16 @@ const PageHead = (props: PageHeadProps) => {
       <meta name="description" content={description} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
+
+      {/* This page's own URL, and the same page in each locale it is in (x-default: the default locale's). */}
+      {canonical && <link rel="canonical" href={`${siteUrl}${canonical.href}`} />}
+      {alternates.length > 1 &&
+        alternates.map(({ locale, href }) => (
+          <link key={locale} rel="alternate" hrefLang={htmlLang(locale)} href={`${siteUrl}${href}`} />
+        ))}
+      {alternates.length > 1 && fallback && (
+        <link rel="alternate" hrefLang="x-default" href={`${siteUrl}${fallback.href}`} />
+      )}
 
       {/*
         No Preload here - tailwind.css is a small, render-blocking stylesheet

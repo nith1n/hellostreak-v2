@@ -19,8 +19,10 @@ The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors c
 - **The CMS**: once content is published in the CMS, the site uses it instead of the code. Editors
   can change the pages' widgets, the header and footer, and create new pages. A reset puts the CMS back
   to the content in code.
-- **Sitemap**: `web/streak.sitemap.json` lists every page and its widgets. `bun run sitemap`
-  updates it from the CMS.
+- **Sitemap**: `web/streak.sitemap.json` lists every page and its widgets, once per locale.
+  `bun run sitemap` updates it from the CMS.
+- **Locales**: listed in `web/src/content/locales.ts`; the default locale's URLs have no prefix,
+  the others start with the locale (`/ar-ae/about`). See [Localization](localization.md).
 
 ## Guides
 
@@ -28,6 +30,7 @@ The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors c
 |---|---|
 | [Adding a widget](adding-a-widget.md) | A new section for pages |
 | [Adding a field type](adding-a-field-type.md) | A field that isn't `string`, `text`, `image`… yet |
+| [Localization](localization.md) | Locales, their URLs and sitemap entries |
 | [Page content in code](page-content.md) | Adding a page, or changing a page, the header or the footer in code |
 
 ## Sanity

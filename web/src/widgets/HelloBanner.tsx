@@ -1,12 +1,14 @@
 import { Preload, Script, type GDom } from "streak-forge/components";
 import type { WidgetData } from "../content/defineWidget";
+import type { SiteCommon } from "../lib/siteCommon";
 import type definition from "../content/widgets/helloBanner";
 
-type HelloBannerProps = { data?: WidgetData<typeof definition> };
+type HelloBannerProps = { data?: WidgetData<typeof definition>; common?: Partial<SiteCommon> };
 
 const HelloBanner = (props: HelloBannerProps) => {
   // No data: removed from the page since the sitemap was made.
   if (!props?.data) return null;
+  const badge = props?.data?.badge;
   const heading = props?.data?.heading ?? "Hello, World.";
   const subheading = props?.data?.subheading;
   const cta = props?.data?.cta;
@@ -14,23 +16,30 @@ const HelloBanner = (props: HelloBannerProps) => {
   const accentColor = props?.data?.accentColor ?? "#818cf8";
   const animationMs = props?.data?.animationMs ?? 700;
   const idSuffix = props?.data?.idSuffix ?? "";
+  // The first use of the widget on the page; later ones have an idSuffix.
+  const isFirst = idSuffix === "";
+  const scrollHint = props?.common?.strings?.scrollHint;
 
   return (
     <section
       id={`hello_banner${idSuffix}`}
-      className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden"
-      style={{ background: "#0f172a" }}
+      className="banner-fade relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden"
+      style={{ background: "#0f172a", "--banner-fade-ms": `${animationMs}ms` }}
     >
-      {/* Background image with overlay - Preload hints browser to fetch early */}
+      {/*
+        Background image. The first banner on a page is usually at the top: Preload has the browser
+        fetch its image early. A later one loads when it comes near the screen. One src, no
+        srcset, so the preload and the img ask for the same file.
+      */}
       {backgroundImage && (
         <>
-          <Preload href={backgroundImage.src} as="image" media="" />
+          {isFirst && <Preload href={backgroundImage.src} as="image" media="" />}
           <img
             src={backgroundImage.src}
             alt={backgroundImage.alt ?? ""}
             aria-hidden={backgroundImage.alt ? undefined : "true"}
             className="absolute inset-0 w-full h-full object-cover opacity-20"
-            loading="eager"
+            loading={isFirst ? "eager" : "lazy"}
           />
         </>
       )}
@@ -46,8 +55,8 @@ const HelloBanner = (props: HelloBannerProps) => {
 
       {/*
         Cursor-follow glow — position driven by --mx/--my CSS vars, set on
-        mousemove in the Script below. Same technique as .card-glow in
-        HelloAnimated.tsx (radial gradient anchored to a CSS var position).
+        mousemove in the Script below (radial gradient anchored to a CSS var
+        position).
       */}
       <div
         id={`hero-cursor-glow${idSuffix}`}
@@ -60,17 +69,18 @@ const HelloBanner = (props: HelloBannerProps) => {
       />
       {/* Content */}
       <div className="relative z-10 max-w-3xl mx-auto">
-        {/* Badge */}
-        <span
-          className="inline-block mb-6 px-4 py-1.5 rounded-full text-xs font-semibold tracking-widest uppercase border"
-          style={{
-            color: accentColor,
-            borderColor: `${accentColor}55`,
-            background: `${accentColor}15`,
-          }}
-        >
-          Streak.js Hello World
-        </span>
+        {badge && (
+          <span
+            className="inline-block mb-6 px-4 py-1.5 rounded-full text-xs font-semibold ltr:tracking-widest uppercase border"
+            style={{
+              color: accentColor,
+              borderColor: `${accentColor}55`,
+              background: `${accentColor}15`,
+            }}
+          >
+            {badge}
+          </span>
+        )}
 
         <h1
           id={`hero-heading${idSuffix}`}
@@ -103,29 +113,19 @@ const HelloBanner = (props: HelloBannerProps) => {
         id={`scroll-hint${idSuffix}`}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-gray-500 text-xs"
       >
-        <span>scroll</span>
+        {scrollHint && <span>{scrollHint}</span>}
         <div className="w-px h-8 bg-linear-to-b from-gray-500 to-transparent" />
       </div>
 
       {/*
-        Script: fade-in animation + CTA hover glow.
-        accentColor and animationMs are passed via options - the only way to
-        bring server-side values into a browser-side Script function.
+        Script: CTA hover glow, cursor glow and confetti. accentColor is passed via options - the
+        only way to bring server-side values into a browser-side Script function.
       */}
-      <Script id={`hello-banner-script${idSuffix}`} options={{ accentColor, animationMs, idSuffix }}>
-        {(gDom: GDom, options: { accentColor: string; animationMs: number; idSuffix: string }) => {
+      <Script id={`hello-banner-script${idSuffix}`} options={{ accentColor, idSuffix }}>
+        {(gDom: GDom, options: { accentColor: string; idSuffix: string }) => {
           const section = document.getElementById(`hello_banner${options.idSuffix}`);
           const cta = document.getElementById(`hero-cta${options.idSuffix}`);
           const hint = document.getElementById(`scroll-hint${options.idSuffix}`);
-
-          // Fade-in the entire hero
-          if (section) {
-            section.style.opacity = "0";
-            section.style.transition = `opacity ${options.animationMs}ms ease`;
-            requestAnimationFrame(() => {
-              section.style.opacity = "1";
-            });
-          }
 
           // Glow effect on CTA hover
           if (cta) {
@@ -156,8 +156,7 @@ const HelloBanner = (props: HelloBannerProps) => {
           }
 
           // Confetti burst on CTA click — native Web Animations API, no
-          // extra dependency (Motion.js is only loaded lazily, below the
-          // fold, for HelloAnimated — this stays decoupled from that).
+          // extra dependency.
           if (cta) {
             cta.addEventListener("click", () => {
               const colors = [options.accentColor, "#ec4899", "#a78bfa", "#34d399", "#facc15"];

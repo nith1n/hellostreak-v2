@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, type FieldDefinition, type Rule} from 'sanity'
-import type {Field, Fields} from '../../web/src/content/defineWidget'
+import {isLocalized, type Field, type Fields} from '../../web/src/content/defineWidget'
+import {DEFAULT_KEY, perLocaleField} from './localeFields'
 
 // What each field type (web/src/content/defineWidget.ts) is in the CMS. To add a type, add an
 // entry here: TypeScript fails until every type has one.
@@ -7,7 +8,7 @@ import type {Field, Fields} from '../../web/src/content/defineWidget'
 type ListField = Extract<Field, {type: 'list'}>
 
 interface FieldType<F extends Field = Field> {
-  /** The Sanity field, or a function of the field for types built from it (list). */
+  /** The Sanity field, or a function of the field for types built from it (list, link). */
   field: object | ((field: F, toFields: (fields: Fields) => FieldDefinition[]) => object)
   /** Checks added when the field is required, after rule.required(). */
   required?: (rule: Rule) => Rule
@@ -17,22 +18,31 @@ interface FieldType<F extends Field = Field> {
 
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
 
+const HREF_DESCRIPTION = 'A page ("/about"), a section ("#features") or a full URL.'
+
+// Where a link can go.
+const hrefProblem = (href: unknown) =>
+  !href || /^(\/|#|https?:\/\/|mailto:|tel:)/.test(String(href))
+    ? true
+    : 'Start with "/", "#", "https://", "mailto:" or "tel:"'
+
+const hrefField = defineField({
+  name: 'href',
+  title: 'Link',
+  type: 'string',
+  description: HREF_DESCRIPTION,
+  validation: (rule) => rule.required().custom(hrefProblem),
+})
+
 const linkFields = [
   defineField({name: 'label', type: 'string', validation: (rule) => rule.required()}),
-  defineField({
-    name: 'href',
-    title: 'Link',
-    type: 'string',
-    description: 'A page ("/about"), a section ("#features") or a full URL.',
-    validation: (rule) =>
-      rule
-        .required()
-        .custom((href) =>
-          !href || /^(\/|#|https?:\/\/|mailto:|tel:)/.test(href)
-            ? true
-            : 'Start with "/", "#", "https://", "mailto:" or "tel:"',
-        ),
-  }),
+  hrefField,
+]
+
+// A link's label differs per locale, its href doesn't.
+const translatedLabelLinkFields = [
+  perLocaleField({name: 'label', title: 'Label', inner: {type: 'string'}, required: true}),
+  hrefField,
 ]
 
 // Next to an image upload: what it shows, for screen readers.
@@ -41,21 +51,33 @@ const imageFields = [
     name: 'alt',
     title: 'Alt text',
     type: 'string',
-    description: 'Describes the image to screen readers. Leave it empty if the image is only decoration.',
+    description:
+      'Describes the image to screen readers. Leave it empty if the image is only decoration.',
   }),
 ]
 
 // Next to a video upload: the image shown before it plays, and what it shows.
 const videoFields = [
   defineField({name: 'poster', type: 'image', description: 'Shown before the video plays.'}),
-  defineField({name: 'title', type: 'string', description: 'Describes the video to screen readers.'}),
+  defineField({
+    name: 'title',
+    type: 'string',
+    description: 'Describes the video to screen readers.',
+  }),
 ]
 
-/** The name of the first field of one of these types, for previews. */
-export const firstOf = (fields: Fields, ...types: Field['type'][]) =>
-  Object.entries(fields).find(([, field]) => types.includes(field.type))?.[0]
+/**
+ * Where a preview reads the first field of one of these types: its name, or for a translated
+ * field its default locale's value.
+ */
+export const firstOf = (fields: Fields, ...types: Field['type'][]) => {
+  const [name, field] = Object.entries(fields).find(([, field]) => types.includes(field.type)) ?? []
+  return name && field && (isLocalized(field) ? `${name}.${DEFAULT_KEY}` : name)
+}
 
-export const fieldTypes: {[T in Field['type']]: FieldType<T extends 'list' ? ListField : Field>} = {
+export const fieldTypes: {
+  [T in Field['type']]: FieldType<T extends 'list' ? ListField : Field>
+} = {
   string: {field: {type: 'string'}},
   text: {field: {type: 'text'}},
   number: {field: {type: 'number'}},
@@ -78,7 +100,17 @@ export const fieldTypes: {[T in Field['type']]: FieldType<T extends 'list' ? Lis
     required: (rule) => rule.assetRequired(),
   },
   date: {field: {type: 'date'}},
-  link: {field: {type: 'object', fields: linkFields}},
+  // A whole link per locale (localized: true) is translated around it, so it is a plain link here.
+  link: {
+    field: (field) => ({
+      type: 'object',
+      fields: field.localized === undefined ? translatedLabelLinkFields : linkFields,
+    }),
+  },
+  url: {
+    field: {type: 'string', placeholder: '/about'},
+    validate: (rule) => rule.custom(hrefProblem),
+  },
   // A list of items, each shown by its first text and image.
   list: {
     field: (field, toFields) => {

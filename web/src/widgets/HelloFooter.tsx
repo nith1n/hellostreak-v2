@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE } from "../content/locales";
+import { formatNumber } from "../lib/format";
 import type { SiteCommon } from "../lib/siteCommon";
 
 type HelloFooterProps = {
@@ -7,8 +9,10 @@ type HelloFooterProps = {
 
 const HelloFooter = (props: HelloFooterProps) => {
   const footer = props?.common?.footer;
-  const year = props?.common?.year ?? new Date().getFullYear();
-  const copyright = footer?.copyright?.replaceAll("{year}", String(year));
+  const locale = props?.common?.locale ?? DEFAULT_LOCALE;
+  const year = formatNumber(locale, props?.common?.year ?? new Date().getFullYear(), { useGrouping: false });
+  const copyright = footer?.copyright?.replaceAll("{year}", year);
+  const builtWithText = props?.common?.strings?.builtWith;
   const builtWith = footer?.builtWith;
 
   return (
@@ -31,9 +35,7 @@ const HelloFooter = (props: HelloFooterProps) => {
               className="w-7 h-7 opacity-80"
             />
           )}
-          <span className="text-white font-semibold">
-            Streak<span className="text-indigo-400">.js</span>
-          </span>
+          {footer?.name && <span className="text-white font-semibold">{footer.name}</span>}
           {footer?.tagline && (
             <>
               <span className="text-gray-600 text-sm hidden md:inline">-</span>
@@ -49,7 +51,8 @@ const HelloFooter = (props: HelloFooterProps) => {
             {copyright && builtWith && " "}
             {builtWith && (
               <>
-                Built with <span className="text-indigo-400">{builtWith}</span>.
+                {builtWithText && `${builtWithText} `}
+                <span className="text-indigo-400">{builtWith}</span>.
               </>
             )}
           </p>

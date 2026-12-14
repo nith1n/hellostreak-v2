@@ -30,7 +30,7 @@ bun run dev:streak    # streak-forge dev only
 bun run css-dev       # Tailwind watch only
 
 # Build
-bun run sitemap       # write the pages in code (Home, Docs, About, Contact) and the pages made in the CMS into streak.sitemap.json
+bun run sitemap       # write the pages in code (Home, About) and the pages made in the CMS into streak.sitemap.json
 bun run build         # sitemap + css-build + streak-forge pre-build  →  .prebuild/
 bun run test-render   # render every page in the sitemap  →  out/<url>/<version>/raw-content.json
 
@@ -72,15 +72,15 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 | File | Purpose |
 |---|---|
 | `streak.sitemap.json` | Page registry. Pages in code are written here by hand; `bun run sitemap` writes the pages with content in code and the pages made in the CMS |
-| `src/handlers/ListPageHandler.ts` | Data for every page: the pages in code (`/`, `/docs`, `/about`, `/contact`) and pages made in the CMS: page head and widget list from `src/source.ts` |
+| `src/handlers/ListPageHandler.ts` | Data for every page: the pages in code (`/`, `/about`) and pages made in the CMS: page head and widget list from `src/source.ts` |
 | `src/layouts/ListPageLayout.tsx` | Layout for every page: the pages in code and pages made in the CMS: places the widget list from the sitemap's metadata |
-| `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `docs.ts`, `about.ts`, `contact.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), and the header and footer (`header.ts`, `footer.ts`) |
+| `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `about.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), the header and footer (`header.ts`, `footer.ts`) and the UI strings (`strings.ts`) |
 | `src/source.ts`, `src/sources/` | Where content comes from: the CMS selected by `CMS` if it has the content published, else code. `sources/cms.ts` is what any CMS provides, `sources/index.ts` picks it by `CMS`, `sources/sanity.ts` is Sanity |
-| `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json` |
+| `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json`, one entry per locale |
+| `src/content/locales.ts` | The locales and the default one. The default locale's URLs have no prefix (`/about`), the others start with the locale (`/ar-ae/about`); see `../docs/localization.md` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |
 | `src/scripts/streak-validate.ts` | Structural validator (`bun run validate`) |
 | `eslint.config.js` | ESLint 9 flat config + inline Streak-specific rules |
-| `public/assets/js/motion.js` | Motion.js — committed to repo, loaded via Web Worker |
 | `public/styles/tailwind.css` | Compiled CSS — gitignored, regenerated on every build |
 
 ---
@@ -93,7 +93,7 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   its Sanity schema from it, so add a definition whenever you add a content widget, and type the
   widget's props with `WidgetData<typeof definition>`.
 - `src/content/pages/home.ts` is the home page's content in code: the initial content and widget order.
-  Every page with content in code (Home, Docs, About, Contact) is listed in `src/content/pages/index.ts`, with its URL
+  Every page with content in code (Home, About) is listed in `src/content/pages/index.ts`, with its URL
   in `PAGE_URLS` (`src/content/pages/urls.ts`); its name there is its
   document id in the CMS.
 - The header and footer content is in code in `src/content/header.ts` and `src/content/footer.ts`.
@@ -111,6 +111,26 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   in step with the pages in code; a test checks it). Their sitemap entries have renderIds starting
   with `page-`. Before committing, run `CMS=none bun run sitemap` so pages that exist only
   in one dataset stay out of git.
+- Every page is built once per locale (`src/content/locales.ts`). The sitemap entry's
+  `metadata.locale` sets `<html lang dir>` in the layout and reaches widgets as `props.common.locale`.
+  Default-locale entries keep their renderIds; the others end with the locale (`homeRenderId-ar-ae`).
+- Content in code is translated per field: text, images, videos and a link's label take
+  `{ "en-ae": …, "ar-ae": … }` or one value for every locale; `localized` on a field overrides
+  that. Widgets get the page's locale's values (`src/content/localize.ts` picks them in
+  `source.ts` and `siteCommon`). `definePage(…, { locales })` limits the locales a page is in;
+  once the page is published in the CMS, its Locales field decides. `sources/sanity.ts` reads a
+  translated field (`{ en_ae, ar_ae }` in Sanity) as `{ "en-ae", "ar-ae" }`.
+- Links in content are `link` or `url` fields, written in the default locale (`/about`); the
+  handlers point them at the page's locale (`/ar-ae/about`, `src/content/localizeLinks.ts`). A page
+  link written in a widget itself uses `localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/…")`.
+- Text a widget shows itself (labels, screen-reader text, hints) goes in `src/content/strings.ts`,
+  with every locale's value; widgets read `props?.common?.strings` (`fill` puts in `{count}`), a
+  Script gets them through `options`. Format numbers, dates and prices with `src/lib/format.ts`;
+  in a Script, pass `htmlLang(locale)` and use `Intl`. `LOCALE_LABELS` in `locales.ts` renames
+  a locale in the switcher.
+- `props.common.alternates` lists the page in each of its locales (`{ locale, label, href, current }`):
+  HelloNav renders it as the language switcher, PageHead as canonical and hreflang links. Those
+  need `SITE_URL` (the site's address); without it PageHead leaves them out.
 - After pages or their widgets change, run `bun run sitemap` (`bun run build` runs it). It adds
   published pages and removes ones that are gone. The dev server picks up the new sitemap; until
   then the handler warns that the widgets have changed.
@@ -177,16 +197,7 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
 
 - Place the file at `public/assets/js/yourlib.js` — **commit it to git** (not gitignored)
 - Load from Script: `gDom.loadPackage("js/yourlib.js").then(() => { const lib = (gDom as any).LibGlobal; })`
-- Path is relative to `/assets/` — `"js/motion.js"` → fetches `/assets/js/motion.js`
-
-### Motion.js specific rules
-
-| Correct | Wrong (crashes) |
-|---|---|
-| `scroll(animate(el, { scaleX: [0,1] }))` | `scroll(({ y }) => { y.progress })` |
-| `inView(el, callback)` | `inView(el, cb, { margin: "-40px" })` |
-| `spring({ stiffness, damping, restSpeed: 0.5 })` | `spring({ stiffness, damping })` — infinite oscillation |
-| `.finished.then(...)` for sequencing | `async/await` inside Script (no top-level await) |
+- Path is relative to `/assets/` — `"js/yourlib.js"` → fetches `/assets/js/yourlib.js`
 
 ### Sitemap rules
 
@@ -219,8 +230,6 @@ All three must pass clean before `bun run build`.
 | Closing over widget variables in Script | Pass via `options={{ value }}` |
 | `useState` / `useEffect` in a widget | Widgets are stateless — use `Script` for client logic |
 | Missing `export default` | Every widget, layout, and handler must `export default` |
-| `scroll(({ y }) => y.progress)` | `scroll(animate(el, { scaleX: [0,1] }))` |
-| `inView(el, cb, { margin: "..." })` | `inView(el, cb)` — omit the options argument |
 | Referencing an image in handler that doesn't exist in `public/` | Add the file or remove the reference |
 | Duplicate `renderId` in sitemap | Each page must have a unique `renderId` |
 | Widget in sitemap but no `WidgetPlaceholder` in layout | Add the placeholder to the layout |

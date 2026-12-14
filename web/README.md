@@ -9,10 +9,10 @@ A reference "Hello World" application built with **Streak.js** (`streak-forge`) 
 | Feature | Widget |
 |---|---|
 | `Preload` — resource hinting | `HelloBanner` (hero image only — `tailwind.css` is a small render-blocking stylesheet the browser already discovers immediately, so it isn't preloaded) |
-| `Script` — client interactivity via serialized IIFE | `HelloNav`, `HelloBanner`, `HelloTerminal` |
-| `Dynamic` — deferred DOM injection on demand | `HelloFeatures`, `HelloMessage` |
-| `loadPackage` — third-party JS via Web Worker | `HelloAnimated` (Motion.js) |
-| `loadingStrategy: "lazy"` — deferred widget JS | `HelloFeatures`, `HelloTerminal`, `HelloAnimated`, `HelloMessage`, `HelloFooter` |
+| `Script` — client interactivity via serialized IIFE | `HelloNav`, `HelloBanner`, `HelloDynamicScript` |
+| `Dynamic` — deferred DOM injection on demand | `HelloFeatures`, `HelloDynamicScript` |
+| `loadingStrategy: "lazy"` — deferred widget JS | `HelloFeatures`, `HelloDynamicScript`, `HelloFooter` |
+| The same widget twice on a page (`use`, `idSuffix`) | `HelloBanner` on Home |
 
 ---
 
@@ -83,7 +83,7 @@ web/
 │   ├── content/                 # content in code; Studio loads these files too
 │   │   ├── widgets/             # each content widget's fields (Studio builds its schema from them)
 │   │   ├── pages/
-│   │   │   ├── home.ts, docs.ts, about.ts, contact.ts # each page's content in code: starting content and widget order
+│   │   │   ├── home.ts, about.ts     # each page's content in code: starting content and widget order
 │   │   │   ├── index.ts         # every page with content in code, by CMS document id
 │   │   │   └── urls.ts          # their URLs (PAGE_URLS), which CMS pages can't use
 │   │   ├── header.ts, footer.ts # the header and footer: their fields and content in code
@@ -101,12 +101,9 @@ web/
 │   ├── lib/                     # sitemap entries for list pages, shared header/footer data
 │   ├── widgets/
 │   │   ├── PageHead.tsx         # <head> content — title, meta, stylesheet link
-│   │   ├── HelloNav.tsx         # header (Script for mobile menu + streak badge)
+│   │   ├── HelloNav.tsx         # header (Script for mobile menu, language switcher)
 │   │   ├── HelloBanner.tsx      # hero section (Preload of the hero image + Script)
 │   │   ├── HelloFeatures.tsx    # feature cards (Dynamic + Script)
-│   │   ├── HelloTerminal.tsx    # typewriter build-pipeline demo (Script)
-│   │   ├── HelloAnimated.tsx    # Motion.js animations (loadPackage)
-│   │   ├── HelloMessage.tsx     # testimonial / quote (Dynamic + Script)
 │   │   ├── HelloDynamicScript.tsx # Dynamic panel loaded on click
 │   │   └── HelloFooter.tsx      # footer
 │   ├── scripts/
@@ -118,8 +115,7 @@ web/
 │   └── tests/                   # handlers, widgets, sitemap, and reading the CMS (with fetch mocked)
 │
 ├── public/
-│   ├── images/streak-logo.svg
-│   └── assets/js/motion.js      # Motion.js — committed, loaded via Web Worker
+│   └── images/streak-logo.svg
 │
 ├── server.py                    # local preview server with real Cache-Control (see below)
 │
@@ -133,7 +129,7 @@ web/
 Pages are defined in code, and their content in code is the starting point that the CMS can
 replace. In the CMS (`../studio`), editors can:
 
-- add, remove, reorder and repeat the widgets of the pages in code (Home, Docs, About, Contact);
+- add, remove, reorder and repeat the widgets of the pages in code (Home, About);
 - edit the header and footer;
 - create new pages, each with metadata, a URL and a widget list, like Home.
 
@@ -175,7 +171,7 @@ real speed" and "don't serve something stale for too long":
 | Path | Cache-Control | Why |
 |---|---|---|
 | Images / fonts (`.svg .png .jpg .webp .ico .woff` …) | `public, max-age=86400` | Filename-stable, not content-hashed — a bounded (1 day) staleness window, with ETag as insurance if the content changes within it. |
-| `/assets/js/*.js` (e.g. `motion.js`, loaded via `gDom.loadPackage`) | `public, max-age=86400` | Same reasoning as images — committed, not content-hashed. |
+| `/assets/js/*.js` (loaded via `gDom.loadPackage`) | `public, max-age=86400` | Same reasoning as images — committed, not content-hashed. |
 | Anything served from `out/` | `no-cache` | Page content — always revalidate. |
 | Anything else | `no-cache` | Conservative default. |
 
@@ -305,14 +301,14 @@ Content inside `<Dynamic id="panel">` is stripped from the initial HTML and inje
 
 ### loadPackage — third-party JS via Web Worker
 
-Loads a file from `public/assets/js/` off the main thread:
+Loads a file from `public/assets/js/` off the main thread. No widget here uses it; put the
+library's file in `public/assets/js/` and commit it:
 
 ```tsx
 <Script id="my-script">
   {(gDom: any) => {
-    gDom.loadPackage("js/motion.js").then(() => {
-      const { animate } = (gDom as any).Motion;
-      animate("#el", { opacity: [0, 1] }, { duration: 0.5 });
+    gDom.loadPackage("js/yourlib.js").then(() => {
+      const lib = (gDom as any).LibGlobal;
     });
   }}
 </Script>
@@ -340,7 +336,6 @@ Test files live in `src/tests/`. The pattern is to test handler data shape and i
 - **CMS** — content editing (Studio in `../studio`)
 - **TypeScript** — strict mode
 - **ESLint 9** — flat config with inline Streak plugin
-- **Motion.js** — animation library (loaded via Web Worker)
 - **concurrently** — parallel dev scripts
 
 ---

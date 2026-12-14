@@ -15,3 +15,23 @@
     cursor: pointer;
   }
 }
+
+/*
+  HelloBanner fades in with the page, without waiting for its Script: --banner-fade-ms is its
+  animationMs. Not for people who ask for less motion.
+*/
+@keyframes banner-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.banner-fade {
+  animation: banner-fade-in var(--banner-fade-ms, 700ms) ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-fade {
+    animation: none;
+  }
+}

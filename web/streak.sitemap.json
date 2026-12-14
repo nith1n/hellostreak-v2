@@ -16,22 +16,15 @@
             "type": "HelloFeatures"
           },
           {
-            "id": "HelloTerminal",
-            "type": "HelloTerminal"
-          },
-          {
-            "id": "HelloAnimated",
-            "type": "HelloAnimated"
-          },
-          {
-            "id": "HelloMessage",
-            "type": "HelloMessage"
+            "id": "SecondBanner",
+            "type": "HelloBanner"
           },
           {
             "id": "HelloDynamicScript",
             "type": "HelloDynamicScript"
           }
-        ]
+        ],
+        "locale": "en-ae"
       },
       "dataHandler": "ListPageHandler",
       "rootLayout": "ListPageLayout",
@@ -54,18 +47,8 @@
           "loadingStrategy": "lazy"
         },
         {
-          "id": "HelloTerminal",
-          "type": "HelloTerminal",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloAnimated",
-          "type": "HelloAnimated",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloMessage",
-          "type": "HelloMessage",
+          "id": "SecondBanner",
+          "type": "HelloBanner",
           "loadingStrategy": "lazy"
         },
         {
@@ -83,12 +66,13 @@
     }
   },
   {
-    "url": "/docs",
+    "url": "/ar-ae",
     "renderConfig": {
-      "renderId": "docsRenderId",
+      "renderId": "homeRenderId-ar-ae",
+      "version": "1.0.0",
       "metadata": {
-        "pageName": "docs",
-        "seoTitle": "Hello Streak — Docs",
+        "pageName": "home",
+        "locale": "ar-ae",
         "widgets": [
           {
             "id": "HelloBanner",
@@ -99,16 +83,8 @@
             "type": "HelloFeatures"
           },
           {
-            "id": "HelloTerminal",
-            "type": "HelloTerminal"
-          },
-          {
-            "id": "HelloAnimated",
-            "type": "HelloAnimated"
-          },
-          {
-            "id": "HelloMessage",
-            "type": "HelloMessage"
+            "id": "SecondBanner",
+            "type": "HelloBanner"
           },
           {
             "id": "HelloDynamicScript",
@@ -137,18 +113,8 @@
           "loadingStrategy": "lazy"
         },
         {
-          "id": "HelloTerminal",
-          "type": "HelloTerminal",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloAnimated",
-          "type": "HelloAnimated",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloMessage",
-          "type": "HelloMessage",
+          "id": "SecondBanner",
+          "type": "HelloBanner",
           "loadingStrategy": "lazy"
         },
         {
@@ -161,8 +127,7 @@
           "type": "HelloFooter",
           "loadingStrategy": "lazy"
         }
-      ],
-      "version": "1.0.0"
+      ]
     }
   },
   {
@@ -180,24 +145,9 @@
           {
             "id": "HelloFeatures",
             "type": "HelloFeatures"
-          },
-          {
-            "id": "HelloTerminal",
-            "type": "HelloTerminal"
-          },
-          {
-            "id": "HelloAnimated",
-            "type": "HelloAnimated"
-          },
-          {
-            "id": "HelloMessage",
-            "type": "HelloMessage"
-          },
-          {
-            "id": "HelloDynamicScript",
-            "type": "HelloDynamicScript"
           }
-        ]
+        ],
+        "locale": "en-ae"
       },
       "dataHandler": "ListPageHandler",
       "rootLayout": "ListPageLayout",
@@ -217,26 +167,6 @@
         {
           "id": "HelloFeatures",
           "type": "HelloFeatures",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloTerminal",
-          "type": "HelloTerminal",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloAnimated",
-          "type": "HelloAnimated",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloMessage",
-          "type": "HelloMessage",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloDynamicScript",
-          "type": "HelloDynamicScript",
           "loadingStrategy": "lazy"
         },
         {
@@ -249,12 +179,13 @@
     }
   },
   {
-    "url": "/contact",
+    "url": "/ar-ae/about",
     "renderConfig": {
-      "renderId": "contactRenderId",
+      "renderId": "aboutRenderId-ar-ae",
       "version": "1.0.0",
       "metadata": {
-        "pageName": "contact",
+        "pageName": "about",
+        "locale": "ar-ae",
         "widgets": [
           {
             "id": "HelloBanner",
@@ -263,10 +194,6 @@
           {
             "id": "HelloFeatures",
             "type": "HelloFeatures"
-          },
-          {
-            "id": "HelloMessage",
-            "type": "HelloMessage"
           }
         ]
       },
@@ -288,11 +215,6 @@
         {
           "id": "HelloFeatures",
           "type": "HelloFeatures",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloMessage",
-          "type": "HelloMessage",
           "loadingStrategy": "lazy"
         },
         {
