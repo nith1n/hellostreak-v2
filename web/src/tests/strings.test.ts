@@ -8,6 +8,7 @@ import getCommonData from "../handlers/CommonHandler";
 import { formatDate, formatNumber, formatPrice } from "../lib/format";
 import { siteCommon } from "../lib/siteCommon";
 import HelloBanner from "../widgets/HelloBanner";
+import HelloFeatures from "../widgets/HelloFeatures";
 import HelloFooter from "../widgets/HelloFooter";
 import HelloNav from "../widgets/HelloNav";
 
@@ -63,11 +64,10 @@ describe("fill", () => {
 });
 
 describe("widgets show the page's locale's strings", () => {
-  test("the nav's menu button, streak badge and language switcher", () => {
+  test("the nav's menu button and language switcher", () => {
     const pages = [{ name: "about", url: "/about", locales: [...LOCALES] }];
-    const props = elements(HelloNav({ data: { streakCount: 7 }, common: siteCommon({ pages }, "ar-ae", "about") }));
+    const props = elements(HelloNav({ common: siteCommon({ pages }, "ar-ae", "about") }));
     expect(props.find(({ id }) => id === "mobile-menu-btn")?.["aria-label"]).toBe("إظهار القائمة أو إخفاؤها");
-    expect(props.find(({ id }) => id === "streak-badge")?.title).toBe("سلسلة من 7 يوم");
     expect(props.find(({ role }) => role === "group")?.["aria-label"]).toBe("اللغة");
   });
 
@@ -114,5 +114,30 @@ describe("switcher labels", () => {
     } finally {
       delete (LOCALE_LABELS as Record<string, string>)["en-ae"];
     }
+  });
+});
+
+describe("text that is content comes from content, and shows nothing when empty", () => {
+  test("the banner's badge", () => {
+    expect(texts(HelloBanner({ data: { heading: "T", badge: "New" } }))).toContain("New");
+    expect(texts(HelloBanner({ data: { heading: "T" } })).join(" ")).not.toContain("Streak.js");
+  });
+
+  test("the features' button and panel only with a label and something in the panel", () => {
+    const data = { heading: "H", features: [] };
+    const button = (props: object) => elements(HelloFeatures({ data: { ...data, ...props } })).find(({ id }) => id === "expand-features-btn");
+    expect(button({ moreLabel: "More", moreSteps: ["One"] })).toBeDefined();
+    expect(texts(HelloFeatures({ data: { ...data, moreLabel: "More", moreHeading: "How", moreSteps: ["One"] } }))).toEqual(
+      expect.arrayContaining(["More", "How", "One"]),
+    );
+    expect(button({ moreSteps: ["One"] })).toBeUndefined();
+    expect(button({ moreLabel: "More" })).toBeUndefined();
+  });
+
+  test("the site's name in the nav and footer", () => {
+    const common = siteCommon({ header: { name: "Acme" }, footer: { name: "Acme" } });
+    expect(texts(HelloNav({ common }))).toContain("Acme");
+    expect(texts(HelloFooter({ common }))).toContain("Acme");
+    expect(texts(HelloNav({ common: siteCommon({ header: {} }) })).join(" ")).not.toContain("Streak");
   });
 });

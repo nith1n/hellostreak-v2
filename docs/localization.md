@@ -139,14 +139,14 @@ export const stringsDefinition = defineWidget({
   name: "strings",
   fields: {
     menuToggle: { type: "string", description: "Read by screen readers on the menu button." },
-    dayStreak: { type: "string", description: "The streak badge's tooltip. {count} becomes the number." },
+    serverCount: { type: "string", description: "The Dynamic demo panel. {count} becomes the number." },
     // …
   },
 });
 
 export const strings: StringsContent = {
   menuToggle: { "en-ae": "Toggle menu", "ar-ae": "إظهار القائمة أو إخفاؤها" },
-  dayStreak: { "en-ae": "{count} day streak", "ar-ae": "سلسلة من {count} يوم" },
+  serverCount: { "en-ae": "Server count: {count}", "ar-ae": "العدد من الخادم: {count}" },
 };
 ```
 
@@ -158,7 +158,7 @@ import { fill } from "../content/strings";
 
 const strings = props?.common?.strings;
 <button aria-label={strings?.menuToggle || undefined}>…</button>
-{strings?.dayStreak && <span>{fill(strings.dayStreak, { count })}</span>}
+{strings?.serverCount && <span>{fill(strings.serverCount, { count })}</span>}
 ```
 
 - Text editors change per page belongs in the widget's fields instead.

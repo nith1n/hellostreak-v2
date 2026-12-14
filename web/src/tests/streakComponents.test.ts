@@ -15,7 +15,6 @@
 import { describe, test, expect } from "bun:test";
 import { Script, WidgetPlaceholder, Dynamic, Preload } from "streak-forge/components";
 import HelloBanner from "../widgets/HelloBanner";
-import HelloNav from "../widgets/HelloNav";
 import HelloDynamicScript from "../widgets/HelloDynamicScript";
 
 type VNode = { type: unknown; props: Record<string, any> };
@@ -75,20 +74,6 @@ describe("HelloBanner — Script options bridge (accentColor / animationMs)", ()
 
     const rendered = Script(bannerScript!.props as Parameters<typeof Script>[0]) as VNode;
     expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ accentColor, animationMs, idSuffix: "" }));
-  });
-});
-
-describe("HelloNav — Script options bridge (streakCount)", () => {
-  test("options reflect the widget's actual data", () => {
-    const streakCount = 42;
-    const vnode = HelloNav({ data: { streakCount } });
-    const navScript = collectByType(vnode, Script).find((s) => s.props.id === "hello-nav-script");
-
-    expect(navScript).toBeDefined();
-    expect(navScript!.props.options).toEqual({ streakCount, lang: "en-AE" });
-
-    const rendered = Script(navScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ streakCount, lang: "en-AE" }));
   });
 });
 

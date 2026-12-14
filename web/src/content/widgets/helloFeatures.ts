@@ -13,5 +13,8 @@ export default defineWidget({
         image: { type: "image", required: true },
       },
     },
+    moreLabel: { type: "string", description: "The button under the cards that opens a panel. No button without it." },
+    moreHeading: { type: "string", description: "The panel's heading." },
+    moreSteps: { type: "strings", description: "The panel's numbered steps." },
   },
 });

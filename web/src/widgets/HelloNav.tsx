@@ -1,13 +1,9 @@
 import { Dynamic, Script, type GDom } from "streak-forge/components";
 import { DEFAULT_LOCALE, htmlLang, localePath } from "../content/locales";
-import { fill } from "../content/strings";
-import { formatNumber } from "../lib/format";
 import type { Alternate, SiteCommon } from "../lib/siteCommon";
 
 type HelloNavProps = {
-  data?: {
-    streakCount?: number;
-  };
+  data?: Record<string, never>;
   common?: Partial<SiteCommon>;
 };
 
@@ -59,11 +55,9 @@ const HelloNav = (props: HelloNavProps) => {
   const header = props?.common?.header;
   const links = header?.links ?? [];
   const cta = header?.cta;
-  const streakCount = props?.data?.streakCount ?? 0;
   const alternates = props?.common?.alternates ?? [];
   const locale = props?.common?.locale ?? DEFAULT_LOCALE;
   const strings = props?.common?.strings;
-  const lang = htmlLang(locale);
 
   return (
     <header
@@ -82,20 +76,9 @@ const HelloNav = (props: HelloNavProps) => {
               className="w-8 h-8"
             />
           )}
-          <span className="text-white font-semibold text-lg tracking-tight group-hover:opacity-80 transition-opacity">
-            Streak<span className="text-indigo-400">.js</span>
-          </span>
-
-          {/* Streak-count badge — counts up from 0 on mount via Script */}
-          {streakCount > 0 && (
-            <span
-              id="streak-badge"
-              className="hidden sm:inline-flex items-center gap-1 ml-1 px-2.5 py-1 rounded-full text-xs font-semibold border border-orange-500/30 text-orange-300"
-              style={{ background: "rgba(249,115,22,0.1)" }}
-              title={strings?.dayStreak ? fill(strings.dayStreak, { count: formatNumber(locale, streakCount) }) : undefined}
-            >
-              <span aria-hidden="true">🔥</span>
-              <span id="streak-count">{formatNumber(locale, 0)}</span>
+          {header?.name && (
+            <span className="text-white font-semibold text-lg tracking-tight group-hover:opacity-80 transition-opacity">
+              {header.name}
             </span>
           )}
         </a>
@@ -178,27 +161,10 @@ const HelloNav = (props: HelloNavProps) => {
         </nav>
       </Dynamic>
 
-      <Script id="hello-nav-script" options={{ streakCount, lang }}>
-        {(gDom: GDom, options: { streakCount: number; lang: string }) => {
+      <Script id="hello-nav-script">
+        {(gDom: GDom) => {
           const nav = document.getElementById("site-nav");
           if (!nav) return;
-
-          // Count up the streak badge from 0 -> options.streakCount.
-          const countEl = document.getElementById("streak-count");
-          const target = options.streakCount ?? 0;
-          if (countEl && target > 0) {
-            // The page's locale's digits and grouping, as formatNumber gives them on the server.
-            const format = new Intl.NumberFormat(options.lang);
-            const durationMs = 900;
-            const start = performance.now();
-            const tick = (now: number) => {
-              const progress = Math.min((now - start) / durationMs, 1);
-              const eased = 1 - Math.pow(1 - progress, 3);
-              countEl.textContent = format.format(Math.round(eased * target));
-              if (progress < 1) requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-          }
 
           const onScroll = () => {
             if (window.scrollY > 60) {

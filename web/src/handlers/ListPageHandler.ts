@@ -33,7 +33,7 @@ const getListPageData = async (metadata?: Partial<ListPageMetadata>, { common }:
     ...Object.fromEntries(page.widgets.map(({ id, type, data }) => [id, dataOf(type, data)])),
     common: siteCommon(common, locale, name),
     PageHead: page.head,
-    HelloNav: { streakCount: 128 },
+    HelloNav: {},
     HelloFooter: {},
     status: 200,
   };

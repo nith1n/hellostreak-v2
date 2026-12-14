@@ -6,6 +6,7 @@ export const footerDefinition = defineWidget({
   name: "footer",
   fields: {
     logo: { type: "image", localized: false, description: "The same in every locale." },
+    name: { type: "string", description: "The site's name, next to the logo." },
     tagline: { type: "string" },
     copyright: { type: "string", description: "{year} becomes the current year." },
     builtWith: { type: "string", description: 'Shown as "Built with …".' },
@@ -19,7 +20,9 @@ export type FooterData = Partial<Data<typeof footerDefinition.fields>>;
 export type FooterContent = Partial<Content<typeof footerDefinition.fields>>;
 
 export const footer: FooterContent = {
-  logo: { src: "/images/streak-logo.svg", alt: "Streak.js" },
+  // No alt text: the site's name is next to it.
+  logo: { src: "/images/streak-logo.svg" },
+  name: "Streak.js",
   tagline: { "en-ae": "The React static site generator.", "ar-ae": "مولّد المواقع الثابتة لـ React." },
   copyright: "© {year} Streak.js.",
   builtWith: "streak-forge",

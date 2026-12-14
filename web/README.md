@@ -101,7 +101,7 @@ web/
 │   ├── lib/                     # sitemap entries for list pages, shared header/footer data
 │   ├── widgets/
 │   │   ├── PageHead.tsx         # <head> content — title, meta, stylesheet link
-│   │   ├── HelloNav.tsx         # header (Script for mobile menu + streak badge)
+│   │   ├── HelloNav.tsx         # header (Script for mobile menu, language switcher)
 │   │   ├── HelloBanner.tsx      # hero section (Preload of the hero image + Script)
 │   │   ├── HelloFeatures.tsx    # feature cards (Dynamic + Script)
 │   │   ├── HelloDynamicScript.tsx # Dynamic panel loaded on click

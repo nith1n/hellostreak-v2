@@ -8,6 +8,7 @@ type HelloBannerProps = { data?: WidgetData<typeof definition>; common?: Partial
 const HelloBanner = (props: HelloBannerProps) => {
   // No data: removed from the page since the sitemap was made.
   if (!props?.data) return null;
+  const badge = props?.data?.badge;
   const heading = props?.data?.heading ?? "Hello, World.";
   const subheading = props?.data?.subheading;
   const cta = props?.data?.cta;
@@ -62,17 +63,18 @@ const HelloBanner = (props: HelloBannerProps) => {
       />
       {/* Content */}
       <div className="relative z-10 max-w-3xl mx-auto">
-        {/* Badge */}
-        <span
-          className="inline-block mb-6 px-4 py-1.5 rounded-full text-xs font-semibold tracking-widest uppercase border"
-          style={{
-            color: accentColor,
-            borderColor: `${accentColor}55`,
-            background: `${accentColor}15`,
-          }}
-        >
-          Streak.js Hello World
-        </span>
+        {badge && (
+          <span
+            className="inline-block mb-6 px-4 py-1.5 rounded-full text-xs font-semibold ltr:tracking-widest uppercase border"
+            style={{
+              color: accentColor,
+              borderColor: `${accentColor}55`,
+              background: `${accentColor}15`,
+            }}
+          >
+            {badge}
+          </span>
+        )}
 
         <h1
           id={`hero-heading${idSuffix}`}

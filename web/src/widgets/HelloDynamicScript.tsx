@@ -5,27 +5,8 @@ import type { SiteCommon } from "../lib/siteCommon";
 import type definition from "../content/widgets/helloDynamicScript";
 
 /**
- * Demonstrates a <Script options={...}> nested inside a <Dynamic> block.
- * Covers two regressions in this combination:
- *
- * Regression 1 — __SF_OPTS__ ReferenceError on first load:
- *   streak-distiller's finalizePage fell through to its minify-fallback path
- *   when assembling dynamic-component JS (because `hasContent` is always true).
- *   That path used `script.content` raw without substituting the __SF_OPTS__
- *   placeholder with `script.optsData` → ReferenceError in the browser.
- *   Fixed in finalizePage/index.ts — fallback path now applies the same
- *   optsData substitution as the fast path.
- *
- * Regression 2 — dynamic panel silent no-op on SPA re-navigation:
- *   After navigating away and back via the SPA router, clicking "Load panel"
- *   appeared to do nothing. Root cause: loadDynamicComponent called
- *   addResourceToBody with the same content.js URL as the first visit (qv is
- *   frozen at render time in index.json, so the URL is always identical).
- *   addResourceToBody deduplicates by URL via loadedResources — it saw the URL
- *   as already-done and returned immediately without re-executing the script.
- *   Fixed in prepareForSiteOnlyOnce/index.ts — loadDynamicComponent now deletes
- *   the loadedResources entry before calling addResourceToBody, mirroring the
- *   same pattern hydratePage already uses for common.js.
+ * A <Script options={...}> nested inside a <Dynamic> block: a panel that loads on click, with a
+ * server value (count) reaching its Script through options.
  */
 
 type HelloDynamicScriptProps = { data?: WidgetData<typeof definition>; common?: Partial<SiteCommon> };

@@ -59,7 +59,7 @@ describe.each(inLocales)("%s in %s", (name, locale, content) => {
         localizeLinks(content[id]!.widget.fields, values as object, locale, codeSitePages()),
       ]),
     );
-    expect(data).toMatchObject({ ...expected, status: 200, HelloNav: { streakCount: 128 }, HelloFooter: {} });
+    expect(data).toMatchObject({ ...expected, status: 200, HelloNav: {}, HelloFooter: {} });
     expect(data.common.header.links?.length).toBeGreaterThan(0);
     expect(data.common.locale).toBe(locale);
   });

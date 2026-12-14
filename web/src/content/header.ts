@@ -6,6 +6,7 @@ export const headerDefinition = defineWidget({
   name: "header",
   fields: {
     logo: { type: "image", localized: false, description: "The same in every locale." },
+    name: { type: "string", description: "The site's name, next to the logo." },
     links: {
       type: "list",
       of: {
@@ -24,7 +25,9 @@ export type HeaderData = Partial<Data<typeof headerDefinition.fields>>;
 export type HeaderContent = Partial<Content<typeof headerDefinition.fields>>;
 
 export const header: HeaderContent = {
-  logo: { src: "/images/streak-logo.svg", alt: "Streak.js" },
+  // No alt text: the site's name is next to it.
+  logo: { src: "/images/streak-logo.svg" },
+  name: "Streak.js",
   links: [
     { id: "home", label: { "en-ae": "Home", "ar-ae": "الرئيسية" }, href: "/" },
     { id: "about", label: { "en-ae": "About", "ar-ae": "من نحن" }, href: "/about" },

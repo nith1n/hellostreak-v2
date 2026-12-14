@@ -12,6 +12,7 @@ export const home = definePage({
   },
 
   HelloBanner: {
+    badge: { "en-ae": "Streak.js Hello World", "ar-ae": "Streak.js مرحباً بالعالم" },
     heading: { "en-ae": "Hello, World.", "ar-ae": "مرحباً بالعالم." },
     subheading: {
       "en-ae": "Build blazing-fast static sites with React components, zero runtime overhead.",
@@ -72,6 +73,24 @@ export const home = definePage({
         },
       },
     ],
+    moreLabel: { "en-ae": "How does the build work?", "ar-ae": "كيف يعمل البناء؟" },
+    moreHeading: { "en-ae": "How the build pipeline works", "ar-ae": "كيف تعمل مراحل البناء" },
+    moreSteps: {
+      "en-ae": [
+        "streak-forge pre-build reads streak.sitemap.json",
+        "It calls each page's data handler and gets back a data object",
+        "Each widget receives its slice as props.data",
+        "React renders the widgets to HTML strings",
+        "Each page's output lands in out/ — done.",
+      ],
+      "ar-ae": [
+        "يقرأ streak-forge pre-build الملف streak.sitemap.json",
+        "يستدعي معالج البيانات لكل صفحة ويحصل على كائن البيانات",
+        "تتلقى كل ودجة جزءها من البيانات في props.data",
+        "يحوّل React الودجات إلى نصوص HTML",
+        "تُكتب كل صفحة في out/ — وانتهى.",
+      ],
+    },
   },
 
   // A second banner: the same widget again, with its own content (see use() in definePage.ts).
