@@ -7,9 +7,15 @@ import {
   type Image,
   type Video,
 } from '../../web/src/content/defineWidget'
-import {listPage, localesOf, widgetNamed, type PageContent} from '../../web/src/content/definePage'
+import {
+  listPage,
+  localesOf,
+  widgetNameOf,
+  widgetOfType,
+  type PageContent,
+} from '../../web/src/content/definePage'
 import {DEFAULT_LOCALE, LOCALES, localeKey, type Locale} from '../../web/src/content/locales'
-import {isPerLocale} from '../../web/src/content/localize'
+import {isObject, isPerLocale} from '../../web/src/content/localize'
 import widgets from '../../web/src/content/widgets'
 
 type Raw = Record<string, unknown>
@@ -94,10 +100,9 @@ export const buildPage = (name: string, content: PageContent, assetOf: AssetOf) 
       ...toFields(widgets.pageHead.fields, page.head as Raw, assetOf),
     },
     widgets: page.widgets.map(({id, type, data}) => {
-      const widgetName = type.charAt(0).toLowerCase() + type.slice(1)
-      const widget = widgetNamed(widgetName)
+      const widget = widgetOfType(type)
       if (!widget) throw new Error(`No widget definition for "${type}"`)
-      return {_type: widgetName, _key: id, ...toFields(widget.fields, data as Raw, assetOf)}
+      return {_type: widgetNameOf(type), _key: id, ...toFields(widget.fields, data as Raw, assetOf)}
     }),
   }
 }
@@ -122,9 +127,6 @@ export const assetUrls = (
   build((url, kind) => (found.set(`${kind} ${url}`, {url, kind}), {}))
   return [...found.values()]
 }
-
-const isObject = (value: unknown): value is Raw =>
-  !!value && typeof value === 'object' && !Array.isArray(value)
 
 const LOCALE_KEYS = LOCALES.map(localeKey)
 

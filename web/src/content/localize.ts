@@ -5,7 +5,8 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "./locales";
 
 type Raw = Record<string, unknown>;
 
-const isObject = (value: unknown): value is Raw => !!value && typeof value === "object" && !Array.isArray(value);
+/** A plain object: not null and not an array. */
+export const isObject = (value: unknown): value is Raw => !!value && typeof value === "object" && !Array.isArray(value);
 
 /** A value per locale: an object whose keys are all locales ({ "en-ae": …, "ar-ae": … }). */
 export const isPerLocale = (value: unknown): value is Partial<Record<Locale, unknown>> =>

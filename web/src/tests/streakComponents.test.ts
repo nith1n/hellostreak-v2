@@ -71,7 +71,8 @@ describe("HelloBanner — Script options bridge (accentColor), and animationMs i
 
     expect(bannerScript).toBeDefined();
     expect(bannerScript!.props.options).toEqual({ accentColor, idSuffix: "" });
-    expect((vnode as VNode).props.style).toMatchObject({ "--banner-fade-ms": `${animationMs}ms` });
+    const content = collectByType(vnode, "div").find((div) => div.props.id === "hero-content");
+    expect(content?.props.style).toMatchObject({ "--banner-fade-ms": `${animationMs}ms` });
 
     const rendered = Script(bannerScript!.props as Parameters<typeof Script>[0]) as VNode;
     expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ accentColor, idSuffix: "" }));

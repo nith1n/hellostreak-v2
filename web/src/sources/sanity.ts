@@ -2,6 +2,7 @@
 import { isLocalized, type Field, type Fields } from "../content/defineWidget";
 import { widgetNamed, widgetType, type PlacedWidget } from "../content/definePage";
 import { isLocale, localeOfKey, type Locale } from "../content/locales";
+import { isObject } from "../content/localize";
 import widgets from "../content/widgets";
 import type { Cms, CmsPage } from "./cms";
 
@@ -73,8 +74,6 @@ const fileUrl = (file: unknown) => {
 
 const isEmpty = (value: unknown) =>
   value === undefined || value === null || value === "" || (Array.isArray(value) && !value.length);
-
-const isObject = (value: unknown): value is Raw => !!value && typeof value === "object" && !Array.isArray(value);
 
 /**
  * A translated value as Sanity stores it ({ en_ae: …, ar_ae: … }) as a value per locale
