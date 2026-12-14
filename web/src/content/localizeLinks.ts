@@ -5,8 +5,12 @@
 import type { Fields } from "./defineWidget";
 import { DEFAULT_LOCALE, localePath, type Locale } from "./locales";
 
-/** A page of the site: its URL in the default locale, and the locales it is in. */
+/**
+ * A page of the site: its name (a page in code, or a CMS document's id), its URL in the default
+ * locale, and the locales it is in.
+ */
 export interface SitePage {
+  name: string;
   url: string;
   locales: readonly Locale[];
 }

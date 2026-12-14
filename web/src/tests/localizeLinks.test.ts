@@ -4,10 +4,10 @@ import HelloNav from "../widgets/HelloNav";
 import { siteCommon } from "../lib/siteCommon";
 
 const pages: SitePage[] = [
-  { url: "/", locales: ["en-ae", "ar-ae"] },
-  { url: "/about", locales: ["en-ae", "ar-ae"] },
-  { url: "/blog/first", locales: ["en-ae", "ar-ae"] },
-  { url: "/pricing", locales: ["en-ae"] },
+  { name: "home", url: "/", locales: ["en-ae", "ar-ae"] },
+  { name: "about", url: "/about", locales: ["en-ae", "ar-ae"] },
+  { name: "first", url: "/blog/first", locales: ["en-ae", "ar-ae"] },
+  { name: "pricing", url: "/pricing", locales: ["en-ae"] },
 ];
 
 describe("pageHref", () => {

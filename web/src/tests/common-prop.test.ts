@@ -102,7 +102,7 @@ describe("HelloFooter — reads the footer and year from props.common", () => {
 describe("ListPageHandler — common is consistent across pages", () => {
   test("every page in code gets the same header and footer", async () => {
     const commons = await Promise.all(Object.keys(pages).map(async (pageName) => (await getListPageData({ pageName })).common));
-    for (const common of commons) expect(common).toEqual(commons[0]!);
+    for (const { header, footer } of commons) expect({ header, footer }).toEqual({ header: commons[0]!.header, footer: commons[0]!.footer });
   });
 });
 

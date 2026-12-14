@@ -1,6 +1,6 @@
 import { Dynamic, Script, type GDom } from "streak-forge/components";
-import { DEFAULT_LOCALE, localePath } from "../content/locales";
-import type { SiteCommon } from "../lib/siteCommon";
+import { DEFAULT_LOCALE, htmlLang, localePath } from "../content/locales";
+import type { Alternate, SiteCommon } from "../lib/siteCommon";
 
 type HelloNavProps = {
   data?: {
@@ -9,11 +9,41 @@ type HelloNavProps = {
   common?: Partial<SiteCommon>;
 };
 
+/**
+ * The page in its other locales, each named in its own language; the current one isn't a link.
+ * Nothing when the page is in one locale only.
+ */
+const LocaleSwitcher = ({ alternates, className }: { alternates: Alternate[]; className: string }) =>
+  alternates.length < 2 ? null : (
+    <div className={className}>
+      {alternates.map(({ locale, label, href, current }, i) => (
+        <span key={locale} className="flex items-center gap-2">
+          {i > 0 && <span aria-hidden="true" className="text-gray-600">·</span>}
+          {current ? (
+            <span aria-current="true" lang={htmlLang(locale)} className="text-white font-semibold">
+              {label}
+            </span>
+          ) : (
+            <a
+              href={href}
+              lang={htmlLang(locale)}
+              hrefLang={htmlLang(locale)}
+              className="text-gray-400 hover:text-white transition-colors"
+            >
+              {label}
+            </a>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+
 const HelloNav = (props: HelloNavProps) => {
   const header = props?.common?.header;
   const links = header?.links ?? [];
   const cta = header?.cta;
   const streakCount = props?.data?.streakCount ?? 0;
+  const alternates = props?.common?.alternates ?? [];
 
   return (
     <header
@@ -61,6 +91,7 @@ const HelloNav = (props: HelloNavProps) => {
               {link.label}
             </a>
           ))}
+          <LocaleSwitcher alternates={alternates} className="flex items-center gap-2 text-sm" />
           {cta?.label && (
             <a
               href={cta.href}
@@ -105,6 +136,7 @@ const HelloNav = (props: HelloNavProps) => {
               {link.label}
             </a>
           ))}
+          <LocaleSwitcher alternates={alternates} className="flex items-center gap-2 text-sm py-3 border-b border-white/5" />
           {cta?.label && (
             <a
               href={cta.href}

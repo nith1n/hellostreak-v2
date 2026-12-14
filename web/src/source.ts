@@ -90,9 +90,12 @@ export const getSitePages = async (): Promise<SitePage[]> => {
   const [locales, cmsPages] = await Promise.all([cms.getPageLocales(), cms.getPageList()]);
   return [
     ...Object.entries(pages).map(([name, page]) => ({
+      name,
       url: PAGE_URLS[name as keyof typeof pages],
       locales: locales[name] ?? localesOf(page),
     })),
-    ...cmsPages.flatMap(({ slug, locales: own }) => (slug ? [{ url: `/${slug}`, locales: own ?? LOCALES }] : [])),
+    ...cmsPages.flatMap(({ id, slug, locales: own }) =>
+      slug ? [{ name: id, url: `/${slug}`, locales: own ?? LOCALES }] : [],
+    ),
   ];
 };

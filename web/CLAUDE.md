@@ -124,6 +124,9 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
 - Links in content are `link` or `url` fields, written in the default locale (`/about`); the
   handlers point them at the page's locale (`/ar-ae/about`, `src/content/localizeLinks.ts`). A page
   link written in a widget itself uses `localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/…")`.
+- `props.common.alternates` lists the page in each of its locales (`{ locale, label, href, current }`):
+  HelloNav renders it as the language switcher, PageHead as canonical and hreflang links. Those
+  need `SITE_URL` (the site's address); without it PageHead leaves them out.
 - After pages or their widgets change, run `bun run sitemap` (`bun run build` runs it). It adds
   published pages and removes ones that are gone. The dev server picks up the new sitemap; until
   then the handler warns that the widgets have changed.

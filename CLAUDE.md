@@ -37,7 +37,7 @@ bun run reset all --publish        # every page in code + header + footer, publi
 bun run build                      # → studio/dist (what the Pages deploy uploads)
 ```
 
-Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`) and `studio/.env.local` (`SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`); see each `.env.example`. Without `CMS` (or with `CMS=none`) the site runs entirely from code. Studio throws without a project id.
+Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SITE_URL`) and `studio/.env.local` (`SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`); see each `.env.example`. Without `CMS` (or with `CMS=none`) the site runs entirely from code. Studio throws without a project id.
 
 ## Architecture
 
@@ -46,6 +46,7 @@ Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`) and `studio
 - `web/src/content/widgets/*.ts` — each content widget's field definition (`defineWidget`), registered in `widgets/index.ts`. Widget components in `web/src/widgets/` type their props with `WidgetData<typeof definition>`.
 - `web/src/content/locales.ts` — the locales and the default one; `localePath`, `dirOf`, `htmlLang`. Guide: `docs/localization.md`.
 - Content in code is translated per field: text, image, video and a link's label take `{ "en-ae": …, "ar-ae": … }` or one value for every locale (`Content<F>` in `defineWidget.ts`; `localized` on a field overrides). `content/localize.ts` picks one locale's values (an image/video missing in a locale is the default locale's); `source.ts` and `siteCommon` apply it, so widgets get plain values (`Data<F>`). `definePage(…, { locales })` limits the locales a page is built in (default: all). In Sanity a translated field is `{en_ae, ar_ae}` (`localeKey`; Studio's `schemaTypes/localeFields.ts`), read into `{ "en-ae", "ar-ae" }` by `sources/sanity.ts`; pages have a `locales` field (the `Cms` interface returns it; it replaces `definePage`'s once published), the header/footer don't. `reset` writes every locale; `--locale <code>` merges one locale into the existing document (`mergeLocale` in `studio/scripts/pageDocument.ts`).
+- `props.common.alternates` (from `siteCommon`, with the site's pages from `CommonHandler`) is the page in each of its locales: HelloNav's language switcher, and PageHead's canonical/hreflang links, which need `SITE_URL` (absolute URLs; none without it). Guide: `docs/localization.md`.
 - Links: `link` and `url` fields hold default-locale paths; `content/localizeLinks.ts` (applied in `ListPageHandler` and `siteCommon`, with the site's pages from `CommonHandler`) points those to a page of the site in the page's locale. Page links written in a widget use `localePath(props.common.locale, …)`.
 - `web/src/content/pages/*.ts` — pages with content in code (`definePage`, widgets in order by name; `use()` for a second copy of a widget). Listed in `pages/index.ts`, whose key is also the page's Sanity document id; URLs in `pages/urls.ts` (`PAGE_URLS`, a test keeps them in step).
 - `web/src/content/header.ts`, `footer.ts` — their field definitions and content. `CommonHandler` passes them to every page; `HelloNav`/`HelloFooter` read `props.common`.

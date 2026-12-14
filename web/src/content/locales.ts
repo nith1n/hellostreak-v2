@@ -46,3 +46,14 @@ export const localeName = (locale: string, inLocale = "en"): string => {
   if (!region) return languageName;
   return `${languageName} (${new Intl.DisplayNames([inLocale], { type: "region" }).of(region.toUpperCase()) ?? region})`;
 };
+
+/**
+ * A locale's name for visitors choosing it, in its own language: "English", "العربية". When
+ * another of the locales has the same language, with its region: "English (United States)".
+ */
+export const localeLabel = (locale: string, locales: readonly string[] = LOCALES): string => {
+  const language = locale.split("-")[0] ?? locale;
+  const shared = locales.some((other) => other !== locale && other.split("-")[0] === language);
+  const name = shared ? localeName(locale, locale) : localeName(language, locale);
+  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+};

@@ -108,6 +108,38 @@ import { DEFAULT_LOCALE, localePath } from "../content/locales";
 <a href={localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/")}>Home</a>   // "/" or "/ar-ae"
 ```
 
+## Language switcher
+
+`props.common.alternates` is the page in each locale it is in, for any widget:
+
+```ts
+[
+  { locale: "en-ae", label: "English", href: "/about", current: false },
+  { locale: "ar-ae", label: "العربية", href: "/ar-ae/about", current: true },
+]
+```
+
+Each locale is named in its own language; two locales with one language get their region
+("English (United States)"). HelloNav shows them as `English · العربية`, in the nav and the mobile
+menu: the current one as text, the others as links. It shows nothing for a page in one locale.
+
+## SEO
+
+With `SITE_URL` set (the site's address, such as `https://www.example.com`), every page's
+`<head>` has its canonical URL and, for a page in more than one locale, the page in each locale:
+
+```html
+<link rel="canonical" href="https://www.example.com/ar-ae/about">
+<link rel="alternate" hreflang="en-AE" href="https://www.example.com/about">
+<link rel="alternate" hreflang="ar-AE" href="https://www.example.com/ar-ae/about">
+<link rel="alternate" hreflang="x-default" href="https://www.example.com/about">
+```
+
+`x-default` is the default locale's page; a page that isn't in the default locale has none.
+Without `SITE_URL` (local development) there are no canonical or hreflang links. The handlers
+read it when the pages are rendered, so each environment needs it where the pages are rendered
+(see [New project](new-project.md)).
+
 ## Sitemap
 
 `bun run sitemap` writes one entry per page per locale. The entry's metadata has the locale, which
