@@ -1,8 +1,9 @@
 import { Preload, Script, type GDom } from "streak-forge/components";
 import type { WidgetData } from "../content/defineWidget";
+import type { SiteCommon } from "../lib/siteCommon";
 import type definition from "../content/widgets/helloBanner";
 
-type HelloBannerProps = { data?: WidgetData<typeof definition> };
+type HelloBannerProps = { data?: WidgetData<typeof definition>; common?: Partial<SiteCommon> };
 
 const HelloBanner = (props: HelloBannerProps) => {
   // No data: removed from the page since the sitemap was made.
@@ -14,6 +15,7 @@ const HelloBanner = (props: HelloBannerProps) => {
   const accentColor = props?.data?.accentColor ?? "#818cf8";
   const animationMs = props?.data?.animationMs ?? 700;
   const idSuffix = props?.data?.idSuffix ?? "";
+  const scrollHint = props?.common?.strings?.scrollHint;
 
   return (
     <section
@@ -103,7 +105,7 @@ const HelloBanner = (props: HelloBannerProps) => {
         id={`scroll-hint${idSuffix}`}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-gray-500 text-xs"
       >
-        <span>scroll</span>
+        {scrollHint && <span>{scrollHint}</span>}
         <div className="w-px h-8 bg-linear-to-b from-gray-500 to-transparent" />
       </div>
 

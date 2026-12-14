@@ -1,10 +1,11 @@
 // Resets documents in Sanity to their content in code, replacing what is there: the pages in
-// web/src/content/pages/index.ts, the header and the footer.
+// web/src/content/pages/index.ts, the header, the footer and the UI strings.
 //   bun run reset home                     → a draft of Home, to review and publish in Studio
 //   bun run reset home header --publish    → publishes them straight away
 //   bun run reset all                      → every document with content in code
 //   bun run reset home --dry-run           → prints the documents, writes nothing
 //   bun run reset all --locale ar-ae       → only Arabic: the other locales and the widget lists stay
+//   bun run reset strings --publish        → the UI strings (web/src/content/strings.ts)
 // Names can also be separated by commas: home,header,footer.
 import {readFile} from 'node:fs/promises'
 import {basename, resolve} from 'node:path'
@@ -14,6 +15,7 @@ import {footer, footerDefinition} from '../../web/src/content/footer'
 import {header, headerDefinition} from '../../web/src/content/header'
 import {isLocale, LOCALES} from '../../web/src/content/locales'
 import pages from '../../web/src/content/pages'
+import {strings, stringsDefinition} from '../../web/src/content/strings'
 import {
   assetUrls,
   buildFieldsDocument,
@@ -36,6 +38,7 @@ const inCode: Record<
   ),
   header: (assetOf) => buildFieldsDocument('header', headerDefinition.fields, header, assetOf),
   footer: (assetOf) => buildFieldsDocument('footer', footerDefinition.fields, footer, assetOf),
+  strings: (assetOf) => buildFieldsDocument('strings', stringsDefinition.fields, strings, assetOf),
 }
 
 const args = process.argv.slice(2)

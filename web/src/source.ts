@@ -11,6 +11,7 @@ import {
 } from "./content/definePage";
 import { footer, footerDefinition, type FooterContent } from "./content/footer";
 import { header, headerDefinition, type HeaderContent } from "./content/header";
+import { strings, stringsDefinition, type StringsContent } from "./content/strings";
 import type { Locale } from "./content/locales";
 import pages, { codeSitePages } from "./content/pages";
 import { PAGE_URLS } from "./content/pages/urls";
@@ -66,18 +67,22 @@ export const getPage = (id: string, locale: Locale): Promise<ListPage | undefine
 };
 
 /**
- * The header and footer every page has, with every locale's values. One the CMS doesn't have yet
- * comes from code, with a warning.
+ * The parts every page has, with every locale's values: the header, the footer and the UI strings.
+ * One the CMS doesn't have yet comes from code, with a warning.
  */
-export const getHeaderAndFooter = async (): Promise<{ header: HeaderContent; footer: FooterContent }> => {
-  const code = { header, footer };
+export const getSiteParts = async (): Promise<{ header: HeaderContent; footer: FooterContent; strings: StringsContent }> => {
+  const code = { header, footer, strings };
   const source = getCms();
   if (!source) return code;
-  const cms = await source.getDocuments({ header: headerDefinition.fields, footer: footerDefinition.fields });
+  const cms = await source.getDocuments({
+    header: headerDefinition.fields,
+    footer: footerDefinition.fields,
+    strings: stringsDefinition.fields,
+  });
   for (const name of Object.keys(code)) {
     if (!cms[name]) console.warn(`[source] "${name}" is not published in the CMS, using the content in code`);
   }
-  return { header: cms.header ?? code.header, footer: cms.footer ?? code.footer };
+  return { header: cms.header ?? code.header, footer: cms.footer ?? code.footer, strings: cms.strings ?? code.strings };
 };
 
 /**

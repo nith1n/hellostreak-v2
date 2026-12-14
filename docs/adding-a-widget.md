@@ -70,6 +70,9 @@ Rules:
 - A page can have the widget twice, so add `idSuffix` to every DOM id, Script id and Dynamic id.
 - Show nothing for an empty optional field, not a fallback text.
 - `props.data` holds the page's locale's values: the widget doesn't pick a locale itself.
+- Text the widget shows itself, not from its fields (labels, screen-reader text), goes in the UI
+  strings: `props?.common?.strings` (see [UI strings](localization.md#ui-strings)). Numbers, dates
+  and prices go through `web/src/lib/format.ts`.
 
 ## 3. Put it on a page
 

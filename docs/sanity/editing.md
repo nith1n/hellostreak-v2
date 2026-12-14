@@ -14,7 +14,7 @@ numbers and other settings have one input for every locale.
 - An image or video left empty in a locale uses the default locale's: upload one only where it
   differs, such as a banner with text in it.
 - Text left empty in a locale shows nothing there.
-- The header and footer have no Locales: they are in every locale.
+- The header, footer and Site strings have no Locales: they are in every locale.
 
 ## Home and the other pages in code
 
@@ -35,9 +35,11 @@ Once Home is published, its widget list decides what is on the page.
 
 To remove a page, unpublish or delete it.
 
-## Header and footer
+## Header, footer and Site strings
 
-Edit and publish. They are on every page.
+Edit and publish. They are on every page. Site strings are the labels and hints widgets show,
+such as the menu button's text for screen readers; `{count}` in one becomes a number. See
+[UI strings](../localization.md#ui-strings).
 
 ## After publishing
 

@@ -74,7 +74,7 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 | `streak.sitemap.json` | Page registry. Pages in code are written here by hand; `bun run sitemap` writes the pages with content in code and the pages made in the CMS |
 | `src/handlers/ListPageHandler.ts` | Data for every page: the pages in code (`/`, `/docs`, `/about`, `/contact`) and pages made in the CMS: page head and widget list from `src/source.ts` |
 | `src/layouts/ListPageLayout.tsx` | Layout for every page: the pages in code and pages made in the CMS: places the widget list from the sitemap's metadata |
-| `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `docs.ts`, `about.ts`, `contact.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), and the header and footer (`header.ts`, `footer.ts`) |
+| `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `docs.ts`, `about.ts`, `contact.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), the header and footer (`header.ts`, `footer.ts`) and the UI strings (`strings.ts`) |
 | `src/source.ts`, `src/sources/` | Where content comes from: the CMS selected by `CMS` if it has the content published, else code. `sources/cms.ts` is what any CMS provides, `sources/index.ts` picks it by `CMS`, `sources/sanity.ts` is Sanity |
 | `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json`, one entry per locale |
 | `src/content/locales.ts` | The locales and the default one. The default locale's URLs have no prefix (`/about`), the others start with the locale (`/ar-ae/about`); see `../docs/localization.md` |
@@ -124,6 +124,11 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
 - Links in content are `link` or `url` fields, written in the default locale (`/about`); the
   handlers point them at the page's locale (`/ar-ae/about`, `src/content/localizeLinks.ts`). A page
   link written in a widget itself uses `localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/…")`.
+- Text a widget shows itself (labels, screen-reader text, hints) goes in `src/content/strings.ts`,
+  with every locale's value; widgets read `props?.common?.strings` (`fill` puts in `{count}`), a
+  Script gets them through `options`. Format numbers, dates and prices with `src/lib/format.ts`;
+  in a Script, pass `htmlLang(locale)` and use `Intl`. `LOCALE_LABELS` in `locales.ts` renames
+  a locale in the switcher.
 - `props.common.alternates` lists the page in each of its locales (`{ locale, label, href, current }`):
   HelloNav renders it as the language switcher, PageHead as canonical and hreflang links. Those
   need `SITE_URL` (the site's address); without it PageHead leaves them out.

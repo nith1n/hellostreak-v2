@@ -1,5 +1,7 @@
 import { Dynamic, Script, type GDom } from "streak-forge/components";
 import { DEFAULT_LOCALE, htmlLang, localePath } from "../content/locales";
+import { fill } from "../content/strings";
+import { formatNumber } from "../lib/format";
 import type { Alternate, SiteCommon } from "../lib/siteCommon";
 
 type HelloNavProps = {
@@ -13,9 +15,9 @@ type HelloNavProps = {
  * The page in its other locales, each named in its own language; the current one isn't a link.
  * Nothing when the page is in one locale only.
  */
-const LocaleSwitcher = ({ alternates, className }: { alternates: Alternate[]; className: string }) =>
+const LocaleSwitcher = ({ alternates, name, className }: { alternates: Alternate[]; name?: string; className: string }) =>
   alternates.length < 2 ? null : (
-    <div className={className}>
+    <div role="group" aria-label={name || undefined} className={className}>
       {alternates.map(({ locale, label, href, current }, i) => (
         <span key={locale} className="flex items-center gap-2">
           {i > 0 && <span aria-hidden="true" className="text-gray-600">·</span>}
@@ -44,6 +46,9 @@ const HelloNav = (props: HelloNavProps) => {
   const cta = header?.cta;
   const streakCount = props?.data?.streakCount ?? 0;
   const alternates = props?.common?.alternates ?? [];
+  const locale = props?.common?.locale ?? DEFAULT_LOCALE;
+  const strings = props?.common?.strings;
+  const lang = htmlLang(locale);
 
   return (
     <header
@@ -52,7 +57,7 @@ const HelloNav = (props: HelloNavProps) => {
     >
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
-        <a href={localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/")} className="flex items-center gap-3 group">
+        <a href={localePath(locale, "/")} className="flex items-center gap-3 group">
           {header?.logo && (
             <img
               src={header.logo.src}
@@ -72,10 +77,10 @@ const HelloNav = (props: HelloNavProps) => {
               id="streak-badge"
               className="hidden sm:inline-flex items-center gap-1 ml-1 px-2.5 py-1 rounded-full text-xs font-semibold border border-orange-500/30 text-orange-300"
               style={{ background: "rgba(249,115,22,0.1)" }}
-              title={`${streakCount} day streak`}
+              title={strings?.dayStreak ? fill(strings.dayStreak, { count: formatNumber(locale, streakCount) }) : undefined}
             >
               <span aria-hidden="true">🔥</span>
-              <span id="streak-count">0</span>
+              <span id="streak-count">{formatNumber(locale, 0)}</span>
             </span>
           )}
         </a>
@@ -91,7 +96,7 @@ const HelloNav = (props: HelloNavProps) => {
               {link.label}
             </a>
           ))}
-          <LocaleSwitcher alternates={alternates} className="flex items-center gap-2 text-sm" />
+          <LocaleSwitcher alternates={alternates} name={strings?.languages} className="flex items-center gap-2 text-sm" />
           {cta?.label && (
             <a
               href={cta.href}
@@ -106,7 +111,7 @@ const HelloNav = (props: HelloNavProps) => {
         <button
           id="mobile-menu-btn"
           className="md:hidden flex flex-col justify-center gap-1.5 w-10 h-10 text-gray-300 hover:text-white transition-colors"
-          aria-label="Toggle menu"
+          aria-label={strings?.menuToggle || undefined}
           aria-expanded="false"
         >
           <span id="ham-top"    className="block w-6 h-0.5 bg-current transition-all duration-300 origin-center"></span>
@@ -136,7 +141,7 @@ const HelloNav = (props: HelloNavProps) => {
               {link.label}
             </a>
           ))}
-          <LocaleSwitcher alternates={alternates} className="flex items-center gap-2 text-sm py-3 border-b border-white/5" />
+          <LocaleSwitcher alternates={alternates} name={strings?.languages} className="flex items-center gap-2 text-sm py-3 border-b border-white/5" />
           {cta?.label && (
             <a
               href={cta.href}
@@ -148,8 +153,8 @@ const HelloNav = (props: HelloNavProps) => {
         </nav>
       </Dynamic>
 
-      <Script id="hello-nav-script" options={{ streakCount }}>
-        {(gDom: GDom, options: { streakCount: number }) => {
+      <Script id="hello-nav-script" options={{ streakCount, lang }}>
+        {(gDom: GDom, options: { streakCount: number; lang: string }) => {
           const nav = document.getElementById("site-nav");
           if (!nav) return;
 
@@ -157,12 +162,14 @@ const HelloNav = (props: HelloNavProps) => {
           const countEl = document.getElementById("streak-count");
           const target = options.streakCount ?? 0;
           if (countEl && target > 0) {
+            // The page's locale's digits and grouping, as formatNumber gives them on the server.
+            const format = new Intl.NumberFormat(options.lang);
             const durationMs = 900;
             const start = performance.now();
             const tick = (now: number) => {
               const progress = Math.min((now - start) / durationMs, 1);
               const eased = 1 - Math.pow(1 - progress, 3);
-              countEl.textContent = String(Math.round(eased * target));
+              countEl.textContent = format.format(Math.round(eased * target));
               if (progress < 1) requestAnimationFrame(tick);
             };
             requestAnimationFrame(tick);

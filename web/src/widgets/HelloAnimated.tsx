@@ -1,8 +1,9 @@
 import { Script, type GDom } from "streak-forge/components";
 import type { WidgetData } from "../content/defineWidget";
+import type { SiteCommon } from "../lib/siteCommon";
 import type definition from "../content/widgets/helloAnimated";
 
-type HelloAnimatedProps = { data?: WidgetData<typeof definition> };
+type HelloAnimatedProps = { data?: WidgetData<typeof definition>; common?: Partial<SiteCommon> };
 
 const HelloAnimated = (props: HelloAnimatedProps) => {
   // No data: removed from the page since the sitemap was made.
@@ -11,6 +12,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
   const cards = props?.data?.cards ?? [];
   const animationDuration = props?.data?.animationDuration ?? 0.65;
   const idSuffix = props?.data?.idSuffix ?? "";
+  const explore = props?.common?.strings?.explore;
 
   return (
     <section
@@ -163,7 +165,7 @@ const HelloAnimated = (props: HelloAnimatedProps) => {
               display: "inline-flex",
             }}
           >
-            <span>Explore Streak.js</span>
+            {explore && <span>{explore}</span>}
             <span
               id={`btn-arrow${idSuffix}`}
               aria-hidden="true"

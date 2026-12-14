@@ -6,13 +6,15 @@ import {codePages} from './schemaTypes/codePages'
 import {dataset, projectId} from './env'
 
 // Documents that exist once, with a fixed document id: editors can't create, copy or delete them.
-// The pages in code (Home, Docs, About, Contact…), then the header and footer.
+// The pages in code (Home, Docs, About, Contact…), then the header, footer and UI strings.
 const SINGLE_PAGES = codePages
 const SITE_PARTS = [
   {type: 'header', title: 'Header'},
   {type: 'footer', title: 'Footer'},
+  {type: 'strings', title: 'Site strings'},
 ]
-const isSingle = (type: string) => [...SINGLE_PAGES, ...SITE_PARTS].some((single) => single.type === type)
+const isSingle = (type: string) =>
+  [...SINGLE_PAGES, ...SITE_PARTS].some((single) => single.type === type)
 const HIDDEN_ACTIONS = ['duplicate', 'delete', 'unpublish']
 
 export default defineConfig({

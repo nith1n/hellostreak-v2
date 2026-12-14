@@ -4,9 +4,10 @@ import { definePage, listPage, use } from "../content/definePage";
 import getListPageData from "../handlers/ListPageHandler";
 import { footer } from "../content/footer";
 import { header } from "../content/header";
+import { strings } from "../content/strings";
 import getCommonData from "../handlers/CommonHandler";
 import { LOCALES } from "../content/locales";
-import { getCmsPageList, getHeaderAndFooter, getListPage, getPage, getSitePages } from "../source";
+import { getCmsPageList, getSiteParts, getListPage, getPage, getSitePages } from "../source";
 import { sanity } from "../sources/sanity";
 
 const ENV = ["CMS", "SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
@@ -188,7 +189,7 @@ describe("handlers", () => {
   });
 });
 
-describe("the header and footer", () => {
+describe("the header, footer and strings", () => {
   const LOGO = { _type: "image", asset: { _type: "reference", _ref: "image-logo1-32x32-svg" } };
   const cmsHeader = {
     _id: "header",
@@ -198,16 +199,17 @@ describe("the header and footer", () => {
     cta: { label: "Go", href: "/go" },
   };
   const cmsFooter = { _id: "footer", _type: "footer", tagline: "CMS tagline", copyright: "© {year} CMS", builtWith: "" };
+  const cmsStrings = { _id: "strings", _type: "strings", menuToggle: { en_ae: "Menu", ar_ae: "القائمة" } };
 
   test("come from code, without a request, when no CMS is selected", async () => {
     delete process.env.CMS;
-    expect(await getHeaderAndFooter()).toEqual({ header, footer });
+    expect(await getSiteParts()).toEqual({ header, footer, strings });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   test("are read from Sanity in one request for both published documents", async () => {
-    respond([cmsHeader, cmsFooter]);
-    expect(await getHeaderAndFooter()).toEqual({
+    respond([cmsHeader, cmsFooter, cmsStrings]);
+    expect(await getSiteParts()).toEqual({
       header: {
         logo: { src: "https://cdn.sanity.io/images/project/dataset/logo1-32x32.svg", alt: "CMS", width: 32, height: 32 },
         links: [{ id: "l1", label: "Blog", href: "/blog" }],
@@ -215,25 +217,27 @@ describe("the header and footer", () => {
       },
       // An emptied field stays empty, with no value from code.
       footer: { tagline: "CMS tagline", copyright: "© {year} CMS" },
+      strings: { menuToggle: { "en-ae": "Menu", "ar-ae": "القائمة" } },
     });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const url = new URL(String(fetchSpy.mock.calls[0]?.[0]));
-    expect(url.searchParams.get("$ids")).toBe('["header","footer"]');
+    expect(url.searchParams.get("$ids")).toBe('["header","footer","strings"]');
     expect(url.searchParams.get("perspective")).toBe("published");
     expect(warn).not.toHaveBeenCalled();
   });
 
   test("one that isn't published comes from code, with a warning", async () => {
     respond([cmsHeader]);
-    const { header: read, footer: fromCode } = await getHeaderAndFooter();
+    const { header: read, footer: fromCode, strings: stringsFromCode } = await getSiteParts();
     expect(read.logo?.alt).toBe("CMS");
     expect(fromCode).toEqual(footer);
-    expect(warn).toHaveBeenCalledTimes(1);
+    expect(stringsFromCode).toEqual(strings);
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 
   test("a failing Sanity is an error", async () => {
     respond(null, 500);
-    expect(getHeaderAndFooter()).rejects.toThrow("500");
+    expect(getSiteParts()).rejects.toThrow("500");
   });
 
   test("CommonHandler passes them on", async () => {

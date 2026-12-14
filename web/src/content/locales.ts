@@ -7,6 +7,9 @@ export const LOCALES = ["en-ae", "ar-ae"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
+/** Names for the language switcher that replace a locale's own name ("English"), if any: { "en-ae": "EN" }. */
+export const LOCALE_LABELS: Partial<Record<Locale, string>> = {};
+
 /** The locale of the URLs without a prefix. */
 export const DEFAULT_LOCALE: Locale = "en-ae";
 
@@ -50,8 +53,11 @@ export const localeName = (locale: string, inLocale = "en"): string => {
 /**
  * A locale's name for visitors choosing it, in its own language: "English", "العربية". When
  * another of the locales has the same language, with its region: "English (United States)".
+ * LOCALE_LABELS replaces it.
  */
 export const localeLabel = (locale: string, locales: readonly string[] = LOCALES): string => {
+  const own = (LOCALE_LABELS as Record<string, string | undefined>)[locale];
+  if (own) return own;
   const language = locale.split("-")[0] ?? locale;
   const shared = locales.some((other) => other !== locale && other.split("-")[0] === language);
   const name = shared ? localeName(locale, locale) : localeName(language, locale);

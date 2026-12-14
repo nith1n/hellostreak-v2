@@ -102,10 +102,10 @@ describe("HelloNav — Script options bridge (streakCount)", () => {
     const navScript = collectByType(vnode, Script).find((s) => s.props.id === "hello-nav-script");
 
     expect(navScript).toBeDefined();
-    expect(navScript!.props.options).toEqual({ streakCount });
+    expect(navScript!.props.options).toEqual({ streakCount, lang: "en-AE" });
 
     const rendered = Script(navScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ streakCount }));
+    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ streakCount, lang: "en-AE" }));
   });
 });
 
@@ -156,13 +156,21 @@ describe("HelloDynamicScript — Script options inside Dynamic", () => {
     );
 
     expect(panelScript).toBeDefined();
-    expect(panelScript!.props.options).toEqual({ label, count, idSuffix: "" });
+    expect(panelScript!.props.options).toEqual({
+      label,
+      count,
+      idSuffix: "",
+      // Without common, no strings: the panel's text is empty.
+      text: { title: "", loaded: "", serverCount: "", lang: "en-AE" },
+    });
 
     const rendered = Script(panelScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ label, count, idSuffix: "" }));
+    expect(rendered.props["data-sf-opts"]).toBe(
+      JSON.stringify({ label, count, idSuffix: "", text: { title: "", loaded: "", serverCount: "", lang: "en-AE" } }),
+    );
   });
 
-  test("data-sf-opts on inner Script differs from outer trigger Script (only idSuffix)", () => {
+  test("data-sf-opts on inner Script differs from outer trigger Script (idSuffix and its loading text)", () => {
     const vnode = HelloDynamicScript({ data: { label: "X", count: 1 } });
 
     const triggerScript = collectByType(vnode, Script).find(
@@ -171,7 +179,7 @@ describe("HelloDynamicScript — Script options inside Dynamic", () => {
     // Outer trigger only needs idSuffix to find its button.
     expect(triggerScript).toBeDefined();
     const renderedTrigger = Script(triggerScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(renderedTrigger.props["data-sf-opts"]).toBe(JSON.stringify({ idSuffix: "" }));
+    expect(renderedTrigger.props["data-sf-opts"]).toBe(JSON.stringify({ idSuffix: "", loading: "" }));
   });
 
   test("data-sf-opts contains the actual server values, not defaults", () => {

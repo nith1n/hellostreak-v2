@@ -7,7 +7,8 @@ import {header, headerDefinition} from '../../web/src/content/header'
 import {DEFAULT_LOCALE, LOCALES} from '../../web/src/content/locales'
 import {localize} from '../../web/src/content/localize'
 import widgets from '../../web/src/content/widgets'
-import {getHeaderAndFooter} from '../../web/src/source'
+import {getSiteParts} from '../../web/src/source'
+import {strings, stringsDefinition} from '../../web/src/content/strings'
 import {sanity} from '../../web/src/sources/sanity'
 import {
   assetUrls,
@@ -127,23 +128,27 @@ test('the site reads back the content in code, in every locale', async () => {
   }
 })
 
-test('the site reads back the header and footer in code, in every locale', async () => {
+test('the site reads back the header, footer and strings in code, in every locale', async () => {
   const {assetOf, onCdn} = fakeUploads()
   const documents = [
     buildFieldsDocument('header', headerDefinition.fields, header, assetOf),
     buildFieldsDocument('footer', footerDefinition.fields, footer, assetOf),
+    buildFieldsDocument('strings', stringsDefinition.fields, strings, assetOf),
   ]
   expect(documents[0]?._id).toBe('header')
   const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
     Response.json({result: documents})) as unknown as typeof fetch)
   try {
-    const read = await getHeaderAndFooter()
+    const read = await getSiteParts()
     for (const locale of LOCALES) {
       expect(localize(headerDefinition.fields, read.header, locale)).toEqual(
         onCdn(localize(headerDefinition.fields, header, locale)),
       )
       expect(localize(footerDefinition.fields, read.footer, locale)).toEqual(
         onCdn(localize(footerDefinition.fields, footer, locale)),
+      )
+      expect(localize(stringsDefinition.fields, read.strings, locale)).toEqual(
+        localize(stringsDefinition.fields, strings, locale),
       )
     }
   } finally {

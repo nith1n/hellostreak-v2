@@ -1,8 +1,9 @@
 import { Dynamic, Script, type GDom } from "streak-forge/components";
 import type { WidgetData } from "../content/defineWidget";
+import type { SiteCommon } from "../lib/siteCommon";
 import type definition from "../content/widgets/helloMessage";
 
-type HelloMessageProps = { data?: WidgetData<typeof definition> };
+type HelloMessageProps = { data?: WidgetData<typeof definition>; common?: Partial<SiteCommon> };
 
 const HelloMessage = (props: HelloMessageProps) => {
   // No data: removed from the page since the sitemap was made.
@@ -11,6 +12,7 @@ const HelloMessage = (props: HelloMessageProps) => {
   const author = props?.data?.author;
   const bonusFact = props?.data?.bonusFact;
   const idSuffix = props?.data?.idSuffix ?? "";
+  const learnMore = props?.common?.strings?.learnMore;
 
   return (
     <section
@@ -57,7 +59,7 @@ const HelloMessage = (props: HelloMessageProps) => {
             id={`load-fact-btn${idSuffix}`}
             className="mt-12 inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-indigo-500/40 text-indigo-300 text-sm hover:border-indigo-400 hover:text-indigo-200 transition-all"
           >
-            <span>Learn how Streak works under the hood</span>
+            {learnMore && <span>{learnMore}</span>}
             <span aria-hidden="true">→</span>
           </button>
 

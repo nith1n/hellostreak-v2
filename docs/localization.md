@@ -123,6 +123,71 @@ Each locale is named in its own language; two locales with one language get thei
 ("English (United States)"). HelloNav shows them as `English · العربية`, in the nav and the mobile
 menu: the current one as text, the others as links. It shows nothing for a page in one locale.
 
+To name a locale differently, set it in `LOCALE_LABELS` in `web/src/content/locales.ts`:
+
+```ts
+export const LOCALE_LABELS: Partial<Record<Locale, string>> = { "en-ae": "EN", "ar-ae": "ع" };
+```
+
+## UI strings
+
+Text a widget shows that isn't content of one use of it (button labels, screen-reader text, small
+hints) is in `web/src/content/strings.ts`, translated like any content:
+
+```ts
+export const stringsDefinition = defineWidget({
+  name: "strings",
+  fields: {
+    menuToggle: { type: "string", description: "Read by screen readers on the menu button." },
+    dayStreak: { type: "string", description: "The streak badge's tooltip. {count} becomes the number." },
+    // …
+  },
+});
+
+export const strings: StringsContent = {
+  menuToggle: { "en-ae": "Toggle menu", "ar-ae": "إظهار القائمة أو إخفاؤها" },
+  dayStreak: { "en-ae": "{count} day streak", "ar-ae": "سلسلة من {count} يوم" },
+};
+```
+
+Widgets read them in the page's locale from `props.common.strings`; `fill` puts values in the
+`{placeholders}`:
+
+```tsx
+import { fill } from "../content/strings";
+
+const strings = props?.common?.strings;
+<button aria-label={strings?.menuToggle || undefined}>…</button>
+{strings?.dayStreak && <span>{fill(strings.dayStreak, { count })}</span>}
+```
+
+- Text editors change per page belongs in the widget's fields instead.
+- To add a string, add a field to `stringsDefinition` and its value in every locale (a test checks
+  every locale has one, with the same placeholders).
+- In Studio they are the **Site strings** document, next to the header and footer, with no Locales.
+  Once it is published, Sanity's values are used; `bun run reset strings` writes the code's.
+- An empty string shows nothing.
+- A Script gets them through `options`, like any value (see `HelloDynamicScript`).
+- `{count}` is replaced as it is: no plural forms ("1 day" / "2 days").
+
+## Numbers, dates and prices
+
+`web/src/lib/format.ts` formats for a locale with the built-in `Intl`:
+
+```ts
+import { formatDate, formatNumber, formatPrice } from "../lib/format";
+
+formatNumber(locale, 1234.5);         // en-ae "1,234.5"
+formatDate(locale, "2026-12-08");     // en-ae "8 December 2026", ar-ae "8 ديسمبر 2026"
+formatPrice(locale, 99, "AED");       // en-ae "AED 99.00", ar-ae "‏99.00 د.إ.‏"
+```
+
+`locale` is `props?.common?.locale ?? DEFAULT_LOCALE`. The digits and separators are the locale's
+(ar-AE uses Latin digits); pass Intl options to change them, such as
+`formatNumber(locale, n, { numberingSystem: "arab" })`. Dates are formatted in UTC, so a date is the
+same day everywhere. In a Script, pass `htmlLang(locale)` through `options` and use
+`new Intl.NumberFormat(options.lang)` (HelloNav's streak count does).
+
 ## SEO
 
 With `SITE_URL` set (the site's address, such as `https://www.example.com`), every page's
