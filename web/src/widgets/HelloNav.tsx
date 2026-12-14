@@ -12,31 +12,46 @@ type HelloNavProps = {
 };
 
 /**
- * The page in its other locales, each named in its own language; the current one isn't a link.
+ * The page in its other locales, each named in its own language, as a pill set apart from the nav
+ * links: a globe, then one segment per locale, the current one filled and not a link.
  * Nothing when the page is in one locale only.
  */
-const LocaleSwitcher = ({ alternates, name, className }: { alternates: Alternate[]; name?: string; className: string }) =>
+const LocaleSwitcher = ({ alternates, name }: { alternates: Alternate[]; name?: string }) =>
   alternates.length < 2 ? null : (
-    <div role="group" aria-label={name || undefined} className={className}>
-      {alternates.map(({ locale, label, href, current }, i) => (
-        <span key={locale} className="flex items-center gap-2">
-          {i > 0 && <span aria-hidden="true" className="text-gray-600">·</span>}
-          {current ? (
-            <span aria-current="true" lang={htmlLang(locale)} className="text-white font-semibold">
-              {label}
-            </span>
-          ) : (
-            <a
-              href={href}
-              lang={htmlLang(locale)}
-              hrefLang={htmlLang(locale)}
-              className="text-gray-400 hover:text-white transition-colors"
-            >
-              {label}
-            </a>
-          )}
-        </span>
-      ))}
+    <div
+      role="group"
+      aria-label={name || undefined}
+      className="inline-flex items-center gap-0.5 rounded-full border border-white/15 bg-white/5 p-1 text-xs font-medium"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        className="w-4 h-4 text-gray-400 ms-1.5 me-1 shrink-0"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.7 3.75 5.7 3.75 9S14.5 18.3 12 21M12 3C9.5 5.7 8.25 8.7 8.25 12S9.5 18.3 12 21" />
+      </svg>
+      {alternates.map(({ locale, label, href, current }) =>
+        current ? (
+          <span key={locale} aria-current="true" lang={htmlLang(locale)} className="rounded-full bg-white/15 px-3 py-1 text-white">
+            {label}
+          </span>
+        ) : (
+          <a
+            key={locale}
+            href={href}
+            lang={htmlLang(locale)}
+            hrefLang={htmlLang(locale)}
+            className="rounded-full px-3 py-1 text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+          >
+            {label}
+          </a>
+        ),
+      )}
     </div>
   );
 
@@ -96,7 +111,8 @@ const HelloNav = (props: HelloNavProps) => {
               {link.label}
             </a>
           ))}
-          <LocaleSwitcher alternates={alternates} name={strings?.languages} className="flex items-center gap-2 text-sm" />
+          {alternates.length > 1 && <span aria-hidden="true" className="h-5 w-px bg-white/15" />}
+          <LocaleSwitcher alternates={alternates} name={strings?.languages} />
           {cta?.label && (
             <a
               href={cta.href}
@@ -141,7 +157,16 @@ const HelloNav = (props: HelloNavProps) => {
               {link.label}
             </a>
           ))}
-          <LocaleSwitcher alternates={alternates} name={strings?.languages} className="flex items-center gap-2 text-sm py-3 border-b border-white/5" />
+          {alternates.length > 1 && (
+            <div className="flex items-center justify-between gap-4 py-3 border-b border-white/5">
+              {strings?.languages && (
+                <span aria-hidden="true" className="text-sm text-gray-400">
+                  {strings.languages}
+                </span>
+              )}
+              <LocaleSwitcher alternates={alternates} name={strings?.languages} />
+            </div>
+          )}
           {cta?.label && (
             <a
               href={cta.href}
