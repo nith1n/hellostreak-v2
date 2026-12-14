@@ -20,11 +20,19 @@ export type PageContent = Record<string, { widget: { name: string; fields: Field
 type Page<P> = { [Id in keyof P]: WidgetUse<Id extends WidgetName ? FieldsOf<Id> : Fields> };
 
 const byName = new Map(Object.values<Widget>(widgets).map((widget) => [widget.name, widget]));
-const findWidget = (name: string) => byName.get(name.charAt(0).toLowerCase() + name.slice(1));
+
+/** A widget's file in src/widgets, from its name: "helloBanner" → "HelloBanner". */
+export const widgetType = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+
+/** A widget's definition name, from its file in src/widgets: "HelloBanner" → "helloBanner". */
+export const widgetNameOf = (type: string) => type.charAt(0).toLowerCase() + type.slice(1);
+
+/** A widget's definition from its file in src/widgets, such as "HelloBanner". */
+export const widgetOfType = (type: string) => byName.get(widgetNameOf(type));
 
 /** A widget under another id, to have it on a page more than once. */
 export const use = <N extends WidgetName>(name: N, values: Values<N>) => {
-  const widget = findWidget(name) as Widget;
+  const widget = widgetOfType(name) as Widget;
   return { widget, data: { ...widget.defaults, ...values } } as unknown as WidgetUse<FieldsOf<N>>;
 };
 
@@ -39,7 +47,7 @@ export const definePage = <P>(
   options: { locales?: readonly Locale[] } = {},
 ) => {
   const defined = Object.fromEntries(
-    Object.entries(page).map(([id, entry]) => [id, findWidget(id) ? use(id as WidgetName, entry as object) : entry]),
+    Object.entries(page).map(([id, entry]) => [id, widgetOfType(id) ? use(id as WidgetName, entry as object) : entry]),
   ) as Page<P>;
   if (options.locales) pageLocales.set(defined, options.locales);
   return defined;
@@ -68,9 +76,6 @@ export interface ListPage {
 /** Widgets a page has once, outside its list. */
 export const FIXED_WIDGETS = [widgets.pageHead.name];
 
-/** A widget's file in src/widgets, from its name: "helloBanner" → "HelloBanner". */
-export const widgetType = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
-
 /** The second and later uses of a widget on a page get an idSuffix, so their DOM ids don't clash. */
 export const withIdSuffixes = (placed: PlacedWidget[]): PlacedWidget[] => {
   const seen = new Set<string>();
@@ -83,7 +88,7 @@ export const withIdSuffixes = (placed: PlacedWidget[]): PlacedWidget[] => {
 
 /** A widget's data in a locale, read with its definition; data of a widget with none is kept as it is. */
 export const localizeWidget = (type: string, data: object, locale: Locale): object => {
-  const widget = byName.get(type.charAt(0).toLowerCase() + type.slice(1));
+  const widget = widgetOfType(type);
   return widget ? localize(widget.fields, data, locale) : data;
 };
 

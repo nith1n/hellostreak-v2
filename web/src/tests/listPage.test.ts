@@ -12,6 +12,7 @@ import {
   cmsPageEntry,
   codePageEntry,
   isCmsEntry,
+  isCodePageEntry,
   sitemapWidgets,
   slotsOf,
   slugProblems,
@@ -155,5 +156,15 @@ describe("pages made in the CMS in the sitemap", () => {
       "page prefix: /ar-ae/offers starts with a locale's prefix",
       "page locale: /ar-ae starts with a locale's prefix",
     ]);
+  });
+});
+
+describe("which entries bun run sitemap writes", () => {
+  const entry = (renderId: string, dataHandler: string) => ({ url: "/x", renderConfig: { renderId, dataHandler } });
+
+  test("a list page not from the CMS is a page in code's, replaced each run; others are kept", () => {
+    expect(isCodePageEntry(entry("oldPageRenderId", "ListPageHandler"))).toBe(true);
+    expect(isCodePageEntry(entry("page-abc", "ListPageHandler"))).toBe(false);
+    expect(isCodePageEntry(entry("handWritten", "OtherHandler"))).toBe(false);
   });
 });

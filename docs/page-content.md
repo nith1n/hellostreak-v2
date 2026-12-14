@@ -80,6 +80,15 @@ An image is its `src` (a URL or a path in `web/public`) and its alt text:
 (`{ "en-ae": { src, alt }, "ar-ae": { src, alt } }`). Videos are like this too, with a poster
 image and a title. See [Images and videos](adding-a-field-type.md#images-and-videos).
 
+## Removing a page
+
+1. Delete its file in `web/src/content/pages/`, and take it out of `pages/index.ts` and
+   `PAGE_URLS` in `pages/urls.ts`.
+2. Remove its links, such as in the header's links in `header.ts`.
+3. In `web`, run `bun run sitemap`. It leaves the page out in every locale.
+
+Its document stays in the CMS; delete it in Studio if it isn't needed.
+
 ## The CMS has the old content?
 
 The site shows what is published in the CMS, not the code. To put the CMS back to the code, see

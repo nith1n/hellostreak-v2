@@ -39,6 +39,14 @@ export const CMS_RENDER_ID = "page-";
 
 export const isCmsEntry = ({ renderConfig }: SitemapEntry) => String(renderConfig.renderId).startsWith(CMS_RENDER_ID);
 
+/**
+ * An entry `bun run sitemap` writes for a page in code: a list page that isn't from the CMS. It is
+ * replaced each run, so a page no longer in code (or a locale it is no longer in) leaves the
+ * sitemap. Entries with another handler are written by hand and kept.
+ */
+export const isCodePageEntry = (entry: SitemapEntry) =>
+  !isCmsEntry(entry) && entry.renderConfig.dataHandler === "ListPageHandler";
+
 /** A renderId in a locale: the default locale's is the id itself, the others end with the locale ("homeRenderId-ar-ae"). */
 export const localeRenderId = (renderId: string, locale: Locale) =>
   locale === DEFAULT_LOCALE ? renderId : `${renderId}-${locale}`;

@@ -1,7 +1,7 @@
 import { describe, test, expect } from "bun:test";
 import { readdirSync } from "fs";
 import { join } from "path";
-import { definePage, localesOf, pageData, use } from "../content/definePage";
+import { definePage, localesOf, pageData, use, widgetType } from "../content/definePage";
 import { LOCALES } from "../content/locales";
 import allWidgets from "../content/widgets";
 import type { Widget } from "../content/defineWidget";
@@ -18,7 +18,7 @@ describe("widget definitions", () => {
   // Nav and footer belong to the whole site, not to a page.
   test("every widget has a definition, and every definition a widget", () => {
     const files = readdirSync(join(SRC, "widgets")).map((file) => file.replace(".tsx", ""));
-    const defined = widgets.map(({ name }) => name.charAt(0).toUpperCase() + name.slice(1));
+    const defined = widgets.map(({ name }) => widgetType(name));
     expect([...defined, "HelloFooter", "HelloNav"].sort()).toEqual(files.sort());
   });
 

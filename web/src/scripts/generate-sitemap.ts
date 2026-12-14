@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Writes the list pages into streak.sitemap.json, one entry per locale: every page with content in
-// code (Home, About) and every page published in the CMS (its URL and widgets). Other pages keep
-// their entries. Run it
+// code (Home, About) and every page published in the CMS (its URL and widgets). Pages with another
+// handler, written by hand, keep their entries. Run it
 // after pages or their widgets change; the dev server picks up the new sitemap by itself:
 //
 //   bun run sitemap
@@ -13,9 +13,9 @@ import {
   cmsPageEntry,
   codePageEntry,
   isCmsEntry,
+  isCodePageEntry,
   slotsOf,
   slugProblems,
-  type ListPageMetadata,
   type SitemapEntry,
   type Slot,
 } from "../lib/listPageSitemap";
@@ -29,7 +29,7 @@ if (!home) throw new Error(`streak.sitemap.json has no "${PAGE_URLS.home}" page`
 const version = home.renderConfig.version;
 
 // A page in code keeps its entry (its renderId and any other metadata); a new one gets one. Entries
-// of pages in code that aren't written again (a locale that was removed) leave the sitemap.
+// of pages in code that aren't written again (a page or a locale that was removed) leave the sitemap.
 const codeEntries: SitemapEntry[] = [];
 for (const name of Object.keys(pages) as (keyof typeof pages)[]) {
   let slots: Slot[] | undefined;
@@ -48,11 +48,10 @@ for (const name of Object.keys(pages) as (keyof typeof pages)[]) {
   }
   console.info(`${PAGE_URLS[name]}: ${slots.map(({ id, type }) => (id === type ? id : `${id} (${type})`)).join(", ")}`);
 }
-const codePageNames: string[] = Object.keys(pages);
-const isCodeEntry = (e: SitemapEntry) =>
-  !isCmsEntry(e) && codePageNames.includes(String((e.renderConfig.metadata as Partial<ListPageMetadata>)?.pageName));
 const codeUrls = new Set(codeEntries.map(({ url }) => url));
-sitemap = [...sitemap.filter((e) => !codeUrls.has(e.url) && !isCodeEntry(e)), ...codeEntries];
+const gone = sitemap.filter((e) => isCodePageEntry(e) && !codeUrls.has(e.url)).map(({ url }) => url);
+if (gone.length) console.info(`No longer pages in code, left out: ${gone.join(", ")}`);
+sitemap = [...sitemap.filter((e) => !codeUrls.has(e.url) && !isCodePageEntry(e)), ...codeEntries];
 
 const cmsPages = await getCmsPageList();
 const problems = slugProblems(cmsPages, CODE_PAGE_URLS, PAGE_SLUG);
