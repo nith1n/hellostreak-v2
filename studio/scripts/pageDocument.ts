@@ -1,6 +1,9 @@
 // Documents built from their content in code: pages (web/src/content/pages/index.ts), the header and the footer.
+// Until the schema has a field per locale, they hold the default locale's content.
 import type {Field, Fields, Image, Video} from '../../web/src/content/defineWidget'
 import {listPage, widgetNamed, type PageContent} from '../../web/src/content/definePage'
+import {DEFAULT_LOCALE} from '../../web/src/content/locales'
+import {localize} from '../../web/src/content/localize'
 import widgets from '../../web/src/content/widgets'
 
 type Raw = Record<string, unknown>
@@ -43,7 +46,7 @@ const toFields = (fields: Fields, data: Raw, assetOf: AssetOf): Raw =>
 
 /** A page's document; widget ids in code become the list items' keys. */
 export const buildPage = (name: string, content: PageContent, assetOf: AssetOf) => {
-  const page = listPage(content)
+  const page = listPage(content, DEFAULT_LOCALE)
   return {
     _id: name,
     _type: name,
@@ -61,7 +64,7 @@ export const buildPage = (name: string, content: PageContent, assetOf: AssetOf) 
 export const buildFieldsDocument = (name: string, fields: Fields, data: object, assetOf: AssetOf) => ({
   _id: name,
   _type: name,
-  ...toFields(fields, data as Raw, assetOf),
+  ...toFields(fields, localize(fields, data, DEFAULT_LOCALE), assetOf),
 })
 
 /** Every image and video a document has in code, to upload before building it. */

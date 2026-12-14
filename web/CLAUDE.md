@@ -115,6 +115,10 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
 - Every page is built once per locale (`src/content/locales.ts`). The sitemap entry's
   `metadata.locale` sets `<html lang dir>` in the layout and reaches widgets as `props.common.locale`.
   Default-locale entries keep their renderIds; the others end with the locale (`homeRenderId-ar-ae`).
+- Content in code is translated per field: text, images, videos and a link's label take
+  `{ "en-ae": …, "ar-ae": … }` or one value for every locale; `localized` on a field overrides
+  that. Widgets get the page's locale's values (`src/content/localize.ts` picks them in
+  `source.ts` and `siteCommon`). `definePage(…, { locales })` limits the locales a page is in.
 - After pages or their widgets change, run `bun run sitemap` (`bun run build` runs it). It adds
   published pages and removes ones that are gone. The dev server picks up the new sitemap; until
   then the handler warns that the widgets have changed.

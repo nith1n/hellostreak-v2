@@ -7,5 +7,5 @@ export default defineWidget({
     author: { type: "string" },
     bonusFact: { type: "text" },
   },
-  defaults: { author: "Streak.js Team" },
+  defaults: { author: { "en-ae": "Streak.js Team", "ar-ae": "فريق Streak.js" } },
 });

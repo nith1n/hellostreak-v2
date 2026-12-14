@@ -1,4 +1,5 @@
 // Studio loads this file too, so no CMS, React or streak-forge imports here.
+import type { Locale } from "./locales";
 
 interface Link {
   label: string;
@@ -35,9 +36,15 @@ interface Values {
   link: Link;
 }
 
+/**
+ * localized overrides whether a field differs per locale. Without it, text, images and videos do
+ * (string, text, strings, image, video), a link's label does but its href doesn't, and the other
+ * types don't. A list never does: its items are the same in every locale, and each item's fields
+ * follow these rules.
+ */
 export type Field = { required?: boolean; description?: string } & (
-  | { type: keyof Values }
-  | { type: "list"; of: Fields }
+  | { type: keyof Values; localized?: boolean }
+  | { type: "list"; of: Fields; localized?: never }
 );
 
 export type Fields = Record<string, Field>;
@@ -52,18 +59,58 @@ type RequiredName<F extends Fields> = {
   [K in keyof F]: F[K] extends { required: true } ? K : never;
 }[keyof F];
 
-/** The values of a set of fields. */
+/** The values of a set of fields, in one locale: what widgets get. */
 export type Data<F extends Fields> = {
   [K in RequiredName<F>]: ValueOf<F[K]>;
 } & {
   [K in Exclude<keyof F, RequiredName<F>>]?: ValueOf<F[K]>;
 };
 
+/** A value for each locale; a locale left out has none. */
+export type PerLocale<T> = { [L in Locale]?: T };
+
+/** One value for every locale, or a value per locale. */
+export type Localizable<T> = T | PerLocale<T>;
+
+/** The field types that differ per locale unless their field says localized: false. */
+export const LOCALIZED_TYPES = ["string", "text", "strings", "image", "video"] as const;
+
+type LocalizedType = (typeof LOCALIZED_TYPES)[number];
+
+type ContentOf<F> = F extends { type: "list"; of: infer Of extends Fields }
+  ? ({ id: string } & Content<Of>)[]
+  : F extends { type: infer T }
+    ? keyof Values extends T
+      ? Localizable<ValueOf<F>> | { label: Localizable<string>; href: string } // any field
+      : KnownContentOf<F>
+    : never;
+
+type KnownContentOf<F> = F extends { localized: false }
+    ? ValueOf<F>
+    : F extends { localized: true }
+      ? Localizable<ValueOf<F>>
+      : F extends { type: "link" }
+        ? { label: Localizable<string>; href: string }
+        : F extends { type: LocalizedType }
+          ? Localizable<ValueOf<F>>
+          : ValueOf<F>;
+
+/** The values of a set of fields as written in code: translated fields can have a value per locale. */
+export type Content<F extends Fields> = {
+  [K in RequiredName<F>]: ContentOf<F[K]>;
+} & {
+  [K in Exclude<keyof F, RequiredName<F>>]?: ContentOf<F[K]>;
+};
+
+/** Whether a field's whole value differs per locale (a link's label differs, but not the link). */
+export const isLocalized = (field: Field) =>
+  field.type !== "list" && (field.localized ?? (LOCALIZED_TYPES as readonly string[]).includes(field.type));
+
 export interface Widget<F extends Fields = Fields> {
   /** Its file name in src/widgets, starting with a lowercase letter. */
   name: string;
   fields: F;
-  defaults?: Partial<Data<F>>;
+  defaults?: Partial<Content<F>>;
 }
 
 export const defineWidget = <const F extends Fields>(

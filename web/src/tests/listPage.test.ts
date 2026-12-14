@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { WidgetPlaceholder } from "streak-forge/components";
 import { listPage } from "../content/definePage";
+import { localize } from "../content/localize";
+import widgets from "../content/widgets";
 import { home } from "../content/pages/home";
 import ListPageLayout from "../layouts/ListPageLayout";
 import { LOCALES, localePath } from "../content/locales";
@@ -27,8 +29,8 @@ const placeholders = (node: unknown): string[] => {
 
 describe("list pages", () => {
   test("in code: page head apart, the other widgets in written order", () => {
-    const page = listPage(home);
-    expect(page.head).toEqual(home.PageHead.data);
+    const page = listPage(home, "en-ae");
+    expect(page.head).toEqual(localize(widgets.pageHead.fields, home.PageHead.data, "en-ae"));
     expect(page.widgets.map(({ id }) => id)).toEqual(Object.keys(home).filter((id) => id !== "PageHead"));
   });
 
@@ -47,7 +49,7 @@ describe("list pages", () => {
   });
 
   test("the layout places the widgets it is given, in order", () => {
-    const slots = slotsOf(listPage(home));
+    const slots = slotsOf(listPage(home, "en-ae"));
     expect(placeholders(ListPageLayout({ widgets: slots }))).toEqual([
       "PageHead",
       "HelloNav",

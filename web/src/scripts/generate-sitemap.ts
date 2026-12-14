@@ -17,6 +17,7 @@ import {
   slugProblems,
   type ListPageMetadata,
   type SitemapEntry,
+  type Slot,
 } from "../lib/listPageSitemap";
 import { getCmsPageList, getPage } from "../source";
 
@@ -31,13 +32,16 @@ const version = home.renderConfig.version;
 // of pages in code that aren't written again (a locale that was removed) leave the sitemap.
 const codeEntries: SitemapEntry[] = [];
 for (const name of Object.keys(pages) as (keyof typeof pages)[]) {
-  const page = await getPage(name);
-  if (!page) throw new Error(`No content for the page "${name}"`);
+  let slots: Slot[] | undefined;
   for (const locale of LOCALES) {
+    const page = await getPage(name, locale);
+    if (!page) continue;
+    slots = slotsOf(page);
     const existing = sitemap.find((e) => e.url === localePath(locale, PAGE_URLS[name]));
-    codeEntries.push(codePageEntry({ name, url: PAGE_URLS[name], locale, slots: slotsOf(page) }, existing, version));
+    codeEntries.push(codePageEntry({ name, url: PAGE_URLS[name], locale, slots }, existing, version));
   }
-  console.info(`${PAGE_URLS[name]}: ${slotsOf(page).map(({ id, type }) => (id === type ? id : `${id} (${type})`)).join(", ")}`);
+  if (!slots) throw new Error(`The page "${name}" is in none of the locales`);
+  console.info(`${PAGE_URLS[name]}: ${slots.map(({ id, type }) => (id === type ? id : `${id} (${type})`)).join(", ")}`);
 }
 const codePageNames: string[] = Object.keys(pages);
 const isCodeEntry = (e: SitemapEntry) =>
@@ -51,9 +55,10 @@ if (problems.length) throw new Error(`Pages in the CMS that can't go into the si
 
 const cmsEntries: SitemapEntry[] = [];
 for (const { id, slug } of cmsPages) {
-  const page = await getPage(id);
-  if (!page) continue;
-  for (const locale of LOCALES) cmsEntries.push(cmsPageEntry({ id, slug: slug!, locale, slots: slotsOf(page) }, version));
+  for (const locale of LOCALES) {
+    const page = await getPage(id, locale);
+    if (page) cmsEntries.push(cmsPageEntry({ id, slug: slug!, locale, slots: slotsOf(page) }, version));
+  }
 }
 
 // Entries of pages made in the CMS are replaced, so a page that is gone leaves the sitemap.

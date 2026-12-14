@@ -1,42 +1,70 @@
 // Where content comes from: the CMS if one is configured and has it published, otherwise code.
-import { listPage, withIdSuffixes, type ListPage, type PageContent } from "./content/definePage";
-import { footer, footerDefinition, type FooterData } from "./content/footer";
-import { header, headerDefinition, type HeaderData } from "./content/header";
+// Pages are read in one locale; the header and footer with every locale's values (siteCommon picks one).
+import {
+  listPage,
+  localesOf,
+  localizeWidget,
+  withIdSuffixes,
+  type ListPage,
+  type PageContent,
+  type PlacedWidget,
+} from "./content/definePage";
+import { footer, footerDefinition, type FooterContent } from "./content/footer";
+import { header, headerDefinition, type HeaderContent } from "./content/header";
+import type { Locale } from "./content/locales";
 import pages from "./content/pages";
+import widgets from "./content/widgets";
+import { localize } from "./content/localize";
 import { getCms } from "./sources";
 
+const inLocale = (placed: PlacedWidget[], locale: Locale): PlacedWidget[] =>
+  placed.map((widget) => ({ ...widget, data: localizeWidget(widget.type, widget.data, locale) }));
+
 /**
- * A page's page head and widget list, in order. Once the CMS has the page, its list decides
- * which widgets are on it; a part it doesn't have yet comes from code, with a warning.
+ * A page in code in a locale: its page head and widget list, in order; undefined if the page isn't
+ * in that locale. Once the CMS has the page, its list decides which widgets are on it; a part it
+ * doesn't have yet comes from code, with a warning.
  */
-export const getListPage = async (id: string, page: PageContent): Promise<ListPage> => {
-  const code = listPage(page);
+export const getListPage = async (id: string, page: PageContent, locale: Locale): Promise<ListPage | undefined> => {
+  if (!localesOf(page).includes(locale)) return undefined;
+  const code = listPage(page, locale);
   const source = getCms();
   const cms = await source?.getListPage(id);
   if (source && !cms) console.warn(`[source] "${id}" is not published in the CMS, using the content in code`);
   if (cms && !cms.head) console.warn(`[source] "${id}" has no page head in the CMS, using the one in code`);
   if (cms && !cms.widgets) console.warn(`[source] "${id}" has no widget list in the CMS, using the widgets in code`);
-  return { head: cms?.head ?? code.head, widgets: withIdSuffixes(cms?.widgets ?? code.widgets) };
+  return {
+    head: cms?.head ? localize(widgets.pageHead.fields, cms.head, locale) : code.head,
+    widgets: withIdSuffixes(cms?.widgets ? inLocale(cms.widgets, locale) : code.widgets),
+  };
 };
 
-/** A page made in the CMS, by its document id; undefined if it isn't published there. */
-export const getCmsPage = async (id: string): Promise<ListPage | undefined> => {
+/** A page made in the CMS in a locale, by its document id; undefined if it isn't published there. */
+export const getCmsPage = async (id: string, locale: Locale): Promise<ListPage | undefined> => {
   const cms = await getCms()?.getListPage(id);
-  return cms && { head: cms.head ?? {}, widgets: withIdSuffixes(cms.widgets ?? []) };
+  return (
+    cms && {
+      head: localize(widgets.pageHead.fields, cms.head ?? {}, locale),
+      widgets: withIdSuffixes(inLocale(cms.widgets ?? [], locale)),
+    }
+  );
 };
 
 /** Every page published in the CMS, by document id and URL slug; none without a CMS. */
 export const getCmsPageList = async (): Promise<{ id: string; slug: string | null }[]> =>
   (await getCms()?.getPageList()) ?? [];
 
-/** Any list page by id: one with content in code (src/content/pages/index.ts), else one made in the CMS. */
-export const getPage = (id: string): Promise<ListPage | undefined> => {
+/** Any list page by id in a locale: one with content in code (src/content/pages/index.ts), else one made in the CMS. */
+export const getPage = (id: string, locale: Locale): Promise<ListPage | undefined> => {
   const code = (pages as Record<string, PageContent>)[id];
-  return code ? getListPage(id, code) : getCmsPage(id);
+  return code ? getListPage(id, code, locale) : getCmsPage(id, locale);
 };
 
-/** The header and footer every page has. One the CMS doesn't have yet comes from code, with a warning. */
-export const getHeaderAndFooter = async (): Promise<{ header: HeaderData; footer: FooterData }> => {
+/**
+ * The header and footer every page has, with every locale's values. One the CMS doesn't have yet
+ * comes from code, with a warning.
+ */
+export const getHeaderAndFooter = async (): Promise<{ header: HeaderContent; footer: FooterContent }> => {
   const code = { header, footer };
   const source = getCms();
   if (!source) return code;

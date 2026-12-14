@@ -4,6 +4,8 @@ import {listPage} from '../../web/src/content/definePage'
 import {home} from '../../web/src/content/pages/home'
 import {footer, footerDefinition} from '../../web/src/content/footer'
 import {header, headerDefinition} from '../../web/src/content/header'
+import {DEFAULT_LOCALE} from '../../web/src/content/locales'
+import {localize} from '../../web/src/content/localize'
 import {getHeaderAndFooter} from '../../web/src/source'
 import {sanity} from '../../web/src/sources/sanity'
 import {assetUrls, buildFieldsDocument, buildPage, type AssetKind} from './pageDocument'
@@ -54,20 +56,20 @@ const fakeUploads = () => {
 test('widget ids in code become keys, and image URLs become images', () => {
   const document = buildPage('home', home, fakeUploads().assetOf)
   expect(document._id).toBe('home')
-  expect(document.widgets.map(({_key}) => _key)).toEqual(listPage(home).widgets.map(({id}) => id))
+  expect(document.widgets.map(({_key}) => _key)).toEqual(listPage(home, DEFAULT_LOCALE).widgets.map(({id}) => id))
   const features = document.widgets.find(({_type}) => _type === 'helloFeatures') as Record<string, any>
   expect(features.features.map(({_key}: {_key: string}) => _key)).toEqual(['f1', 'f2', 'f3'])
   expect(features.features[0].image.asset._ref).toMatch(/^image-/)
 })
 
-test('the site reads back the content in code', async () => {
+test('the site reads back the content in code, in the default locale', async () => {
   const {assetOf, onCdn} = fakeUploads()
   const document = buildPage('home', home, assetOf)
   const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
     Response.json({result: document})) as unknown as typeof fetch)
   try {
     // The same content, with images on Sanity's CDN instead of their URLs in code.
-    expect(await sanity.getListPage('home')).toEqual(onCdn(listPage(home)))
+    expect(await sanity.getListPage('home')).toEqual(onCdn(listPage(home, DEFAULT_LOCALE)))
   } finally {
     fetchSpy.mockRestore()
   }
@@ -83,7 +85,13 @@ test('the site reads back the header and footer in code', async () => {
   const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
     Response.json({result: documents})) as unknown as typeof fetch)
   try {
-    expect(await getHeaderAndFooter()).toEqual(onCdn({header, footer}))
+    // Until the schema has a field per locale, Sanity holds the default locale's content.
+    expect(await getHeaderAndFooter()).toEqual(
+      onCdn({
+        header: localize(headerDefinition.fields, header, DEFAULT_LOCALE),
+        footer: localize(footerDefinition.fields, footer, DEFAULT_LOCALE),
+      }),
+    )
   } finally {
     fetchSpy.mockRestore()
   }

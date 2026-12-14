@@ -11,6 +11,65 @@ export const DEFAULT_LOCALE: Locale = "en-ae";
 A locale is written in lowercase: a language (`en`) or a language and region (`en-ae`). A test
 checks the list.
 
+## Translating content
+
+Each field is translated or shared by its type:
+
+| Field type | Per locale |
+|---|---|
+| `string`, `text`, `strings` | translated |
+| `image`, `video` | translated as a whole: the file and its alt text or title |
+| `link` | its `label` is translated, its `href` shared |
+| `number`, `boolean`, `color`, `date` | shared |
+| `list` | its items are the same in every locale; each item's fields follow this table |
+
+In code, a translated field takes a value per locale, or one value for every locale:
+
+```ts
+HelloBanner: {
+  heading: { "en-ae": "Hello, World.", "ar-ae": "مرحباً بالعالم." },
+  cta: { label: { "en-ae": "Get Started", "ar-ae": "ابدأ الآن" }, href: "#features" },
+  backgroundImage: {
+    "en-ae": { src: "/images/banner-en.jpg", alt: "Summer sale" },
+    "ar-ae": { src: "/images/banner-ar.jpg", alt: "تخفيضات الصيف" },
+  },
+  accentColor: "#818cf8",              // shared: one value
+},
+HelloTerminal: { lines: ["$ streak-forge build"] },   // one value: the same in every locale
+```
+
+TypeScript checks the locale names, and that shared fields have one value. Widgets don't change:
+`props.data` has the page's locale's values (`heading: "مرحباً بالعالم."`).
+
+- Text a locale has no value for is left out, so the widget shows nothing for it.
+- An image or video a locale has no value for is the default locale's.
+- One value for every locale suits names and code. Text written that way shows in that language
+  on every locale's pages, and so does a plain image's alt text: give the image per locale, even
+  with the same `src`, to translate its alt text.
+
+### Overriding a field's default
+
+`localized` in a widget definition makes one field translated or shared:
+
+```ts
+logo:  { type: "image", localized: false },  // the same image in every locale
+code:  { type: "string", localized: false }, // a product code
+theme: { type: "color", localized: true },   // a colour per locale
+```
+
+The header's logo, its links' `href` and HelloAnimated's card icons are shared this way.
+
+### The locales a page is in
+
+A page in code is in every locale. To leave it out of some, list the ones it is in; it isn't built
+in the others:
+
+```ts
+export const pricing = definePage({ /* … */ }, { locales: ["en-ae"] });
+```
+
+A test checks that each page fills its required fields in each of its locales.
+
 ## URLs
 
 The default locale's pages have no prefix; every other locale's pages start with its code:
@@ -33,4 +92,9 @@ entries keep their renderIds (`aboutRenderId`); the others end with the locale
 (`aboutRenderId-ar-ae`, `page-<id>-ar-ae`).
 
 After adding or removing a locale, run `bun run sitemap` in `web`; entries of a removed locale
-leave the sitemap.
+leave the sitemap. A page that isn't in a locale gets no entry there.
+
+## The CMS
+
+Sanity doesn't hold translations yet: `bun run reset` writes the default locale's content, and
+what is published in Sanity shows in every locale.

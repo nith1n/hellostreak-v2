@@ -47,45 +47,45 @@ const pageHead = { _type: "pageHead", title: "CMS", description: "CMS" };
 describe("choosing the source", () => {
   test("code, without a request, when no CMS is selected", async () => {
     delete process.env.CMS;
-    const code = await getListPage("home", home);
-    expect(code.head).toEqual(listPage(home).head);
-    expect(code.widgets.map(({ id }) => id)).toEqual(listPage(home).widgets.map(({ id }) => id));
+    const code = (await getListPage("home", home, "en-ae"))!;
+    expect(code.head).toEqual(listPage(home, "en-ae").head);
+    expect(code.widgets.map(({ id }) => id)).toEqual(listPage(home, "en-ae").widgets.map(({ id }) => id));
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   test("code, with a warning, when the page is not published", async () => {
     respond(null);
-    expect((await getListPage("home", page)).head).toEqual({ title: "Code", description: "Code" });
+    expect((await getListPage("home", page, "en-ae"))!.head).toEqual({ title: "Code", description: "Code" });
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
   test("an unreachable or failing Sanity is an error", async () => {
     respond(null, 500);
-    expect(getListPage("home", home)).rejects.toThrow("500");
+    expect(getListPage("home", home, "en-ae")).rejects.toThrow("500");
   });
 
   test("code, without a request, when CMS is none, even with Sanity's values set", async () => {
     process.env.CMS = "none";
-    expect((await getListPage("home", home)).head).toEqual(listPage(home).head);
+    expect((await getListPage("home", home, "en-ae"))!.head).toEqual(listPage(home, "en-ae").head);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   test("a CMS that doesn't exist is an error", async () => {
     process.env.CMS = "wordpress";
-    expect(getListPage("home", home)).rejects.toThrow('CMS="wordpress" is not one of: sanity, none');
+    expect(getListPage("home", home, "en-ae")).rejects.toThrow('CMS="wordpress" is not one of: sanity, none');
   });
 
   test("Sanity without its project id or dataset is an error", async () => {
     delete process.env.SANITY_PROJECT_ID;
-    expect(getListPage("home", home)).rejects.toThrow("CMS=sanity needs SANITY_PROJECT_ID");
+    expect(getListPage("home", home, "en-ae")).rejects.toThrow("CMS=sanity needs SANITY_PROJECT_ID");
     delete process.env.SANITY_DATASET;
-    expect(getListPage("home", home)).rejects.toThrow("SANITY_PROJECT_ID and SANITY_DATASET");
+    expect(getListPage("home", home, "en-ae")).rejects.toThrow("SANITY_PROJECT_ID and SANITY_DATASET");
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   test("asks for the published page", async () => {
     respond(null);
-    await getListPage("home", home);
+    await getListPage("home", home, "en-ae");
     const url = new URL(String(fetchSpy.mock.calls[0]?.[0]));
     expect(url.pathname).toEndWith("/data/query/dataset");
     expect(url.searchParams.get("$id")).toBe('"home"');
@@ -104,7 +104,7 @@ describe("Sanity's widget list", () => {
       ],
     });
     const image = { src: "https://cdn.sanity.io/images/project/dataset/abc123-600x400.jpg", width: 600, height: 400 };
-    expect(await getListPage("x", page)).toEqual({
+    expect(await getListPage("x", page, "en-ae"))!.toEqual({
       head: { title: "CMS", description: "CMS" },
       widgets: [
         { id: "f", type: "HelloFeatures", data: { heading: "CMS", features: [{ id: "k1", title: "T", description: "D", image: { ...image, alt: "A" } }] } },
@@ -117,12 +117,12 @@ describe("Sanity's widget list", () => {
 
   test("a widget removed in Sanity stays removed; an empty list is an empty page", async () => {
     respond({ pageHead, widgets: [] });
-    expect((await getListPage("x", page)).widgets).toEqual([]);
+    expect((await getListPage("x", page, "en-ae"))!.widgets).toEqual([]);
   });
 
   test("an emptied optional field stays empty, with no value from code", async () => {
     respond({ pageHead, widgets: [{ _key: "b", _type: "helloBanner", heading: "CMS", cta: null, subheading: "" }] });
-    expect((await getListPage("x", page)).widgets[0]?.data).toEqual({ heading: "CMS" });
+    expect((await getListPage("x", page, "en-ae"))!.widgets[0]?.data).toEqual({ heading: "CMS" });
   });
 
   test("images and videos: URLs and sizes from their files, and only the parts that are filled in", async () => {
@@ -156,13 +156,13 @@ describe("Sanity's widget list", () => {
 
   test("a widget code doesn't have is left out, with a warning", async () => {
     respond({ pageHead, widgets: [{ _key: "g", _type: "gone" }, features] });
-    expect((await getListPage("x", page)).widgets.map(({ id }) => id)).toEqual(["f"]);
+    expect((await getListPage("x", page, "en-ae"))!.widgets.map(({ id }) => id)).toEqual(["f"]);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
   test("a page without a page head or list yet takes them from code, with warnings", async () => {
     respond({ HelloBanner: { heading: "old shape" } });
-    const data = await getListPage("x", page);
+    const data = (await getListPage("x", page, "en-ae"))!;
     expect(data.head).toEqual({ title: "Code", description: "Code" });
     expect(data.widgets.map(({ id }) => id)).toEqual(["HelloBanner", "MoreBanner"]);
     expect(data.widgets[1]?.data).toMatchObject({ idSuffix: "-MoreBanner" });
@@ -253,7 +253,7 @@ describe("pages made in the CMS", () => {
 
   test("are read by document id, with their metadata as the page head", async () => {
     respond(cmsPage);
-    const page = await getPage("abc-123");
+    const page = await getPage("abc-123", "en-ae");
     expect(page?.head).toEqual({ title: "Pricing", description: "What it costs" });
     expect(page?.widgets.map(({ id, data }) => [id, data])).toEqual([
       ["b", { heading: "Plans" }],
@@ -264,7 +264,7 @@ describe("pages made in the CMS", () => {
 
   test("a new page with no widgets yet is empty, with nothing from code", async () => {
     respond({ _id: "new", _type: "page", title: "New" });
-    expect(await getPage("new")).toEqual({ head: { title: "New" }, widgets: [] });
+    expect(await getPage("new", "en-ae")).toEqual({ head: { title: "New" }, widgets: [] });
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -279,7 +279,7 @@ describe("pages made in the CMS", () => {
   test("don't exist without a CMS", async () => {
     delete process.env.CMS;
     expect(await getCmsPageList()).toEqual([]);
-    expect(await getPage("abc-123")).toBeUndefined();
+    expect(await getPage("abc-123", "en-ae")).toBeUndefined();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 

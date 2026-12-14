@@ -12,7 +12,7 @@ export default defineWidget({
       type: "list",
       required: true,
       of: {
-        icon: { type: "string", required: true, description: "An emoji." },
+        icon: { type: "string", required: true, localized: false, description: "An emoji." },
         title: { type: "string", required: true },
         description: { type: "text", required: true },
       },

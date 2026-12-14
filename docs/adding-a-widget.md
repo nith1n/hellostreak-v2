@@ -21,6 +21,10 @@ export default defineWidget({
 
 See [field types](adding-a-field-type.md#the-field-types) for what each field can be.
 
+Text, images and videos are translated per locale, a link's label too; other fields are shared.
+`localized: false` or `localized: true` on a field changes that; see
+[Localization](localization.md#translating-content).
+
 Then add it to `web/src/content/widgets/index.ts`:
 
 ```ts
@@ -65,6 +69,7 @@ Rules:
 - No React hooks. For browser code, use `Script` (see [web/CLAUDE.md](../web/CLAUDE.md#script-component-client-interactivity)).
 - A page can have the widget twice, so add `idSuffix` to every DOM id, Script id and Dynamic id.
 - Show nothing for an empty optional field, not a fallback text.
+- `props.data` holds the page's locale's values: the widget doesn't pick a locale itself.
 
 ## 3. Put it on a page
 

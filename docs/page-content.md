@@ -19,11 +19,14 @@ description:
 
 ```ts
 export const home = definePage({
-  PageHead: { title: "Hello Streak", description: "…" },
-  HelloBanner: { heading: "Hello, World.", backgroundImage: { src: "https://…" } },
-  HelloMessage: { quote: "…" },
+  PageHead: { title: { "en-ae": "Hello Streak", "ar-ae": "…" }, description: { "en-ae": "…", "ar-ae": "…" } },
+  HelloBanner: { heading: { "en-ae": "Hello, World.", "ar-ae": "مرحباً بالعالم." }, backgroundImage: { src: "https://…" } },
+  HelloMessage: { quote: { "en-ae": "…", "ar-ae": "…" } },
 });
 ```
+
+Translated fields take a value per locale (`{ "en-ae": …, "ar-ae": … }`) or one value for every
+locale; see [Localization](localization.md#translating-content).
 
 - **Reorder**: move the entries.
 - **Remove**: delete the entry.
@@ -75,7 +78,8 @@ To link to it, add it to the header's links in `header.ts`.
 ## Images
 
 An image is its `src` (a URL or a path in `web/public`) and its alt text:
-`{ src: "/images/streak-logo.svg", alt: "Streak.js" }`. Videos are like this too, with a poster
+`{ src: "/images/streak-logo.svg", alt: "Streak.js" }`, or one per locale
+(`{ "en-ae": { src, alt }, "ar-ae": { src, alt } }`). Videos are like this too, with a poster
 image and a title. See [Images and videos](adding-a-field-type.md#images-and-videos).
 
 ## The CMS has the old content?

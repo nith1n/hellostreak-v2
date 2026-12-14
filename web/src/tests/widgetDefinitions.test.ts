@@ -1,7 +1,8 @@
 import { describe, test, expect } from "bun:test";
 import { readdirSync } from "fs";
 import { join } from "path";
-import { definePage, pageData, use } from "../content/definePage";
+import { definePage, localesOf, pageData, use } from "../content/definePage";
+import { LOCALES } from "../content/locales";
 import allWidgets from "../content/widgets";
 import type { Widget } from "../content/defineWidget";
 
@@ -29,7 +30,10 @@ describe("widget definitions", () => {
 
 describe("use", () => {
   test("the page's values replace the widget's defaults", () => {
-    expect(use("HelloMessage", { quote: "Q" }).data).toEqual({ quote: "Q", author: "Streak.js Team" });
+    expect(use("HelloMessage", { quote: "Q" }).data).toEqual({
+      quote: "Q",
+      author: { "en-ae": "Streak.js Team", "ar-ae": "فريق Streak.js" },
+    });
     expect(use("HelloMessage", { quote: "Q", author: "Me" }).data).toEqual({ quote: "Q", author: "Me" });
   });
 
@@ -51,10 +55,8 @@ describe("definePage", () => {
       HelloMessage: { quote: "A" },
       SecondMessage: use("HelloMessage", { quote: "B" }),
     });
-    expect(Object.values(page).map(({ widget, data }) => [widget.name, data])).toEqual([
-      ["helloMessage", { quote: "A", author: "Streak.js Team" }],
-      ["helloMessage", { quote: "B", author: "Streak.js Team" }],
-    ]);
+    expect(Object.values(page).map(({ widget }) => widget.name)).toEqual(["helloMessage", "helloMessage"]);
+    expect(Object.values(page).map(({ data }) => data.quote)).toEqual(["A", "B"]);
   });
 
   test("ids and values are checked", () => {
@@ -67,6 +69,22 @@ describe("definePage", () => {
     // @ts-expect-error not a widget
     expect(() => use("Nope", {})).toThrow();
   });
+
+  test("translated fields take a value per locale; shared fields don't", () => {
+    definePage({ HelloBanner: { heading: { "en-ae": "Hi", "ar-ae": "مرحباً" }, accentColor: "#fff" } });
+    definePage({ HelloBanner: { heading: "Same everywhere", cta: { label: { "ar-ae": "ابدأ" }, href: "/" } } });
+    // @ts-expect-error a shared field (color) has one value
+    definePage({ HelloBanner: { heading: "x", accentColor: { "en-ae": "#fff" } } });
+    // @ts-expect-error not a locale
+    definePage({ HelloBanner: { heading: { "ar-ea": "x" } } });
+    // @ts-expect-error a link's href is shared
+    definePage({ HelloBanner: { heading: "x", cta: { label: "Go", href: { "en-ae": "/" } } } });
+  });
+
+  test("a page is in every locale unless it lists its locales", () => {
+    expect(localesOf(definePage({ HelloMessage: { quote: "A" } }))).toEqual(LOCALES);
+    expect(localesOf(definePage({ HelloMessage: { quote: "A" } }, { locales: ["ar-ae"] }))).toEqual(["ar-ae"]);
+  });
 });
 
 describe("repeated widgets", () => {
@@ -77,7 +95,7 @@ describe("repeated widgets", () => {
   });
 
   test("only the second and later uses of a widget get an idSuffix", () => {
-    const data = pageData(page) as Record<string, { idSuffix?: string }>;
+    const data = pageData(page, "en-ae") as Record<string, { idSuffix?: string }>;
     expect(data.HelloBanner?.idSuffix).toBeUndefined();
     expect(data.SecondBanner?.idSuffix).toBe("-SecondBanner");
     expect(data.HelloMessage?.idSuffix).toBeUndefined();
