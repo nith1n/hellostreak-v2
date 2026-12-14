@@ -9,7 +9,15 @@ bun run reset home                     # a draft of Home, to check and publish i
 bun run reset header footer --publish  # published straight away
 bun run reset all                      # every page in code, the header and the footer
 bun run reset all --dry-run            # shows the documents, writes nothing
+bun run reset all --locale ar-ae       # only Arabic, from the code; the rest stays as it is
 ```
+
+- It writes every locale, and a page's Locales from `definePage` (every locale by default). A value
+  that is the same in every locale in code goes into each locale's input; one image or video for
+  every locale goes into the default locale's, which the others use.
+- With `--locale`, only that locale's values change, in the widgets code has too. The other
+  locales, colours and other shared values, the widget list and widgets only Sanity has stay as
+  editors left them, and the locale is ticked in Locales. The document must be in Sanity already.
 
 - Without `--publish`, it writes drafts: publish them in Studio.
 - Images and videos in code (URLs, or paths in `web/public`) are uploaded once, then reused.

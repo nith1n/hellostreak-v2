@@ -5,7 +5,8 @@ import getListPageData from "../handlers/ListPageHandler";
 import { footer } from "../content/footer";
 import { header } from "../content/header";
 import getCommonData from "../handlers/CommonHandler";
-import { getCmsPageList, getHeaderAndFooter, getListPage, getPage } from "../source";
+import { LOCALES } from "../content/locales";
+import { getCmsPageList, getHeaderAndFooter, getListPage, getPage, getSitePages } from "../source";
 import { sanity } from "../sources/sanity";
 
 const ENV = ["CMS", "SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
@@ -299,5 +300,66 @@ describe("pages made in the CMS", () => {
     const data = (await getListPageData({ pageName: "gone", widgets: [] })) as Record<string, unknown>;
     expect(data.PageHead).toEqual({});
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("translations in Sanity", () => {
+  test("a translated field is read per locale, and each page gets its locale's values", async () => {
+    respond({
+      locales: ["en-ae", "ar-ae"],
+      pageHead: { _type: "pageHead", title: { en_ae: "Home", ar_ae: "الرئيسية" }, description: { en_ae: "D" } },
+      widgets: [
+        {
+          _key: "b",
+          _type: "helloBanner",
+          heading: { en_ae: "Hello", ar_ae: "مرحباً" },
+          cta: { label: { en_ae: "Go", ar_ae: "اذهب" }, href: "/about" },
+          backgroundImage: { en_ae: IMAGE, ar_ae: { _type: "image" } },
+          accentColor: "#fff",
+        },
+      ],
+    });
+    const raw = (await sanity.getListPage("home"))!;
+    expect(raw.locales).toEqual(["en-ae", "ar-ae"]);
+    expect(raw.widgets?.[0]?.data).toMatchObject({ heading: { "en-ae": "Hello", "ar-ae": "مرحباً" }, accentColor: "#fff" });
+
+    const ar = (await getListPage("home", home, "ar-ae"))!;
+    expect(ar.head).toEqual({ title: "الرئيسية" });
+    expect(ar.widgets[0]?.data).toEqual({
+      heading: "مرحباً",
+      cta: { label: "اذهب", href: "/about" },
+      // No Arabic image: the default locale's.
+      backgroundImage: { src: "https://cdn.sanity.io/images/project/dataset/abc123-600x400.jpg", width: 600, height: 400 },
+      accentColor: "#fff",
+    });
+  });
+
+  test("a value stored before the field was translated is the same in every locale", async () => {
+    respond({ pageHead, widgets: [{ _key: "b", _type: "helloBanner", heading: "Plain" }] });
+    expect((await getListPage("home", home, "ar-ae"))!.widgets[0]?.data).toEqual({ heading: "Plain" });
+  });
+
+  test("a page isn't there in a locale its Locales field doesn't tick", async () => {
+    respond({ locales: ["en-ae"], pageHead, widgets: [] });
+    expect(await getListPage("home", home, "ar-ae")).toBeUndefined();
+    expect(await getListPage("home", home, "en-ae")).toBeDefined();
+    respond({ _id: "p", _type: "page", locales: ["ar-ae"], title: { ar_ae: "صفحة" } });
+    expect(await getPage("p", "en-ae")).toBeUndefined();
+    expect((await getPage("p", "ar-ae"))?.head).toEqual({ title: "صفحة" });
+  });
+
+  test("the site's pages for links have their locales from Sanity", async () => {
+    fetchSpy.mockImplementation((async (url: string) => {
+      const query = new URL(url).searchParams.get("query") ?? "";
+      const result = query.includes('_type == "page"')
+        ? [{ id: "p", slug: "pricing", locales: ["en-ae"] }, { id: "q", slug: "offers" }]
+        : [{ id: "about", locales: ["en-ae"] }];
+      return Response.json({ result });
+    }) as unknown as typeof fetch);
+    const pages = await getSitePages();
+    expect(pages.find(({ url }) => url === "/about")?.locales).toEqual(["en-ae"]);
+    expect(pages.find(({ url }) => url === "/docs")?.locales).toEqual(LOCALES);
+    expect(pages.find(({ url }) => url === "/pricing")?.locales).toEqual(["en-ae"]);
+    expect(pages.find(({ url }) => url === "/offers")?.locales).toEqual(LOCALES);
   });
 });

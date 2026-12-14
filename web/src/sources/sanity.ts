@@ -1,8 +1,9 @@
 // Page content from Sanity. Nothing else in web knows about Sanity.
-import type { Field, Fields } from "../content/defineWidget";
-import { widgetNamed, widgetType, type ListPage, type PlacedWidget } from "../content/definePage";
+import { isLocalized, type Field, type Fields } from "../content/defineWidget";
+import { widgetNamed, widgetType, type PlacedWidget } from "../content/definePage";
+import { isLocale, localeOfKey, type Locale } from "../content/locales";
 import widgets from "../content/widgets";
-import type { Cms } from "./cms";
+import type { Cms, CmsPage } from "./cms";
 
 type Raw = Record<string, unknown>;
 
@@ -50,8 +51,26 @@ const fileUrl = (file: unknown) => {
 const isEmpty = (value: unknown) =>
   value === undefined || value === null || value === "" || (Array.isArray(value) && !value.length);
 
+const isObject = (value: unknown): value is Raw => !!value && typeof value === "object" && !Array.isArray(value);
+
+/**
+ * A translated value as Sanity stores it ({ en_ae: …, ar_ae: … }) as a value per locale
+ * ({ "en-ae": …, "ar-ae": … }), each read with read; undefined if no locale has one. A value
+ * stored before the field was translated (a plain string) is the same in every locale.
+ */
+const perLocale = (value: unknown, read: (value: unknown) => unknown): unknown => {
+  const entries = isObject(value) ? Object.entries(value).filter(([key]) => !key.startsWith("_")) : [];
+  if (!entries.length || !entries.every(([key]) => localeOfKey(key))) return read(value);
+  const values = entries.flatMap(([key, item]) => {
+    const itemValue = isEmpty(item) ? undefined : read(item);
+    return itemValue === undefined ? [] : [[localeOfKey(key)!, itemValue] as const];
+  });
+  return values.length ? Object.fromEntries(values) : undefined;
+};
+
 const toValue = (field: Field, value: unknown): unknown => {
   if (isEmpty(value)) return undefined;
+  if (isLocalized(field)) return perLocale(value, (item) => toValue({ ...field, localized: false } as Field, item));
   switch (field.type) {
     case "image": {
       const image = imageOf(value);
@@ -65,7 +84,9 @@ const toValue = (field: Field, value: unknown): unknown => {
       return src && { src, ...(posterSrc && { poster: posterSrc }), ...(title ? { title } : {}) };
     }
     case "link": {
-      const { label, href } = value as Raw;
+      // Its label is translated unless the field says localized: false.
+      const { href } = value as Raw;
+      const label = field.localized === false ? (value as Raw).label : perLocale((value as Raw).label, (item) => item);
       return label && href ? { label, href } : undefined;
     }
     case "list":
@@ -91,25 +112,48 @@ const toPlaced = (id: string, item: Raw): PlacedWidget[] => {
   return [{ id: String(item._key), type: widgetType(widget.name), data: toData(widget.fields, item) }];
 };
 
+/** The locales a document is built in, from its Locales field; undefined if it has none. */
+const localesOf = (document: Raw): Locale[] | undefined =>
+  Array.isArray(document.locales) ? document.locales.map(String).filter(isLocale) : undefined;
+
 /**
  * A published page with a widget list; undefined if there is no such page.
- * A part the page doesn't have yet (its page head or its list) is left out.
+ * A part the page doesn't have yet (its page head, its list, its locales) is left out.
  */
-const getListPage = async (id: string): Promise<Partial<ListPage> | undefined> => {
+const getListPage = async (id: string): Promise<CmsPage | undefined> => {
   const document = await fetchDocument(id);
   if (!document) return undefined;
   // Home has a page head; a page made in Sanity has its title and description in its metadata.
   const head = (document._type === "page" ? document : document.pageHead) as Raw | undefined;
   const items = document.widgets as Raw[] | undefined;
+  const locales = localesOf(document);
   return {
     ...(head && { head: toData(widgets.pageHead.fields, head) }),
     ...(items && { widgets: items.flatMap((item) => toPlaced(id, item)) }),
+    ...(locales && { locales }),
   };
 };
 
-/** Every published page made in Sanity: its document id and its URL slug. */
-const getPageList = () =>
-  query<{ id: string; slug: string | null }[]>('*[_type == "page"] | order(slug.current asc){"id": _id, "slug": slug.current}', {});
+/** Every published page made in Sanity: its document id, its URL slug, and its locales if it has them. */
+const getPageList = async () => {
+  const pages = await query<{ id: string; slug: string | null; locales?: unknown }[]>(
+    '*[_type == "page"] | order(slug.current asc){"id": _id, "slug": slug.current, locales}',
+    {},
+  );
+  return pages.map(({ id, slug, locales }) => {
+    const read = localesOf({ locales });
+    return { id, slug, ...(read && { locales: read }) };
+  });
+};
+
+/** The locales each published page with a Locales field is built in, by document id. */
+const getPageLocales = async (): Promise<Record<string, Locale[]>> => {
+  const pages = await query<{ id: string; locales?: unknown }[]>('*[defined(locales)]{"id": _id, locales}', {});
+  return Object.fromEntries(pages.flatMap(({ id, locales }) => {
+    const read = localesOf({ locales });
+    return read ? [[id, read]] : [];
+  }));
+};
 
 /**
  * Published documents whose fields are their content, such as the header, by id, each read
@@ -126,4 +170,10 @@ const getDocuments = async (fieldsById: Record<string, Fields>): Promise<Record<
 };
 
 /** Sanity as the CMS (see ./cms.ts). */
-export const sanity: Cms = { env: ["SANITY_PROJECT_ID", "SANITY_DATASET"], getListPage, getPageList, getDocuments };
+export const sanity: Cms = {
+  env: ["SANITY_PROJECT_ID", "SANITY_DATASET"],
+  getListPage,
+  getPageList,
+  getPageLocales,
+  getDocuments,
+};

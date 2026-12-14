@@ -32,3 +32,17 @@ export const htmlLang = (locale: string): string => {
   const [language, region] = locale.split("-");
   return region ? `${language}-${region.toUpperCase()}` : language;
 };
+
+/** A locale as a name that fits where "-" can't go, such as a CMS field: "en-ae" → "en_ae". */
+export const localeKey = (locale: string): string => locale.replace("-", "_");
+
+/** The locale a localeKey stands for: "en_ae" → "en-ae"; undefined if it is none. */
+export const localeOfKey = (key: string): Locale | undefined => LOCALES.find((locale) => localeKey(locale) === key);
+
+/** A locale's name, in English unless another locale is given: "Arabic (United Arab Emirates)". */
+export const localeName = (locale: string, inLocale = "en"): string => {
+  const [language = "", region] = locale.split("-");
+  const languageName = new Intl.DisplayNames([inLocale], { type: "language" }).of(language) ?? language;
+  if (!region) return languageName;
+  return `${languageName} (${new Intl.DisplayNames([inLocale], { type: "region" }).of(region.toUpperCase()) ?? region})`;
+};

@@ -2,6 +2,20 @@
 
 Start Studio first (see [Sanity setup](README.md#run-studio)).
 
+## Translations
+
+Every text, image and video has an input per locale, one under the other ("English (United Arab
+Emirates)", "Arabic (United Arab Emirates)"); a link has a label per locale and one link. Colours,
+numbers and other settings have one input for every locale.
+
+- **Locales** (at the top of each page): the page is built in the ticked locales only. Unticking
+  Arabic takes the page out of `/ar-ae` at the next build.
+- A required field must be filled in each ticked locale.
+- An image or video left empty in a locale uses the default locale's: upload one only where it
+  differs, such as a banner with text in it.
+- Text left empty in a locale shows nothing there.
+- The header and footer have no Locales: they are in every locale.
+
 ## Home and the other pages in code
 
 Change the page head and the widgets: add, remove, drag to reorder, or add the same widget twice.
@@ -11,9 +25,11 @@ Once Home is published, its widget list decides what is on the page.
 
 1. **Pages** → **+** (new page).
 2. Fill in:
-   - **Metadata**: title and description, for the browser tab and search engines.
-   - **URL**: such as `pricing` or `blog/first-post` (lowercase, words joined by `-`). It can't be
-     `/`, `contact`, `docs` or `about`, which are pages in code.
+   - **Locales**: the locales the page is built in.
+   - **Metadata**: title and description in each locale, for the browser tab and search engines.
+   - **URL**: such as `pricing` or `blog/first-post` (lowercase, words joined by `-`), the same in
+     every locale (`/pricing`, `/ar-ae/pricing`). It can't be `/`, `contact`, `docs` or `about`,
+     which are pages in code, or start with a locale (`ar-ae/…`).
    - **Widgets**: the page's sections.
 3. **Publish**.
 
@@ -25,8 +41,8 @@ Edit and publish. They are on every page.
 
 ## After publishing
 
-The site's pages are set at build time, so a new page, or a change to a page's widgets, needs the
-sitemap updated:
+The site's pages are set at build time, so a new page, a change to a page's widgets or to its
+Locales needs the sitemap updated:
 
 ```bash
 cd web

@@ -121,5 +121,15 @@ leave the sitemap. A page that isn't in a locale gets no entry there.
 
 ## The CMS
 
-Sanity doesn't hold translations yet: `bun run reset` writes the default locale's content, and
-what is published in Sanity shows in every locale.
+In Sanity a translated field is one input per locale, stored as `{ en_ae: …, ar_ae: … }`. Pages
+(those in code and those made in Studio) have a **Locales** field: they are built in the ticked
+locales only, and a required field must be filled in those. Once a page in code is published, its
+Locales replace `definePage`'s. The header and footer have none: they are in every locale. See
+[Editing in Studio](sanity/editing.md#translations).
+
+- `web/src/sources/sanity.ts` reads `{ en_ae, ar_ae }` as `{ "en-ae", "ar-ae" }`, so the rest of
+  the site treats CMS content like content in code. A value stored before its field was translated
+  (a plain string) is the same in every locale.
+- `bun run reset` writes every locale; `--locale ar-ae` writes one
+  (see [Resetting to the code](sanity/reset.md)).
+- After a locale is added in `locales.ts`, Studio has its inputs; fill them in, or reset that locale.

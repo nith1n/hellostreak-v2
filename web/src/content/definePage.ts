@@ -87,11 +87,11 @@ export const localizeWidget = (type: string, data: object, locale: Locale): obje
   return widget ? localize(widget.fields, data, locale) : data;
 };
 
-const placedOf = (page: PageContent, locale: Locale): PlacedWidget[] =>
+const placedOf = (page: PageContent, locale?: Locale): PlacedWidget[] =>
   Object.entries(page).map(([id, { widget, data }]) => ({
     id,
     type: widgetType(widget.name),
-    data: localize(widget.fields, data, locale),
+    data: locale ? localize(widget.fields, data, locale) : data,
   }));
 
 /** Each widget's data in a locale, by widget id. */
@@ -100,8 +100,11 @@ export const pageData = <P extends Record<string, { data: object }>>(page: P, lo
     withIdSuffixes(placedOf(page as unknown as PageContent, locale)).map(({ id, data }) => [id, data]),
   ) as PageData<P>;
 
-/** A page in code as a list page in a locale; its widgets are in the order they are written. */
-export const listPage = (page: PageContent, locale: Locale): ListPage => {
+/**
+ * A page in code as a list page in a locale; its widgets are in the order they are written.
+ * Without a locale, the values are as written, with every locale's.
+ */
+export const listPage = (page: PageContent, locale?: Locale): ListPage => {
   const placed = placedOf(page, locale);
   const isFixed = (type: string) => FIXED_WIDGETS.some((name) => widgetType(name) === type);
   const head = placed.find(({ type }) => type === widgetType(widgets.pageHead.name));

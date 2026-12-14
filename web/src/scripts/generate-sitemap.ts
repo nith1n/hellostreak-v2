@@ -40,7 +40,10 @@ for (const name of Object.keys(pages) as (keyof typeof pages)[]) {
     const existing = sitemap.find((e) => e.url === localePath(locale, PAGE_URLS[name]));
     codeEntries.push(codePageEntry({ name, url: PAGE_URLS[name], locale, slots }, existing, version));
   }
-  if (!slots) throw new Error(`The page "${name}" is in none of the locales`);
+  if (!slots) {
+    console.warn(`${PAGE_URLS[name]}: in none of the locales, left out`);
+    continue;
+  }
   console.info(`${PAGE_URLS[name]}: ${slots.map(({ id, type }) => (id === type ? id : `${id} (${type})`)).join(", ")}`);
 }
 const codePageNames: string[] = Object.keys(pages);

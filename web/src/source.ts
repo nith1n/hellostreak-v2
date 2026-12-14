@@ -13,6 +13,7 @@ import { footer, footerDefinition, type FooterContent } from "./content/footer";
 import { header, headerDefinition, type HeaderContent } from "./content/header";
 import type { Locale } from "./content/locales";
 import pages, { codeSitePages } from "./content/pages";
+import { PAGE_URLS } from "./content/pages/urls";
 import type { SitePage } from "./content/localizeLinks";
 import { LOCALES } from "./content/locales";
 import widgets from "./content/widgets";
@@ -24,14 +25,14 @@ const inLocale = (placed: PlacedWidget[], locale: Locale): PlacedWidget[] =>
 
 /**
  * A page in code in a locale: its page head and widget list, in order; undefined if the page isn't
- * in that locale. Once the CMS has the page, its list decides which widgets are on it; a part it
- * doesn't have yet comes from code, with a warning.
+ * in that locale (its Locales in the CMS, else definePage's). Once the CMS has the page, its list
+ * decides which widgets are on it; a part it doesn't have yet comes from code, with a warning.
  */
 export const getListPage = async (id: string, page: PageContent, locale: Locale): Promise<ListPage | undefined> => {
-  if (!localesOf(page).includes(locale)) return undefined;
-  const code = listPage(page, locale);
   const source = getCms();
   const cms = await source?.getListPage(id);
+  if (!(cms?.locales ?? localesOf(page)).includes(locale)) return undefined;
+  const code = listPage(page, locale);
   if (source && !cms) console.warn(`[source] "${id}" is not published in the CMS, using the content in code`);
   if (cms && !cms.head) console.warn(`[source] "${id}" has no page head in the CMS, using the one in code`);
   if (cms && !cms.widgets) console.warn(`[source] "${id}" has no widget list in the CMS, using the widgets in code`);
@@ -41,20 +42,22 @@ export const getListPage = async (id: string, page: PageContent, locale: Locale)
   };
 };
 
-/** A page made in the CMS in a locale, by its document id; undefined if it isn't published there. */
+/**
+ * A page made in the CMS in a locale, by its document id; undefined if it isn't published there or
+ * isn't in that locale. One without locales yet is in every locale.
+ */
 export const getCmsPage = async (id: string, locale: Locale): Promise<ListPage | undefined> => {
   const cms = await getCms()?.getListPage(id);
-  return (
-    cms && {
-      head: localize(widgets.pageHead.fields, cms.head ?? {}, locale),
-      widgets: withIdSuffixes(inLocale(cms.widgets ?? [], locale)),
-    }
-  );
+  if (!cms || !(cms.locales ?? LOCALES).includes(locale)) return undefined;
+  return {
+    head: localize(widgets.pageHead.fields, cms.head ?? {}, locale),
+    widgets: withIdSuffixes(inLocale(cms.widgets ?? [], locale)),
+  };
 };
 
 /** Every page published in the CMS, by document id and URL slug; none without a CMS. */
 export const getCmsPageList = async (): Promise<{ id: string; slug: string | null }[]> =>
-  (await getCms()?.getPageList()) ?? [];
+  ((await getCms()?.getPageList()) ?? []).map(({ id, slug }) => ({ id, slug }));
 
 /** Any list page by id in a locale: one with content in code (src/content/pages/index.ts), else one made in the CMS. */
 export const getPage = (id: string, locale: Locale): Promise<ListPage | undefined> => {
@@ -78,10 +81,18 @@ export const getHeaderAndFooter = async (): Promise<{ header: HeaderContent; foo
 };
 
 /**
- * Every page of the site, to point links at a locale's pages: the pages in code, and the pages
- * published in the CMS (in every locale).
+ * Every page of the site, to point links at a locale's pages: the pages in code and the pages
+ * published in the CMS, each in its locales from the CMS if it has them there.
  */
-export const getSitePages = async (): Promise<SitePage[]> => [
-  ...codeSitePages(),
-  ...(await getCmsPageList()).flatMap(({ slug }) => (slug ? [{ url: `/${slug}`, locales: LOCALES }] : [])),
-];
+export const getSitePages = async (): Promise<SitePage[]> => {
+  const cms = getCms();
+  if (!cms) return codeSitePages();
+  const [locales, cmsPages] = await Promise.all([cms.getPageLocales(), cms.getPageList()]);
+  return [
+    ...Object.entries(pages).map(([name, page]) => ({
+      url: PAGE_URLS[name as keyof typeof pages],
+      locales: locales[name] ?? localesOf(page),
+    })),
+    ...cmsPages.flatMap(({ slug, locales: own }) => (slug ? [{ url: `/${slug}`, locales: own ?? LOCALES }] : [])),
+  ];
+};
