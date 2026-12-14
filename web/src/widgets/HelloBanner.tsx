@@ -23,8 +23,8 @@ const HelloBanner = (props: HelloBannerProps) => {
   return (
     <section
       id={`hello_banner${idSuffix}`}
-      className="banner-fade relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden"
-      style={{ background: "#0f172a", "--banner-fade-ms": `${animationMs}ms` }}
+      className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden"
+      style={{ background: "#0f172a" }}
     >
       {/*
         Background image. The first banner on a page is usually at the top: Preload has the browser
@@ -68,7 +68,12 @@ const HelloBanner = (props: HelloBannerProps) => {
         }}
       />
       {/* Content */}
-      <div className="relative z-10 max-w-3xl mx-auto">
+      {/* Content: fades in over the background, which shows from the first frame. */}
+      <div
+        id={`hero-content${idSuffix}`}
+        className="banner-fade relative z-10 max-w-3xl mx-auto"
+        style={{ "--banner-fade-ms": `${animationMs}ms` }}
+      >
         {badge && (
           <span
             className="inline-block mb-6 px-4 py-1.5 rounded-full text-xs font-semibold ltr:tracking-widest uppercase border"

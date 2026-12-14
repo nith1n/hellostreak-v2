@@ -11,7 +11,8 @@ const ListPageLayout = (props: Partial<ListPageMetadata>) => (
     <head>
       <WidgetPlaceholder id="PageHead" type="PageHead" />
     </head>
-    <body className="bg-white text-gray-900 antialiased">
+    {/* Dark, like the banner, nav and footer: no white flash while a page loads. */}
+    <body className="bg-slate-900 text-gray-900 antialiased">
       <WidgetPlaceholder id="HelloNav" type="HelloNav" />
       {(props?.widgets ?? []).map(({ id, type }) => (
         <WidgetPlaceholder id={id} type={type} />

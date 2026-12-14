@@ -17,7 +17,7 @@
 }
 
 /*
-  HelloBanner fades in with the page, without waiting for its Script: --banner-fade-ms is its
+  HelloBanner's content fades in with the page, without waiting for its Script: --banner-fade-ms is its
   animationMs. Not for people who ask for less motion.
 */
 @keyframes banner-fade-in {

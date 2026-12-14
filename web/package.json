@@ -2,7 +2,6 @@
   "name": "web",
   "version": "0.1.0",
   "type": "module",
-  "main": "index.js",
   "scripts": {
     "start": "python3 server.py",
     "css-build": "tailwindcss -i ./src/common/styles/input.css -o ./public/styles/tailwind.css",
@@ -18,7 +17,8 @@
     "typecheck": "tsc --noEmit",
     "validate": "bun run src/scripts/streak-validate.ts",
     "verify": "bun install --frozen-lockfile && bun run lint && bun run typecheck && bun run build && bun run validate && bun run test",
-    "test-render": "bun run src/scripts/test-render.ts"
+    "test-render": "bun run src/scripts/test-render.ts",
+    "dev-build": "streak-forge dev-build"
   },
   "dependencies": {
     "streak-forge": "^4.1.17"
