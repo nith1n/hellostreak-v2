@@ -39,6 +39,9 @@ const HelloFeatures = (props: HelloFeaturesProps) => {
               <div className="relative overflow-hidden h-48">
                 <img
                   src={feature.image?.src}
+                  srcSet={feature.image?.srcset}
+                  // Three cards a row from md up, in a 72rem-wide container; one a row below.
+                  sizes={feature.image?.srcset ? "(min-width: 768px) 360px, 100vw" : undefined}
                   alt={feature.image?.alt ?? ""}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"

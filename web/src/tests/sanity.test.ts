@@ -42,6 +42,14 @@ const page = definePage({
 });
 
 const IMAGE = { _type: "image", asset: { _type: "reference", _ref: "image-abc123-600x400-jpg" } };
+// IMAGE as the site gets it: resized by Sanity, in each width up to its own.
+const IMAGE_URL = "https://cdn.sanity.io/images/project/dataset/abc123-600x400.jpg";
+const SIZED = {
+  src: `${IMAGE_URL}?w=600&auto=format`,
+  width: 600,
+  height: 400,
+  srcset: `${IMAGE_URL}?w=400&auto=format 400w, ${IMAGE_URL}?w=600&auto=format 600w`,
+};
 const item = { _key: "k1", _type: "item", title: "T", description: "D", image: { ...IMAGE, alt: "A" } };
 const features = { _key: "f", _type: "helloFeatures", heading: "CMS", features: [item] };
 const pageHead = { _type: "pageHead", title: "CMS", description: "CMS" };
@@ -105,7 +113,7 @@ describe("Sanity's widget list", () => {
         { _key: "b2", _type: "helloBanner", heading: "Again" },
       ],
     });
-    const image = { src: "https://cdn.sanity.io/images/project/dataset/abc123-600x400.jpg", width: 600, height: 400 };
+    const image = SIZED;
     expect(await getListPage("x", page, "en-ae"))!.toEqual({
       head: { title: "CMS", description: "CMS" },
       widgets: [
@@ -146,10 +154,10 @@ describe("Sanity's widget list", () => {
     } as const;
     const cdn = "https://cdn.sanity.io";
     expect((await sanity.getDocuments({ media: fields })).media).toEqual({
-      decoration: { src: `${cdn}/images/project/dataset/abc123-600x400.jpg`, width: 600, height: 400 },
+      decoration: SIZED,
       clip: {
         src: `${cdn}/files/project/dataset/vid1.mp4`,
-        poster: `${cdn}/images/project/dataset/abc123-600x400.jpg`,
+        poster: SIZED.src,
         title: "Tour",
       },
       bare: { src: `${cdn}/files/project/dataset/vid1.mp4` },
@@ -274,7 +282,10 @@ describe("pages made in the CMS", () => {
   });
 
   test("are listed by id and slug, from the published pages", async () => {
-    respond([{ id: "abc-123", slug: "pricing" }]);
+    respond([
+      { id: "abc-123", type: "page", slug: "pricing" },
+      { id: "about", type: "about", slug: null, locales: ["en-ae"] },
+    ]);
     expect(await getCmsPageList()).toEqual([{ id: "abc-123", slug: "pricing" }]);
     const url = new URL(String(fetchSpy.mock.calls[0]?.[0]));
     expect(url.searchParams.get("query")).toContain('_type == "page"');
@@ -333,7 +344,7 @@ describe("translations in Sanity", () => {
       heading: "مرحباً",
       cta: { label: "اذهب", href: "/about" },
       // No Arabic image: the default locale's.
-      backgroundImage: { src: "https://cdn.sanity.io/images/project/dataset/abc123-600x400.jpg", width: 600, height: 400 },
+      backgroundImage: SIZED,
       accentColor: "#fff",
     });
   });
@@ -352,18 +363,39 @@ describe("translations in Sanity", () => {
     expect((await getPage("p", "ar-ae"))?.head).toEqual({ title: "صفحة" });
   });
 
-  test("the site's pages for links have their locales from Sanity", async () => {
-    fetchSpy.mockImplementation((async (url: string) => {
-      const query = new URL(url).searchParams.get("query") ?? "";
-      const result = query.includes('_type == "page"')
-        ? [{ id: "p", slug: "pricing", locales: ["en-ae"] }, { id: "q", slug: "offers" }]
-        : [{ id: "about", locales: ["en-ae"] }];
-      return Response.json({ result });
-    }) as unknown as typeof fetch);
+  test("the site's pages for links have their locales from Sanity, in one request", async () => {
+    respond([
+      { id: "p", type: "page", slug: "pricing", locales: ["en-ae"] },
+      { id: "q", type: "page", slug: "offers" },
+      { id: "about", type: "about", slug: null, locales: ["en-ae"] },
+    ]);
     const pages = await getSitePages();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(pages.find(({ url }) => url === "/about")?.locales).toEqual(["en-ae"]);
     expect(pages.find(({ url }) => url === "/")?.locales).toEqual(LOCALES);
     expect(pages.find(({ url }) => url === "/pricing")?.locales).toEqual(["en-ae"]);
     expect(pages.find(({ url }) => url === "/offers")?.locales).toEqual(LOCALES);
+  });
+});
+
+describe("fewer, smaller downloads from Sanity", () => {
+  test("a page asked for in every locale at once is one request", async () => {
+    respond({ pageHead, widgets: [features] });
+    await Promise.all(LOCALES.map((locale) => getListPage("home", page, locale)));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test("an image is offered up to 2000px wide; an SVG as it is", async () => {
+    const ref = (id: string) => ({ _type: "image", asset: { _type: "reference", _ref: id } });
+    respond([{ _id: "media", big: ref("image-big-4000x3000-png"), logo: ref("image-logo-32x32-svg") }]);
+    const { media } = await sanity.getDocuments({ media: { big: { type: "image" }, logo: { type: "image" } } });
+    const big = "https://cdn.sanity.io/images/project/dataset/big-4000x3000.png";
+    expect(media?.big).toEqual({
+      src: `${big}?w=2000&auto=format`,
+      width: 4000,
+      height: 3000,
+      srcset: [400, 800, 1200, 1600, 2000].map((w) => `${big}?w=${w}&auto=format ${w}w`).join(", "),
+    });
+    expect(media?.logo).toEqual({ src: "https://cdn.sanity.io/images/project/dataset/logo-32x32.svg", width: 32, height: 32 });
   });
 });

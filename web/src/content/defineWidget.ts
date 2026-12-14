@@ -12,6 +12,8 @@ export interface Image {
   alt?: string;
   width?: number;
   height?: number;
+  /** The image in several widths, for <img srcset>, when the CMS can resize it. Not written in code. */
+  srcset?: string;
 }
 
 /** A video file: a URL, or a path in public/ ("/videos/intro.mp4"). */

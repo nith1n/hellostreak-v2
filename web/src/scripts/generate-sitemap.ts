@@ -33,8 +33,10 @@ const version = home.renderConfig.version;
 const codeEntries: SitemapEntry[] = [];
 for (const name of Object.keys(pages) as (keyof typeof pages)[]) {
   let slots: Slot[] | undefined;
-  for (const locale of LOCALES) {
-    const page = await getPage(name, locale);
+  // Every locale at once: the CMS is asked for the page once.
+  const inLocales = await Promise.all(LOCALES.map((locale) => getPage(name, locale)));
+  for (const [i, locale] of LOCALES.entries()) {
+    const page = inLocales[i];
     if (!page) continue;
     slots = slotsOf(page);
     const existing = sitemap.find((e) => e.url === localePath(locale, PAGE_URLS[name]));
@@ -58,8 +60,9 @@ if (problems.length) throw new Error(`Pages in the CMS that can't go into the si
 
 const cmsEntries: SitemapEntry[] = [];
 for (const { id, slug } of cmsPages) {
-  for (const locale of LOCALES) {
-    const page = await getPage(id, locale);
+  const inLocales = await Promise.all(LOCALES.map((locale) => getPage(id, locale)));
+  for (const [i, locale] of LOCALES.entries()) {
+    const page = inLocales[i];
     if (page) cmsEntries.push(cmsPageEntry({ id, slug: slug!, locale, slots: slotsOf(page) }, version));
   }
 }

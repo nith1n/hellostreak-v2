@@ -16,24 +16,30 @@ const HelloBanner = (props: HelloBannerProps) => {
   const accentColor = props?.data?.accentColor ?? "#818cf8";
   const animationMs = props?.data?.animationMs ?? 700;
   const idSuffix = props?.data?.idSuffix ?? "";
+  // The first use of the widget on the page; later ones have an idSuffix.
+  const isFirst = idSuffix === "";
   const scrollHint = props?.common?.strings?.scrollHint;
 
   return (
     <section
       id={`hello_banner${idSuffix}`}
-      className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden"
-      style={{ background: "#0f172a" }}
+      className="banner-fade relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden"
+      style={{ background: "#0f172a", "--banner-fade-ms": `${animationMs}ms` }}
     >
-      {/* Background image with overlay - Preload hints browser to fetch early */}
+      {/*
+        Background image. The first banner on a page is usually at the top: Preload has the browser
+        fetch its image early. A later one loads when it comes near the screen. One src, no
+        srcset, so the preload and the img ask for the same file.
+      */}
       {backgroundImage && (
         <>
-          <Preload href={backgroundImage.src} as="image" media="" />
+          {isFirst && <Preload href={backgroundImage.src} as="image" media="" />}
           <img
             src={backgroundImage.src}
             alt={backgroundImage.alt ?? ""}
             aria-hidden={backgroundImage.alt ? undefined : "true"}
             className="absolute inset-0 w-full h-full object-cover opacity-20"
-            loading="eager"
+            loading={isFirst ? "eager" : "lazy"}
           />
         </>
       )}
@@ -112,24 +118,14 @@ const HelloBanner = (props: HelloBannerProps) => {
       </div>
 
       {/*
-        Script: fade-in animation + CTA hover glow.
-        accentColor and animationMs are passed via options - the only way to
-        bring server-side values into a browser-side Script function.
+        Script: CTA hover glow, cursor glow and confetti. accentColor is passed via options - the
+        only way to bring server-side values into a browser-side Script function.
       */}
-      <Script id={`hello-banner-script${idSuffix}`} options={{ accentColor, animationMs, idSuffix }}>
-        {(gDom: GDom, options: { accentColor: string; animationMs: number; idSuffix: string }) => {
+      <Script id={`hello-banner-script${idSuffix}`} options={{ accentColor, idSuffix }}>
+        {(gDom: GDom, options: { accentColor: string; idSuffix: string }) => {
           const section = document.getElementById(`hello_banner${options.idSuffix}`);
           const cta = document.getElementById(`hero-cta${options.idSuffix}`);
           const hint = document.getElementById(`scroll-hint${options.idSuffix}`);
-
-          // Fade-in the entire hero
-          if (section) {
-            section.style.opacity = "0";
-            section.style.transition = `opacity ${options.animationMs}ms ease`;
-            requestAnimationFrame(() => {
-              section.style.opacity = "1";
-            });
-          }
 
           // Glow effect on CTA hover
           if (cta) {

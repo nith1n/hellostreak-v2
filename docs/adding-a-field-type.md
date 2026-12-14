@@ -40,6 +40,10 @@ Each list item in code has an `id`, so don't name a field `id`.
 - **Image**: `alt` describes it to screen readers (leave it out for decoration). `width` and
   `height` avoid layout shift; images from the CMS always have them, so give them in code if you
   know them.
+- **Image from the CMS**: `src` is resized to at most 2000px wide and served as WebP or AVIF where
+  the browser takes them, and `srcset` lists it in several widths. Give the `<img>` both, with a
+  `sizes` for how wide it shows (HelloFeatures' cards). An image you `Preload` takes `src` only, so
+  the preload and the `<img>` fetch the same file (HelloBanner). Images in code have no `srcset`.
 - **Video**: `poster` is the image shown before it plays, and `title` describes it to screen readers.
 
 A widget reads them as `props?.data?.photo?.src`, `props?.data?.photo?.alt` and so on.

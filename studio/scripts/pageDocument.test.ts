@@ -45,17 +45,24 @@ const fakeUploads = () => {
       cdnUrls.set(url, `https://cdn.sanity.io/files/project/dataset/${hash}.mp4`)
       return {_type: 'file', asset: {_type: 'reference', _ref: `file-${hash}-mp4`}}
     }
-    cdnUrls.set(url, `https://cdn.sanity.io/images/project/dataset/${hash}-600x400.jpg`)
+    // Resized by Sanity: the site reads an image in the widths up to its own (600px here).
+    cdnUrls.set(
+      url,
+      `https://cdn.sanity.io/images/project/dataset/${hash}-600x400.jpg?w=600&auto=format`,
+    )
     return {_type: 'image', asset: {_type: 'reference', _ref: `image-${hash}-600x400-jpg`}}
   }
-  // Content in code as the site reads it back: files on the CDN, images with their size.
+  // Content in code as the site reads it back: files on the CDN, images with their size and widths.
   const read = (value: unknown): unknown => {
     if (typeof value === 'string') return cdnUrls.get(value) ?? value
     if (Array.isArray(value)) return value.map(read)
     if (!value || typeof value !== 'object') return value
     const fields = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, read(item)]))
     const isImage = 'src' in value && String(fields.src).includes('/images/')
-    return isImage ? {...fields, width: 600, height: 400} : fields
+    if (!isImage) return fields
+    const base = String(fields.src).split('?')[0]
+    const srcset = `${base}?w=400&auto=format 400w, ${base}?w=600&auto=format 600w`
+    return {...fields, width: 600, height: 400, srcset}
   }
   const onCdn = <T>(value: T) => read(value) as T
   return {cdnUrls, assetOf, onCdn}

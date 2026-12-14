@@ -62,7 +62,7 @@ describe("Script — options bridge (framework-level)", () => {
 // (not a stale default / closured variable) by round-tripping through the
 // same JSON.stringify the real build pipeline uses.
 
-describe("HelloBanner — Script options bridge (accentColor / animationMs)", () => {
+describe("HelloBanner — Script options bridge (accentColor), and animationMs in its style", () => {
   test("options reflect the widget's actual data", () => {
     const accentColor = "#00ffaa";
     const animationMs = 4321;
@@ -70,10 +70,11 @@ describe("HelloBanner — Script options bridge (accentColor / animationMs)", ()
     const bannerScript = collectByType(vnode, Script).find((s) => s.props.id === "hello-banner-script");
 
     expect(bannerScript).toBeDefined();
-    expect(bannerScript!.props.options).toEqual({ accentColor, animationMs, idSuffix: "" });
+    expect(bannerScript!.props.options).toEqual({ accentColor, idSuffix: "" });
+    expect((vnode as VNode).props.style).toMatchObject({ "--banner-fade-ms": `${animationMs}ms` });
 
     const rendered = Script(bannerScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ accentColor, animationMs, idSuffix: "" }));
+    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ accentColor, idSuffix: "" }));
   });
 });
 
@@ -199,5 +200,20 @@ describe("Preload", () => {
     expect(vnode.props.href).toBe("/img.png");
     expect(vnode.props.as).toBe("image");
     expect(vnode.props.media).toBe("(min-width: 768px)");
+  });
+});
+
+describe("HelloBanner — only the first banner on a page preloads its image", () => {
+  const backgroundImage = { src: "/images/hero.jpg" };
+  const img = (vnode: unknown) => collectByType(vnode, "img")[0]?.props;
+
+  test("the first is preloaded and loads at once; a later one loads when near the screen", () => {
+    const first = HelloBanner({ data: { heading: "A", backgroundImage } });
+    expect(collectByType(first, Preload)).toHaveLength(1);
+    expect(img(first)?.loading).toBe("eager");
+
+    const later = HelloBanner({ data: { heading: "B", backgroundImage, idSuffix: "-SecondBanner" } });
+    expect(collectByType(later, Preload)).toHaveLength(0);
+    expect(img(later)?.loading).toBe("lazy");
   });
 });
