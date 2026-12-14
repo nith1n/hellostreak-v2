@@ -79,11 +79,11 @@ describe("pages in code in the sitemap", () => {
 
   test("a new page gets an entry; a page already there keeps its renderId and metadata", () => {
     const slots = [{ id: "HelloBanner", type: "HelloBanner" }];
-    const added = codePageEntry({ name: "contact", url: "/contact", locale: "en-ae", slots }, undefined, "1.0.0");
-    expect(added.url).toBe("/contact");
+    const added = codePageEntry({ name: "careers", url: "/careers", locale: "en-ae", slots }, undefined, "1.0.0");
+    expect(added.url).toBe("/careers");
     expect(added.renderConfig).toMatchObject({
-      renderId: "contactRenderId",
-      metadata: { pageName: "contact", locale: "en-ae", widgets: slots },
+      renderId: "careersRenderId",
+      metadata: { pageName: "careers", locale: "en-ae", widgets: slots },
       rootLayout: "ListPageLayout",
       version: "1.0.0",
     });

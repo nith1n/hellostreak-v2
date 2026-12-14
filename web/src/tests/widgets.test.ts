@@ -13,9 +13,7 @@ import PageHead from "../widgets/PageHead";
 import HelloNav from "../widgets/HelloNav";
 import HelloBanner from "../widgets/HelloBanner";
 import HelloFeatures from "../widgets/HelloFeatures";
-import HelloTerminal from "../widgets/HelloTerminal";
-import HelloAnimated from "../widgets/HelloAnimated";
-import HelloMessage from "../widgets/HelloMessage";
+import HelloDynamicScript from "../widgets/HelloDynamicScript";
 import HelloFooter from "../widgets/HelloFooter";
 
 // ─── Helpers extracted for testability ────────────────────────────────────────
@@ -155,9 +153,7 @@ describe("Widget defaults — every widget tolerates missing data", () => {
     ["HelloNav", HelloNav],
     ["HelloBanner", HelloBanner],
     ["HelloFeatures", HelloFeatures],
-    ["HelloTerminal", HelloTerminal],
-    ["HelloAnimated", HelloAnimated],
-    ["HelloMessage", HelloMessage],
+    ["HelloDynamicScript", HelloDynamicScript],
     ["HelloFooter", HelloFooter],
   ];
 

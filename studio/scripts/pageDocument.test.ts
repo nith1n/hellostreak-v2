@@ -199,7 +199,7 @@ test('--locale changes one locale only: other locales, shared values and Sanity-
     locales: ['en-ae'],
     pageHead: {_type: 'pageHead', title: {en_ae: 'Edited', ar_ae: 'قديم'}},
     widgets: [
-      {_key: 'only-in-sanity', _type: 'helloMessage', quote: {en_ae: 'Q'}},
+      {_key: 'only-in-sanity', _type: 'helloFeatures', heading: {en_ae: 'Q'}},
       {
         _key: 'HelloBanner',
         _type: 'helloBanner',
@@ -222,7 +222,7 @@ test('--locale changes one locale only: other locales, shared values and Sanity-
         accentColor: '#fff',
         cta: {label: {en_ae: 'Go', ar_ae: 'اذهب'}, href: '/code'},
       },
-      {_key: 'only-in-code', _type: 'helloMessage', quote: {ar_ae: 'x'}},
+      {_key: 'only-in-code', _type: 'helloFeatures', heading: {ar_ae: 'x'}},
     ],
   }
   expect(mergeLocale(existing as Record<string, unknown>, fromCode, 'ar-ae')).toEqual({
@@ -231,7 +231,7 @@ test('--locale changes one locale only: other locales, shared values and Sanity-
     locales: ['en-ae', 'ar-ae'],
     pageHead: {_type: 'pageHead', title: {en_ae: 'Edited', ar_ae: 'من الشيفرة'}},
     widgets: [
-      {_key: 'only-in-sanity', _type: 'helloMessage', quote: {en_ae: 'Q'}},
+      {_key: 'only-in-sanity', _type: 'helloFeatures', heading: {en_ae: 'Q'}},
       {
         _key: 'HelloBanner',
         _type: 'helloBanner',

@@ -1,6 +1,6 @@
 // Data only: the reset command in studio builds the Home document from this file.
 // A translated field takes { "en-ae": …, "ar-ae": … }; a plain value is the same in every locale.
-import { definePage } from "../definePage";
+import { definePage, use } from "../definePage";
 
 export const home = definePage({
   PageHead: {
@@ -74,65 +74,17 @@ export const home = definePage({
     ],
   },
 
-  // Commands and output: the same in every locale.
-  HelloTerminal: {
-    lines: [
-      "$ cat streak.sitemap.json",
-      "→ 4 pages · 8 widgets on this one",
-      "$ streak-forge build",
-      "✓ ListPageHandler   → data",
-      "✓ ListPageLayout    → shell",
-      "✓ 8 widgets         → HTML strings",
-      "✓ out/1.0.0/raw-content.json ready",
-      "$ _",
-    ],
-  },
-
-  HelloAnimated: {
-    words: { "en-ae": ["Fast", "Beautiful", "Powerful", "Reliable"], "ar-ae": ["سريع", "جميل", "قوي", "موثوق"] },
-    cards: [
-      {
-        id: "c1",
-        icon: "⚡",
-        title: { "en-ae": "Zero Runtime", "ar-ae": "بلا وقت تشغيل" },
-        description: {
-          "en-ae": "Pages are pre-rendered at build time. No framework ships to the browser — just lean, fast HTML.",
-          "ar-ae": "تُعرض الصفحات مسبقاً وقت البناء. لا يُرسل أي إطار عمل إلى المتصفح — فقط HTML خفيف وسريع.",
-        },
-      },
-      {
-        id: "c2",
-        icon: "🧩",
-        title: { "en-ae": "Widget System", "ar-ae": "نظام الودجات" },
-        description: {
-          "en-ae": "Assemble pages from independent React widgets. Each widget owns its markup, styles, and Scripts.",
-          "ar-ae": "اجمع صفحاتك من ودجات React مستقلة. لكل ودجة شيفرتها وأنماطها وسكربتاتها.",
-        },
-      },
-      {
-        id: "c3",
-        icon: "✨",
-        title: { "en-ae": "Script & Dynamic", "ar-ae": "Script و Dynamic" },
-        description: {
-          "en-ae": "Drop in client interactivity with Script. Defer heavy content with Dynamic — loaded on demand.",
-          "ar-ae": "أضف التفاعل في المتصفح باستخدام Script، وأجّل المحتوى الثقيل باستخدام Dynamic — يُحمَّل عند الطلب.",
-        },
-      },
-    ],
-  },
-
-  HelloMessage: {
-    quote: {
-      "en-ae": "Streak.js is the missing link between a React component tree and a genuinely static website.",
-      "ar-ae": "Streak.js هو الحلقة المفقودة بين شجرة مكوّنات React وموقع ثابت حقاً.",
+  // A second banner: the same widget again, with its own content (see use() in definePage.ts).
+  SecondBanner: use("HelloBanner", {
+    heading: { "en-ae": "Edit it in the CMS.", "ar-ae": "عدّله في نظام إدارة المحتوى." },
+    subheading: {
+      "en-ae": "Every text, image and link on this page is a field in Sanity. Code gives the structure; editors change the content.",
+      "ar-ae": "كل نص وصورة ورابط في هذه الصفحة حقل في Sanity. الشيفرة تحدد البنية، والمحررون يغيّرون المحتوى.",
     },
-    bonusFact: {
-      "en-ae":
-        "At build time Streak serialises your data handler output, renders every React widget to an HTML string, and stitches it all into a complete page — no hydration, no client bundle.",
-      "ar-ae":
-        "وقت البناء، يحوّل Streak مخرجات معالج البيانات إلى نص، ويعرض كل ودجة React كنص HTML، ثم يجمع كل ذلك في صفحة كاملة — بلا hydration وبلا حزمة للمتصفح.",
-    },
-  },
+    cta: { label: { "en-ae": "About this starter", "ar-ae": "عن هذا القالب" }, href: "/about" },
+    backgroundImage: { src: "https://picsum.photos/seed/streakjs-cms/1600/900" },
+    accentColor: "#34d399",
+  }),
 
   HelloDynamicScript: {
     label: {

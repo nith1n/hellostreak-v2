@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { listPage, localesOf, pageData, type PageContent } from "../content/definePage";
 import type { Fields } from "../content/defineWidget";
 import { LOCALES, localePath } from "../content/locales";
-import pages from "../content/pages";
+import { localizeLinks } from "../content/localizeLinks";
+import pages, { codeSitePages } from "../content/pages";
 import getListPageData from "../handlers/ListPageHandler";
 import { slotsOf } from "../lib/listPageSitemap";
 import { PAGE_URLS } from "../content/pages/urls";
@@ -51,7 +52,14 @@ describe.each(inLocales)("%s in %s", (name, locale, content) => {
 
   test("the handler returns its content in the locale, the header and footer, and status 200", async () => {
     const data = await handler();
-    expect(data).toMatchObject({ ...pageData(content, locale), status: 200, HelloNav: { streakCount: 128 }, HelloFooter: {} });
+    // Links to the site's pages point at the page's locale.
+    const expected = Object.fromEntries(
+      Object.entries(pageData(content, locale)).map(([id, values]) => [
+        id,
+        localizeLinks(content[id]!.widget.fields, values as object, locale, codeSitePages()),
+      ]),
+    );
+    expect(data).toMatchObject({ ...expected, status: 200, HelloNav: { streakCount: 128 }, HelloFooter: {} });
     expect(data.common.header.links?.length).toBeGreaterThan(0);
     expect(data.common.locale).toBe(locale);
   });
@@ -77,7 +85,7 @@ test("links to the site's pages stay in the page's locale", async () => {
   const hrefs = (data: Record<string, any>) => data.common.header.links.map(({ href }: { href: string }) => href);
   const en = (await getListPageData({ pageName: "home", locale: "en-ae" })) as Record<string, any>;
   const ar = (await getListPageData({ pageName: "home", locale: "ar-ae" })) as Record<string, any>;
-  expect(hrefs(en)).toEqual(["/", "/docs", "/about", "#"]);
-  expect(hrefs(ar)).toEqual(["/ar-ae", "/ar-ae/docs", "/ar-ae/about", "#"]);
+  expect(hrefs(en)).toEqual(["/", "/about", "#"]);
+  expect(hrefs(ar)).toEqual(["/ar-ae", "/ar-ae/about", "#"]);
   expect(ar.HelloBanner.cta.href).toBe("#features");
 });

@@ -27,7 +27,6 @@ export const header: HeaderContent = {
   logo: { src: "/images/streak-logo.svg", alt: "Streak.js" },
   links: [
     { id: "home", label: { "en-ae": "Home", "ar-ae": "الرئيسية" }, href: "/" },
-    { id: "docs", label: { "en-ae": "Docs", "ar-ae": "التوثيق" }, href: "/docs" },
     { id: "about", label: { "en-ae": "About", "ar-ae": "من نحن" }, href: "/about" },
     { id: "github", label: "GitHub", href: "#" },
   ],

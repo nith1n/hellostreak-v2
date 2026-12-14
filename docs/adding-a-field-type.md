@@ -15,8 +15,8 @@ A widget's fields are set in its definition (see [Adding a widget](adding-a-widg
 | `image` | `{ src: "/images/logo.svg", alt: "…" }` | An image upload, with its alt text |
 | `video` | `{ src: "/videos/intro.mp4", poster: "/images/intro.jpg", title: "…" }` | A video upload, with a poster image and a title |
 | `date` | `"2026-12-08"` | A date picker |
-| `link` | `{ label: "Docs", href: "/docs" }` | A label and a link |
-| `url` | `"/docs"` | A link on its own: a page, a section (`#features`) or a full URL |
+| `link` | `{ label: "About", href: "/about" }` | A label and a link |
+| `url` | `"/about"` | A link on its own: a page, a section (`#features`) or a full URL |
 | `list` | `[{ id: "a", title: "…" }, …]` | A list of items with the fields in `of` |
 
 Every field can also have `required: true` and a `description` (shown in the CMS).

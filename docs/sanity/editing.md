@@ -28,7 +28,7 @@ Once Home is published, its widget list decides what is on the page.
    - **Locales**: the locales the page is built in.
    - **Metadata**: title and description in each locale, for the browser tab and search engines.
    - **URL**: such as `pricing` or `blog/first-post` (lowercase, words joined by `-`), the same in
-     every locale (`/pricing`, `/ar-ae/pricing`). It can't be `/`, `contact`, `docs` or `about`,
+     every locale (`/pricing`, `/ar-ae/pricing`). It can't be `/` or `about`,
      which are pages in code, or start with a locale (`ar-ae/…`).
    - **Widgets**: the page's sections.
 3. **Publish**.

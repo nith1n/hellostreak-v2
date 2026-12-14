@@ -35,7 +35,7 @@ HelloBanner: {
   },
   accentColor: "#818cf8",              // shared: one value
 },
-HelloTerminal: { lines: ["$ streak-forge build"] },   // one value: the same in every locale
+HelloDynamicScript: { label: "Dynamic panel" },       // one value: the same in every locale
 ```
 
 TypeScript checks the locale names, and that shared fields have one value. Widgets don't change:
@@ -57,7 +57,7 @@ code:  { type: "string", localized: false }, // a product code
 theme: { type: "color", localized: true },   // a colour per locale
 ```
 
-The header's logo, its links' `href` and HelloAnimated's card icons are shared this way.
+The header's logo and its links' `href` are shared this way.
 
 ### The locales a page is in
 

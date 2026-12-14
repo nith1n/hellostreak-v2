@@ -30,40 +30,41 @@ describe("widget definitions", () => {
 
 describe("use", () => {
   test("the page's values replace the widget's defaults", () => {
-    expect(use("HelloMessage", { quote: "Q" }).data).toEqual({
-      quote: "Q",
-      author: { "en-ae": "Streak.js Team", "ar-ae": "فريق Streak.js" },
+    expect(use("HelloBanner", { heading: "H" }).data).toEqual({ heading: "H", accentColor: "#818cf8", animationMs: 700 });
+    expect(use("HelloBanner", { heading: "H", accentColor: "#fff" }).data).toEqual({
+      heading: "H",
+      accentColor: "#fff",
+      animationMs: 700,
     });
-    expect(use("HelloMessage", { quote: "Q", author: "Me" }).data).toEqual({ quote: "Q", author: "Me" });
   });
 
   test("the same widget twice has its own content", () => {
-    expect([use("HelloMessage", { quote: "A" }), use("HelloMessage", { quote: "B" })].map((w) => w.data.quote)).toEqual(["A", "B"]);
+    expect([use("HelloBanner", { heading: "A" }), use("HelloBanner", { heading: "B" })].map((w) => w.data.heading)).toEqual(["A", "B"]);
   });
 
   test("values are checked against the widget's fields", () => {
     // @ts-expect-error unknown field
-    use("HelloMessage", { quot: "x" });
+    use("HelloBanner", { headin: "x" });
     // @ts-expect-error wrong type
-    use("HelloMessage", { quote: 1 });
+    use("HelloBanner", { heading: 1 });
   });
 });
 
 describe("definePage", () => {
   test("a widget's name as id needs only its values; another id takes a use", () => {
     const page = definePage({
-      HelloMessage: { quote: "A" },
-      SecondMessage: use("HelloMessage", { quote: "B" }),
+      HelloBanner: { heading: "A" },
+      SecondBanner: use("HelloBanner", { heading: "B" }),
     });
-    expect(Object.values(page).map(({ widget }) => widget.name)).toEqual(["helloMessage", "helloMessage"]);
-    expect(Object.values(page).map(({ data }) => data.quote)).toEqual(["A", "B"]);
+    expect(Object.values(page).map(({ widget }) => widget.name)).toEqual(["helloBanner", "helloBanner"]);
+    expect(Object.values(page).map(({ data }) => data.heading)).toEqual(["A", "B"]);
   });
 
   test("ids and values are checked", () => {
     // @ts-expect-error not a widget's name
-    definePage({ HelloMesage: { quote: "A" } });
+    definePage({ HelloBaner: { heading: "A" } });
     // @ts-expect-error unknown field
-    definePage({ HelloMessage: { quot: "A" } });
+    definePage({ HelloBanner: { headin: "A" } });
     // @ts-expect-error wrong type in a list
     definePage({ HelloFeatures: { features: [{ id: "a", title: 1 }] } });
     // @ts-expect-error not a widget
@@ -82,8 +83,8 @@ describe("definePage", () => {
   });
 
   test("a page is in every locale unless it lists its locales", () => {
-    expect(localesOf(definePage({ HelloMessage: { quote: "A" } }))).toEqual(LOCALES);
-    expect(localesOf(definePage({ HelloMessage: { quote: "A" } }, { locales: ["ar-ae"] }))).toEqual(["ar-ae"]);
+    expect(localesOf(definePage({ HelloBanner: { heading: "A" } }))).toEqual(LOCALES);
+    expect(localesOf(definePage({ HelloBanner: { heading: "A" } }, { locales: ["ar-ae"] }))).toEqual(["ar-ae"]);
   });
 });
 
@@ -91,13 +92,13 @@ describe("repeated widgets", () => {
   const page = definePage({
     HelloBanner: { heading: "First" },
     SecondBanner: use("HelloBanner", { heading: "Second" }),
-    HelloMessage: { quote: "Only one" },
+    HelloFeatures: { heading: "Only one", features: [] },
   });
 
   test("only the second and later uses of a widget get an idSuffix", () => {
     const data = pageData(page, "en-ae") as Record<string, { idSuffix?: string }>;
     expect(data.HelloBanner?.idSuffix).toBeUndefined();
     expect(data.SecondBanner?.idSuffix).toBe("-SecondBanner");
-    expect(data.HelloMessage?.idSuffix).toBeUndefined();
+    expect(data.HelloFeatures?.idSuffix).toBeUndefined();
   });
 });

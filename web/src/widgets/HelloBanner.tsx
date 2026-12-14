@@ -48,8 +48,8 @@ const HelloBanner = (props: HelloBannerProps) => {
 
       {/*
         Cursor-follow glow — position driven by --mx/--my CSS vars, set on
-        mousemove in the Script below. Same technique as .card-glow in
-        HelloAnimated.tsx (radial gradient anchored to a CSS var position).
+        mousemove in the Script below (radial gradient anchored to a CSS var
+        position).
       */}
       <div
         id={`hero-cursor-glow${idSuffix}`}
@@ -158,8 +158,7 @@ const HelloBanner = (props: HelloBannerProps) => {
           }
 
           // Confetti burst on CTA click — native Web Animations API, no
-          // extra dependency (Motion.js is only loaded lazily, below the
-          // fold, for HelloAnimated — this stays decoupled from that).
+          // extra dependency.
           if (cta) {
             cta.addEventListener("click", () => {
               const colors = [options.accentColor, "#ec4899", "#a78bfa", "#34d399", "#facc15"];

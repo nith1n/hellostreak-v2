@@ -362,7 +362,7 @@ describe("translations in Sanity", () => {
     }) as unknown as typeof fetch);
     const pages = await getSitePages();
     expect(pages.find(({ url }) => url === "/about")?.locales).toEqual(["en-ae"]);
-    expect(pages.find(({ url }) => url === "/docs")?.locales).toEqual(LOCALES);
+    expect(pages.find(({ url }) => url === "/")?.locales).toEqual(LOCALES);
     expect(pages.find(({ url }) => url === "/pricing")?.locales).toEqual(["en-ae"]);
     expect(pages.find(({ url }) => url === "/offers")?.locales).toEqual(LOCALES);
   });

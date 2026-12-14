@@ -24,21 +24,4 @@ export const about = definePage({
 
   // The same as on Home.
   HelloFeatures: home.HelloFeatures.data,
-  HelloTerminal: home.HelloTerminal.data,
-  HelloAnimated: home.HelloAnimated.data,
-
-  HelloMessage: {
-    quote: {
-      "en-ae": "We wanted React's ergonomics without shipping React to the browser.",
-      "ar-ae": "أردنا سهولة العمل مع React دون إرسال React إلى المتصفح.",
-    },
-    bonusFact: {
-      "en-ae":
-        "Every page in this app - home, docs, and this one - is pre-rendered once at build time. Nothing here re-renders in the browser.",
-      "ar-ae":
-        "كل صفحة في هذا التطبيق — الرئيسية والتوثيق وهذه الصفحة — تُعرض مرة واحدة وقت البناء. لا شيء هنا يُعاد عرضه في المتصفح.",
-    },
-  },
-
-  HelloDynamicScript: home.HelloDynamicScript.data,
 });

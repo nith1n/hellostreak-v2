@@ -15,9 +15,7 @@
 import { describe, test, expect } from "bun:test";
 import { Script, WidgetPlaceholder, Dynamic, Preload } from "streak-forge/components";
 import HelloBanner from "../widgets/HelloBanner";
-import HelloAnimated from "../widgets/HelloAnimated";
 import HelloNav from "../widgets/HelloNav";
-import HelloTerminal from "../widgets/HelloTerminal";
 import HelloDynamicScript from "../widgets/HelloDynamicScript";
 
 type VNode = { type: unknown; props: Record<string, any> };
@@ -80,21 +78,6 @@ describe("HelloBanner — Script options bridge (accentColor / animationMs)", ()
   });
 });
 
-describe("HelloAnimated — Script options bridge (animationDuration / words)", () => {
-  test("options reflect the widget's actual data", () => {
-    const animationDuration = 1.23;
-    const words = ["Alpha", "Beta"];
-    const vnode = HelloAnimated({ data: { animationDuration, words, cards: [] } });
-    const animatedScript = collectByType(vnode, Script).find((s) => s.props.id === "hello-animated-script");
-
-    expect(animatedScript).toBeDefined();
-    expect(animatedScript!.props.options).toEqual({ animationDuration, words, idSuffix: "" });
-
-    const rendered = Script(animatedScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ animationDuration, words, idSuffix: "" }));
-  });
-});
-
 describe("HelloNav — Script options bridge (streakCount)", () => {
   test("options reflect the widget's actual data", () => {
     const streakCount = 42;
@@ -106,21 +89,6 @@ describe("HelloNav — Script options bridge (streakCount)", () => {
 
     const rendered = Script(navScript!.props as Parameters<typeof Script>[0]) as VNode;
     expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ streakCount, lang: "en-AE" }));
-  });
-});
-
-describe("HelloTerminal — Script options bridge (lines / typeSpeedMs)", () => {
-  test("options reflect the widget's actual data", () => {
-    const lines = ["$ one", "$ two"];
-    const typeSpeedMs = 10;
-    const vnode = HelloTerminal({ data: { lines, typeSpeedMs } });
-    const termScript = collectByType(vnode, Script).find((s) => s.props.id === "hello-terminal-script");
-
-    expect(termScript).toBeDefined();
-    expect(termScript!.props.options).toEqual({ lines, typeSpeedMs, idSuffix: "" });
-
-    const rendered = Script(termScript!.props as Parameters<typeof Script>[0]) as VNode;
-    expect(rendered.props["data-sf-opts"]).toBe(JSON.stringify({ lines, typeSpeedMs, idSuffix: "" }));
   });
 });
 

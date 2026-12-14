@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // Writes the list pages into streak.sitemap.json, one entry per locale: every page with content in
-// code (Home, Contact…) and every page published in the CMS (its URL and widgets). Other pages keep
+// code (Home, About) and every page published in the CMS (its URL and widgets). Other pages keep
 // their entries. Run it
 // after pages or their widgets change; the dev server picks up the new sitemap by itself:
 //
