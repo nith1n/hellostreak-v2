@@ -121,6 +121,17 @@ export const getSiteParts = async (): Promise<SiteParts> => {
 };
 
 /**
+ * The site settings with every locale's values: the CMS's once published, else code (CommonHandler
+ * warns about that). For the layout, which doesn't get CommonHandler's data.
+ */
+export const getSite = async (): Promise<SiteContent> => {
+  const source = getCms();
+  if (!source) return site;
+  const cms = await source.getDocuments({ site: siteDefinition.fields });
+  return cms.site ?? site;
+};
+
+/**
  * Every page of the site, to point links at a locale's pages: the pages in code and the pages
  * published in the CMS, each in its locales from the CMS if it has them there.
  */

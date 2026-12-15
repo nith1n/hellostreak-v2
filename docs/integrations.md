@@ -35,9 +35,11 @@ A key that no location has warns at render time and gives `undefined`, so the wi
 `CommonHandler` also warns about mistakes in the site settings: two locations with one key, a key
 with capitals or spaces, or coordinates out of range.
 
-PageHead turns the site settings into [schema.org](https://schema.org) structured data (an
+The layout turns the site settings into [schema.org](https://schema.org) structured data (an
 Organization and a LocalBusiness per location), so search engines can show the address and
-phone. It needs only the business's name; with `SITE_URL` it also has the site's address.
+phone. It needs only the business's name; with `SITE_URL` it also has the site's address. It is in
+the layout, not in PageHead, because Streak takes `<script>` elements out of a widget's HTML; the
+layout reads the site settings itself (`getSite` in `web/src/source.ts`).
 
 ## Map and locations
 

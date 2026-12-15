@@ -2,7 +2,6 @@ import type { WidgetData } from "../content/defineWidget";
 import { DEFAULT_LOCALE, htmlLang } from "../content/locales";
 import type definition from "../content/widgets/pageHead";
 import type { SiteCommon } from "../lib/siteCommon";
-import { businessJsonLd, scriptJson } from "../lib/structuredData";
 
 type PageHeadProps = { data?: WidgetData<typeof definition>; common?: Partial<SiteCommon> };
 
@@ -15,8 +14,6 @@ const PageHead = (props: PageHeadProps) => {
   const alternates = siteUrl ? (props?.common?.alternates ?? []) : [];
   const canonical = alternates.find(({ current }) => current);
   const fallback = alternates.find(({ locale }) => locale === DEFAULT_LOCALE);
-  // The business from the site settings, for search engines; none without its name.
-  const business = businessJsonLd(props?.common?.site, siteUrl);
 
   return (
     <>
@@ -36,7 +33,6 @@ const PageHead = (props: PageHeadProps) => {
       {alternates.length > 1 && fallback && (
         <link rel="alternate" hrefLang="x-default" href={`${siteUrl}${fallback.href}`} />
       )}
-      {business && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(business) }} />}
 
       {/*
         No Preload here - tailwind.css is a small, render-blocking stylesheet

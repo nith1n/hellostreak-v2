@@ -4,7 +4,8 @@ import { localize } from "../content/localize";
 import { site, siteDefinition, type SiteData } from "../content/site";
 import { integrations } from "../integrations/config";
 import { findLocation, phoneOf, siteProblems } from "../lib/site";
-import { siteCommon } from "../lib/siteCommon";
+import ListPageLayout from "../layouts/ListPageLayout";
+import { siteCommon, siteUrl } from "../lib/siteCommon";
 import { businessJsonLd, scriptJson } from "../lib/structuredData";
 import PageHead from "../widgets/PageHead";
 
@@ -182,16 +183,26 @@ describe("structured data", () => {
     expect(scriptJson({ name: "</script><script>alert(1)</script>" })).not.toContain("</script>");
   });
 
-  // PageHead's JSON-LD element, if it has one.
+  // The layout's JSON-LD element, if it has one: in the layout's head, not in PageHead, where
+  // Streak would take the <script> out.
   type Element = { type?: unknown; props: { type?: string; children?: unknown; dangerouslySetInnerHTML?: { __html: string } } };
-  const jsonLdOf = (head: unknown) =>
-    ([(head as Element).props.children].flat(2) as (Element | false | undefined)[]).find(
+  const jsonLdOf = async (props: Parameters<typeof ListPageLayout>[0]) => {
+    const head = ([(await ListPageLayout(props)).props.children].flat() as Element[]).find(({ type }) => type === "head");
+    return ([head?.props.children].flat(2) as (Element | false | undefined)[]).find(
       (child): child is Element => !!child && child.type === "script" && child.props.type === "application/ld+json",
     );
+  };
 
-  test("PageHead puts it in the page, in the page's locale", () => {
-    const script = jsonLdOf(PageHead({ common: siteCommon(undefined, "ar-ae") }));
+  test("the layout puts it in the page's head, in the page's locale", async () => {
+    const script = await jsonLdOf({ locale: "ar-ae" });
     expect(script?.props.dangerouslySetInnerHTML?.__html).toContain("مكتب دبي");
-    expect(jsonLdOf(PageHead({ common: { ...siteCommon(), site: {} } }))).toBeUndefined();
+    expect(JSON.parse(script?.props.dangerouslySetInnerHTML?.__html ?? "{}")).toEqual(
+      JSON.parse(scriptJson(businessJsonLd(siteCommon(undefined, "ar-ae").site, siteUrl())!)),
+    );
+  });
+
+  test("PageHead has none: Streak would take it out", () => {
+    const children = [PageHead({ common: siteCommon() }).props.children].flat(2) as (Element | false)[];
+    expect(children.some((child) => child && child.type === "script")).toBe(false);
   });
 });

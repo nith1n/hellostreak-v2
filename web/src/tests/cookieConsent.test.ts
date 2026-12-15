@@ -130,14 +130,15 @@ describe("the footer and layout with the cookie banner", () => {
     expect(link?.props.href).toBe("/privacy");
   });
 
-  test("the layout's head sets Consent Mode defaults while the banner is on", () => {
+  test("the layout's head sets Consent Mode defaults while the banner is on", async () => {
     const saved = process.env.COOKIE_CONSENT;
-    const script = () => elements(ListPageLayout({}) as Node).find(({ type }) => type === "script");
+    const script = async () =>
+      elements((await ListPageLayout({})) as Node).find(({ type, props }) => type === "script" && !props.type);
     try {
       delete process.env.COOKIE_CONSENT;
-      expect(script()?.props.dangerouslySetInnerHTML).toEqual({ __html: consentModeScript() });
+      expect((await script())?.props.dangerouslySetInnerHTML).toEqual({ __html: consentModeScript() });
       process.env.COOKIE_CONSENT = "off";
-      expect(script()).toBeUndefined();
+      expect(await script()).toBeUndefined();
     } finally {
       if (saved === undefined) delete process.env.COOKIE_CONSENT;
       else process.env.COOKIE_CONSENT = saved;

@@ -50,22 +50,22 @@ describe("list pages", () => {
     ]);
   });
 
-  test("the layout places the widgets it is given, in order", () => {
+  test("the layout places the widgets it is given, in order", async () => {
     const slots = slotsOf(listPage(home, "en-ae"));
-    expect(placeholders(ListPageLayout({ widgets: slots }))).toEqual([
+    expect(placeholders(await ListPageLayout({ widgets: slots }))).toEqual([
       "PageHead",
       "HelloNav",
       ...slots.map(({ id }) => id),
       "HelloFooter",
       "CookieConsent",
     ]);
-    expect(placeholders(ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter", "CookieConsent"]);
+    expect(placeholders(await ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter", "CookieConsent"]);
   });
 
-  test("the layout sets the page's language and direction from its locale", () => {
-    expect(ListPageLayout({ locale: "ar-ae" }).props).toMatchObject({ lang: "ar-AE", dir: "rtl" });
-    expect(ListPageLayout({ locale: "en-ae" }).props).toMatchObject({ lang: "en-AE", dir: "ltr" });
-    expect(ListPageLayout({}).props).toMatchObject({ lang: "en-AE", dir: "ltr" });
+  test("the layout sets the page's language and direction from its locale", async () => {
+    expect((await ListPageLayout({ locale: "ar-ae" })).props).toMatchObject({ lang: "ar-AE", dir: "rtl" });
+    expect((await ListPageLayout({ locale: "en-ae" })).props).toMatchObject({ lang: "en-AE", dir: "ltr" });
+    expect((await ListPageLayout({})).props).toMatchObject({ lang: "en-AE", dir: "ltr" });
   });
 });
 

@@ -1,5 +1,5 @@
 // Structured data (schema.org JSON-LD) from the site settings, so search engines can show the
-// business's name, address and contacts. PageHead puts it in every page's <head>.
+// business's name, address and contacts. The layout puts it in every page's <head>.
 import type { SiteData } from "../content/site";
 import { emailOf, phoneOf } from "./site";
 

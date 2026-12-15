@@ -142,7 +142,7 @@ for (const page of sitemap) {
   // Run the layout with the page's metadata, as Streak does, so layouts that
   // place widgets from metadata are checked too.
   const { default: layout } = (await import(layoutPath)) as { default: (props: unknown) => unknown };
-  const placed = placeholders(layout(cfg.metadata ?? {}));
+  const placed = placeholders(await layout(cfg.metadata ?? {}));
 
   for (const w of (cfg.widgets ?? [])) {
     if (!w.id || !w.type) continue;

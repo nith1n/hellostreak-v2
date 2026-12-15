@@ -174,6 +174,11 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
 
 ### Script component (client interactivity)
 
+- **Never write a plain `<script>` in a widget** (JSON-LD, an inline snippet): Streak takes every
+  `<script>` out of a widget's HTML, moving one with an id to the end of the body as JavaScript
+  (its `type` is lost) and dropping one without. Use `Script` for browser code; put anything else
+  in the layout's `<head>`, as `ListPageLayout` does with the JSON-LD and Consent Mode defaults.
+
 - `options` prop is the **only bridge** from server values to browser code
   The function is serialized via `.toString()` — it cannot close over widget-scope variables.
 
