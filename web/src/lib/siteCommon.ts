@@ -1,20 +1,24 @@
-// Data every page shares: the header, footer and UI strings in the page's locale, from
+// Data every page shares: the header, footer, UI strings and site settings in the page's locale, from
 // CommonHandler, else their content in code, with links to the locale's pages; the locale; the page in each of its
-// locales (for a language switcher and hreflang); and the site's address (SITE_URL).
+// locales (for a language switcher and hreflang); the site's address (SITE_URL); and the third-party
+// services set up in env (src/integrations/config.ts).
 import { footer, footerDefinition, type FooterContent, type FooterData } from "../content/footer";
 import { header, headerDefinition, type HeaderContent, type HeaderData } from "../content/header";
 import { DEFAULT_LOCALE, localeLabel, localePath, type Locale } from "../content/locales";
 import { localize } from "../content/localize";
+import { site, siteDefinition, type SiteContent, type SiteData } from "../content/site";
 import { strings, stringsDefinition, type StringsContent, type StringsData } from "../content/strings";
+import { integrations } from "../integrations/config";
 import { localizeLinks, type SitePage } from "../content/localizeLinks";
 import { codeSitePages } from "../content/pages";
 import type { Fields } from "../content/defineWidget";
 
-/** What CommonHandler returns: the header, footer and strings with every locale's values, and the site's pages. */
+/** What CommonHandler returns: the header, footer, strings and site settings with every locale's values, and the site's pages. */
 export interface CommonData {
   header?: HeaderContent;
   footer?: FooterContent;
   strings?: StringsContent;
+  site?: SiteContent;
   pages?: SitePage[];
 }
 
@@ -51,6 +55,8 @@ export const siteCommon = (common?: CommonData, locale: Locale = DEFAULT_LOCALE,
   header: inLocale(headerDefinition.fields, common?.header ?? header, locale, sitePagesOf(common)) as HeaderData,
   footer: inLocale(footerDefinition.fields, common?.footer ?? footer, locale, sitePagesOf(common)) as FooterData,
   strings: localize(stringsDefinition.fields, common?.strings ?? strings, locale) as StringsData,
+  site: inLocale(siteDefinition.fields, common?.site ?? site, locale, sitePagesOf(common)) as SiteData,
+  integrations: integrations(),
   year: new Date().getFullYear(),
   locale,
   alternates: alternatesOf(pageName, locale, sitePagesOf(common)),

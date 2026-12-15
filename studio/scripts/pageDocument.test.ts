@@ -7,6 +7,7 @@ import {header, headerDefinition} from '../../web/src/content/header'
 import {DEFAULT_LOCALE, LOCALES} from '../../web/src/content/locales'
 import {localize} from '../../web/src/content/localize'
 import widgets from '../../web/src/content/widgets'
+import {site, siteDefinition} from '../../web/src/content/site'
 import {getSiteParts} from '../../web/src/source'
 import {strings, stringsDefinition} from '../../web/src/content/strings'
 import {sanity} from '../../web/src/sources/sanity'
@@ -135,12 +136,13 @@ test('the site reads back the content in code, in every locale', async () => {
   }
 })
 
-test('the site reads back the header, footer and strings in code, in every locale', async () => {
+test('the site reads back the header, footer, strings and site settings in code, in every locale', async () => {
   const {assetOf, onCdn} = fakeUploads()
   const documents = [
     buildFieldsDocument('header', headerDefinition.fields, header, assetOf),
     buildFieldsDocument('footer', footerDefinition.fields, footer, assetOf),
     buildFieldsDocument('strings', stringsDefinition.fields, strings, assetOf),
+    buildFieldsDocument('site', siteDefinition.fields, site, assetOf),
   ]
   expect(documents[0]?._id).toBe('header')
   const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
@@ -156,6 +158,9 @@ test('the site reads back the header, footer and strings in code, in every local
       )
       expect(localize(stringsDefinition.fields, read.strings, locale)).toEqual(
         localize(stringsDefinition.fields, strings, locale),
+      )
+      expect(localize(siteDefinition.fields, read.site, locale)).toEqual(
+        localize(siteDefinition.fields, site, locale),
       )
     }
   } finally {

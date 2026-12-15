@@ -75,6 +75,9 @@ The pages' canonical and hreflang links need the environment's address in `SITE_
 (`https://www.example.com`), set where Nexus renders the pages, like the CMS values; ask the
 DevOps team to add it for each environment. Without it the pages have none.
 
+The same goes for the integrations the project uses (a Google Maps key, a form provider): see
+[Integrations](integrations.md#a-new-project).
+
 Release again after a change in code. The release builds the sitemap from the code only
 (`CMS=none`), so pages made in Studio, and widgets added or reordered in Studio, aren't in it yet.
 

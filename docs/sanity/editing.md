@@ -14,7 +14,7 @@ numbers and other settings have one input for every locale.
 - An image or video left empty in a locale uses the default locale's: upload one only where it
   differs, such as a banner with text in it.
 - Text left empty in a locale shows nothing there.
-- The header, footer and Site strings have no Locales: they are in every locale.
+- The header, footer, Site strings and Site settings have no Locales: they are in every locale.
 
 ## Home and the other pages in code
 
@@ -40,6 +40,20 @@ To remove a page, unpublish or delete it.
 Edit and publish. They are on every page. Site strings are the labels and hints widgets show,
 such as the menu button's text for screen readers; `{count}` in one becomes a number. See
 [UI strings](../localization.md#ui-strings).
+
+## Site settings
+
+The business behind the site: its name, email, phone, WhatsApp number, time zone, locations and
+social links. Widgets such as a map read them from here, so they are entered once.
+
+- Each location has a **Key**, such as `dubai-office`: widgets name the location by it. Changing a
+  key breaks the widgets that use it; the build warns about a key no location has.
+- **Lat** and **Lng**: right-click the place in Google Maps; the first numbers it shows.
+- **Hours**: one row per set of days with the same times, in 24-hour time (`09:00`). Days are
+  `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`; a day in no row is closed.
+- Search engines get the name, locations, hours and contacts from here too.
+
+See [Integrations](../integrations.md).
 
 ## After publishing
 

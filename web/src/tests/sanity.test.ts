@@ -4,6 +4,7 @@ import { definePage, listPage, use } from "../content/definePage";
 import getListPageData from "../handlers/ListPageHandler";
 import { footer } from "../content/footer";
 import { header } from "../content/header";
+import { site } from "../content/site";
 import { strings } from "../content/strings";
 import getCommonData from "../handlers/CommonHandler";
 import { LOCALES } from "../content/locales";
@@ -197,7 +198,7 @@ describe("handlers", () => {
   });
 });
 
-describe("the header, footer and strings", () => {
+describe("the header, footer, strings and site settings", () => {
   const LOGO = { _type: "image", asset: { _type: "reference", _ref: "image-logo1-32x32-svg" } };
   const cmsHeader = {
     _id: "header",
@@ -208,15 +209,32 @@ describe("the header, footer and strings", () => {
   };
   const cmsFooter = { _id: "footer", _type: "footer", tagline: "CMS tagline", copyright: "© {year} CMS", builtWith: "" };
   const cmsStrings = { _id: "strings", _type: "strings", menuToggle: { en_ae: "Menu", ar_ae: "القائمة" } };
+  const cmsSite = {
+    _id: "site",
+    _type: "site",
+    name: { en_ae: "CMS Co", ar_ae: "شركة" },
+    locations: [
+      {
+        _key: "k1",
+        _type: "item",
+        key: "hq",
+        name: { en_ae: "HQ" },
+        address: { en_ae: "1 Street", ar_ae: "١ شارع" },
+        lat: 25,
+        lng: 55,
+        hours: [{ _key: "h1", _type: "item", days: ["mon"], opens: "09:00", closes: "17:00" }],
+      },
+    ],
+  };
 
   test("come from code, without a request, when no CMS is selected", async () => {
     delete process.env.CMS;
-    expect(await getSiteParts()).toEqual({ header, footer, strings });
+    expect(await getSiteParts()).toEqual({ header, footer, strings, site });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  test("are read from Sanity in one request for both published documents", async () => {
-    respond([cmsHeader, cmsFooter, cmsStrings]);
+  test("are read from Sanity in one request for every published document", async () => {
+    respond([cmsHeader, cmsFooter, cmsStrings, cmsSite]);
     expect(await getSiteParts()).toEqual({
       header: {
         logo: { src: "https://cdn.sanity.io/images/project/dataset/logo1-32x32.svg", alt: "CMS", width: 32, height: 32 },
@@ -226,21 +244,37 @@ describe("the header, footer and strings", () => {
       // An emptied field stays empty, with no value from code.
       footer: { tagline: "CMS tagline", copyright: "© {year} CMS" },
       strings: { menuToggle: { "en-ae": "Menu", "ar-ae": "القائمة" } },
+      // Lists in lists keep their keys as ids.
+      site: {
+        name: { "en-ae": "CMS Co", "ar-ae": "شركة" },
+        locations: [
+          {
+            id: "k1",
+            key: "hq",
+            name: { "en-ae": "HQ" },
+            address: { "en-ae": "1 Street", "ar-ae": "١ شارع" },
+            lat: 25,
+            lng: 55,
+            hours: [{ id: "h1", days: ["mon"], opens: "09:00", closes: "17:00" }],
+          },
+        ],
+      },
     });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const url = new URL(String(fetchSpy.mock.calls[0]?.[0]));
-    expect(url.searchParams.get("$ids")).toBe('["header","footer","strings"]');
+    expect(url.searchParams.get("$ids")).toBe('["header","footer","strings","site"]');
     expect(url.searchParams.get("perspective")).toBe("published");
     expect(warn).not.toHaveBeenCalled();
   });
 
   test("one that isn't published comes from code, with a warning", async () => {
     respond([cmsHeader]);
-    const { header: read, footer: fromCode, strings: stringsFromCode } = await getSiteParts();
+    const { header: read, footer: fromCode, strings: stringsFromCode, site: siteFromCode } = await getSiteParts();
     expect(read.logo?.alt).toBe("CMS");
     expect(fromCode).toEqual(footer);
     expect(stringsFromCode).toEqual(strings);
-    expect(warn).toHaveBeenCalledTimes(2);
+    expect(siteFromCode).toEqual(site);
+    expect(warn).toHaveBeenCalledTimes(3);
   });
 
   test("a failing Sanity is an error", async () => {

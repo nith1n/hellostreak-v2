@@ -1,5 +1,6 @@
 // Where content comes from: the CMS if one is configured and has it published, otherwise code.
-// Pages are read in one locale; the header and footer with every locale's values (siteCommon picks one).
+// Pages are read in one locale; the header, footer, strings and site settings with every locale's values
+// (siteCommon picks one).
 import {
   listPage,
   localesOf,
@@ -11,6 +12,7 @@ import {
 } from "./content/definePage";
 import { footer, footerDefinition, type FooterContent } from "./content/footer";
 import { header, headerDefinition, type HeaderContent } from "./content/header";
+import { site, siteDefinition, type SiteContent } from "./content/site";
 import { strings, stringsDefinition, type StringsContent } from "./content/strings";
 import type { Locale } from "./content/locales";
 import pages, { codeSitePages } from "./content/pages";
@@ -66,23 +68,37 @@ export const getPage = (id: string, locale: Locale): Promise<ListPage | undefine
   return code ? getListPage(id, code, locale) : getCmsPage(id, locale);
 };
 
+/** The parts every page has, with every locale's values. */
+export interface SiteParts {
+  header: HeaderContent;
+  footer: FooterContent;
+  strings: StringsContent;
+  site: SiteContent;
+}
+
 /**
- * The parts every page has, with every locale's values: the header, the footer and the UI strings.
- * One the CMS doesn't have yet comes from code, with a warning.
+ * The parts every page has, with every locale's values: the header, the footer, the UI strings and
+ * the site settings. One the CMS doesn't have yet comes from code, with a warning.
  */
-export const getSiteParts = async (): Promise<{ header: HeaderContent; footer: FooterContent; strings: StringsContent }> => {
-  const code = { header, footer, strings };
+export const getSiteParts = async (): Promise<SiteParts> => {
+  const code: SiteParts = { header, footer, strings, site };
   const source = getCms();
   if (!source) return code;
   const cms = await source.getDocuments({
     header: headerDefinition.fields,
     footer: footerDefinition.fields,
     strings: stringsDefinition.fields,
+    site: siteDefinition.fields,
   });
   for (const name of Object.keys(code)) {
     if (!cms[name]) console.warn(`[source] "${name}" is not published in the CMS, using the content in code`);
   }
-  return { header: cms.header ?? code.header, footer: cms.footer ?? code.footer, strings: cms.strings ?? code.strings };
+  return {
+    header: cms.header ?? code.header,
+    footer: cms.footer ?? code.footer,
+    strings: cms.strings ?? code.strings,
+    site: cms.site ?? code.site,
+  };
 };
 
 /**

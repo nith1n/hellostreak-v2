@@ -8,7 +8,8 @@ cd studio
 bun run reset home                     # a draft of Home, to check and publish in Studio
 bun run reset header footer --publish  # published straight away
 bun run reset strings --publish        # the UI strings
-bun run reset all                      # every page in code, the header, the footer and the strings
+bun run reset site --publish           # the site settings
+bun run reset all                      # every page in code, the header, the footer, the strings and the site settings
 bun run reset all --dry-run            # shows the documents, writes nothing
 bun run reset all --locale ar-ae       # only Arabic, from the code; the rest stays as it is
 ```

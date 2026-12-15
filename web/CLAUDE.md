@@ -123,6 +123,10 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
 - Links in content are `link` or `url` fields, written in the default locale (`/about`); the
   handlers point them at the page's locale (`/ar-ae/about`, `src/content/localizeLinks.ts`). A page
   link written in a widget itself uses `localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/…")`.
+- The business's details are in `src/content/site.ts` (Site settings in Studio): widgets read
+  `props?.common?.site` and pick a location with `findLocation(site, props?.data?.location)` from
+  `src/lib/site.ts`. Third-party keys come only from `src/integrations/config.ts`, as
+  `props?.common?.integrations`. See `../docs/integrations.md`.
 - Text a widget shows itself (labels, screen-reader text, hints) goes in `src/content/strings.ts`,
   with every locale's value; widgets read `props?.common?.strings` (`fill` puts in `{count}`), a
   Script gets them through `options`. Format numbers, dates and prices with `src/lib/format.ts`;
