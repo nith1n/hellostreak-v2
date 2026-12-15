@@ -127,6 +127,9 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   `props?.common?.site` and pick a location with `findLocation(site, props?.data?.location)` from
   `src/lib/site.ts`. Third-party keys come only from `src/integrations/config.ts`, as
   `props?.common?.integrations`. See `../docs/integrations.md`.
+- A widget that loads a third party (a map, a video, analytics) waits for the visitor's consent
+  while `props?.common?.integrations?.consent?.banner` is on: its Script reads the `consent`
+  cookie and listens for the `streak:consent` event (`src/integrations/consent.ts`; see MapEmbed).
 - Text a widget shows itself (labels, screen-reader text, hints) goes in `src/content/strings.ts`,
   with every locale's value; widgets read `props?.common?.strings` (`fill` puts in `{count}`), a
   Script gets them through `options`. Format numbers, dates and prices with `src/lib/format.ts`;

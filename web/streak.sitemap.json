@@ -60,6 +60,10 @@
           "id": "HelloFooter",
           "type": "HelloFooter",
           "loadingStrategy": "lazy"
+        },
+        {
+          "id": "CookieConsent",
+          "type": "CookieConsent"
         }
       ],
       "version": "1.0.0"
@@ -126,6 +130,10 @@
           "id": "HelloFooter",
           "type": "HelloFooter",
           "loadingStrategy": "lazy"
+        },
+        {
+          "id": "CookieConsent",
+          "type": "CookieConsent"
         }
       ]
     }
@@ -173,6 +181,10 @@
           "id": "HelloFooter",
           "type": "HelloFooter",
           "loadingStrategy": "lazy"
+        },
+        {
+          "id": "CookieConsent",
+          "type": "CookieConsent"
         }
       ]
     }
@@ -220,6 +232,10 @@
           "id": "HelloFooter",
           "type": "HelloFooter",
           "loadingStrategy": "lazy"
+        },
+        {
+          "id": "CookieConsent",
+          "type": "CookieConsent"
         }
       ]
     }

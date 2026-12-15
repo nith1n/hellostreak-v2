@@ -85,7 +85,7 @@ describe("siteProblems", () => {
 });
 
 describe("integrations", () => {
-  const ENV = ["GOOGLE_MAPS_API_KEY", "TURNSTILE_SITE_KEY", "FORM_PROVIDER", "FORM_KEY", "FORM_ENDPOINT"] as const;
+  const ENV = ["GOOGLE_MAPS_API_KEY", "TURNSTILE_SITE_KEY", "FORM_PROVIDER", "FORM_KEY", "FORM_ENDPOINT", "COOKIE_CONSENT"] as const;
   const saved = ENV.map((name) => process.env[name]);
   beforeEach(() => ENV.forEach((name) => delete process.env[name]));
   afterEach(() =>
@@ -96,13 +96,18 @@ describe("integrations", () => {
   );
 
   test("none are set up without env values", () => {
-    expect(integrations()).toEqual({ maps: {}, captcha: {}, forms: undefined });
+    expect(integrations()).toEqual({ consent: { banner: true }, maps: {}, captcha: {}, forms: undefined });
   });
 
   test("read their keys, trimmed; an empty value is none", () => {
     process.env.GOOGLE_MAPS_API_KEY = " maps-key ";
     process.env.TURNSTILE_SITE_KEY = "  ";
-    expect(integrations()).toEqual({ maps: { googleKey: "maps-key" }, captcha: {}, forms: undefined });
+    expect(integrations()).toEqual({
+      consent: { banner: true },
+      maps: { googleKey: "maps-key" },
+      captcha: {},
+      forms: undefined,
+    });
   });
 
   test("a form provider with what it needs", () => {
@@ -124,6 +129,15 @@ describe("integrations", () => {
     process.env.FORM_PROVIDER = "endpoint";
     process.env.FORM_ENDPOINT = "http://forms.example.com";
     expect(() => integrations()).toThrow("FORM_ENDPOINT must be an https:// URL");
+  });
+
+  test("the cookie banner is on unless COOKIE_CONSENT is off", () => {
+    process.env.COOKIE_CONSENT = "off";
+    expect(integrations().consent.banner).toBe(false);
+    process.env.COOKIE_CONSENT = "on";
+    expect(integrations().consent.banner).toBe(true);
+    process.env.COOKIE_CONSENT = "yes";
+    expect(() => integrations()).toThrow('COOKIE_CONSENT must be on or off, not "yes"');
   });
 
   test("reach every page", () => {

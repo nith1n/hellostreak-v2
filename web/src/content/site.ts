@@ -37,6 +37,10 @@ export const siteDefinition = defineWidget({
         email: { type: "string", localized: false, description: "This location's email, if not the site's." },
       },
     },
+    privacyPolicy: {
+      type: "url",
+      description: 'The privacy policy page ("/privacy") or URL, linked from the footer and the cookie banner.',
+    },
     socials: {
       type: "list",
       of: {

@@ -35,6 +35,7 @@ const getListPageData = async (metadata?: Partial<ListPageMetadata>, { common }:
     PageHead: page.head,
     HelloNav: {},
     HelloFooter: {},
+    CookieConsent: {},
     status: 200,
   };
 };

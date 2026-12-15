@@ -53,6 +53,8 @@ social links. Widgets such as a map read them from here, so they are entered onc
 - A location's own **Phone**, **WhatsApp** and **Email** replace the site's for that location;
   leave them empty to use the site's.
 - Search engines get the name, locations and contacts from here too.
+- **Privacy policy**: the page (`/privacy`) or address linked from the footer and the cookie
+  banner. Empty: no link.
 - The **Map embed** widget shows one of these locations: give it the location's key, or leave it
   empty for the first location. The **Locations** widget shows a card per location: give it keys,
   in order, or leave it empty for every location.

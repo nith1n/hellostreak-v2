@@ -52,8 +52,9 @@ page in Studio.
 | Location | A location's key; empty: the first location |
 | Zoom | 1 (the world) to 21 (a building); 15 by default |
 
-It is an iframe the browser loads only when it nears the screen, so the page has no JavaScript for
-it. Without `GOOGLE_MAPS_API_KEY` it is Google's keyless embed; with one, the
+It is an iframe the browser loads only when it nears the screen. With the cookie banner on, it
+waits for the visitor to allow maps and videos: until then it shows a **Load map** button, which
+loads it and records that choice (see [Cookie consent](#cookie-consent)). Without `GOOGLE_MAPS_API_KEY` it is Google's keyless embed; with one, the
 [Maps Embed API](https://developers.google.com/maps/documentation/embed/get-started), which is free
 with no usage limit. The keyless embed is not an API Google documents, so it could change: set a
 key for a site in production. Turn on the Maps Embed API for the key and restrict the key to the
@@ -76,6 +77,60 @@ The links and map URLs are built by `web/src/integrations/maps.ts`, the icons ar
 `web/src/common/icons.tsx`, and the text is in the Site strings (`getDirections`, `directionsTo`,
 `newTab`, `call`, `whatsapp`, `email`, `mapOf`).
 
+## Cookie consent
+
+A banner at the bottom of every page (the `CookieConsent` widget, placed by the layout like the nav
+and footer) asks the visitor what to allow: **Accept all**, **Reject all**, or **Choose**, which shows a
+switch for each kind of cookie:
+
+| Category | Covers | Google consent types |
+|---|---|---|
+| Necessary | What the site needs, such as remembering this choice. Always on | |
+| `embeds` | Maps, videos and other content from third parties | |
+| `analytics` | Counting visits | `analytics_storage` |
+| `marketing` | Ads | `ad_storage`, `ad_user_data`, `ad_personalization` |
+
+- The choice is kept for 6 months in the `consent` cookie, such as `1.embeds.analytics` (`1` is the
+  version: nothing allowed). Raise `CONSENT_VERSION` in `web/src/integrations/consent.ts` when
+  the categories, or what they cover, change: everyone is asked again.
+- **Cookie settings** in the footer opens the banner again. The privacy policy (Site settings)
+  is linked from both.
+- With the banner on, the layout sets [Google Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent)
+  defaults before anything else: every Google type denied, then what the visitor allowed earlier.
+  A Google Analytics or Ads tag added later follows the choice with no more work.
+- Its text is in the Site strings (`consentMessage`, `consentAcceptAll` and the other `consent…`
+  strings, `alwaysOn`, `cookieSettings`, `privacyPolicy`, `mapConsent`, `loadMap`).
+- `COOKIE_CONSENT=off` removes the banner, the footer link and the Consent Mode defaults, and
+  third parties load without asking. For a site that sets no cookies beyond necessary ones and
+  embeds nothing, or where the project's legal advice says it isn't needed.
+
+A widget that loads a third party checks consent in its Script before loading it, as MapEmbed does.
+The banner's Script puts `gDom.streakConsent` on the page (`has`, `grant`, `open`) and sends a
+`streak:consent` event on window, with the allowed categories, whenever the visitor chooses.
+Read the cookie, not `gDom.streakConsent`: the banner may run after your widget.
+
+```tsx
+import { consentOptions, type ConsentOptions } from "../integrations/consent";
+
+const waits = props?.common?.integrations?.consent?.banner ?? false;
+
+{waits && (
+  <Script id={`video-script${idSuffix}`} options={{ ...consentOptions(), idSuffix }}>
+    {(gDom: GDom, options: ConsentOptions & { idSuffix: string }) => {
+      const allowed = () => {
+        const [version, ...categories] = (gDom.getCookie(options.cookie) ?? "").split(".");
+        return version === String(options.version) && categories.includes("embeds");
+      };
+      const load = () => { /* set the iframe's src, load the script… */ };
+      if (allowed()) return load();
+      gDom.addEventListener(options.event, (event) => {
+        if ((event as CustomEvent<string[]>).detail?.includes("embeds")) load();
+      });
+    }}
+  </Script>
+)}
+```
+
 ## Services
 
 `web/src/integrations/config.ts` is the only code that reads these env values. Widgets get them as
@@ -85,6 +140,7 @@ provider without its key) stops the render with an error naming what is missing.
 
 | Env value | What it does | Without it |
 |---|---|---|
+| `COOKIE_CONSENT` | `on` (the default) or `off`: the cookie banner, and third parties waiting for consent | The banner is on |
 | `GOOGLE_MAPS_API_KEY` | Maps use the Google Maps Embed API. Restrict the key to the site's domains in Google Cloud | Maps use Google's keyless embed |
 | `TURNSTILE_SITE_KEY` | Forms show Cloudflare Turnstile's spam check | No spam check |
 | `FORM_PROVIDER` | Where forms send their answers: `web3forms`, `formspree`, `endpoint`, or `none` | Forms aren't shown |

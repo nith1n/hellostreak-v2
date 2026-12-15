@@ -21,12 +21,16 @@ export interface ListPageMetadata {
 
 export const slotsOf = (page: ListPage): Slot[] => page.widgets.map(({ id, type }) => ({ id, type }));
 
-/** Page head and nav, the list (the first widget loads with the page, the rest lazily), then the footer. */
+/**
+ * Page head and nav, the list (the first widget loads with the page, the rest lazily), the footer,
+ * then the cookie banner (with the page: it decides whether a map may load).
+ */
 export const sitemapWidgets = (slots: Slot[]) => [
   { id: "PageHead", type: "PageHead" },
   { id: "HelloNav", type: "HelloNav" },
   ...slots.map((slot, i) => (i === 0 ? slot : { ...slot, loadingStrategy: "lazy" as const })),
   { id: "HelloFooter", type: "HelloFooter", loadingStrategy: "lazy" as const },
+  { id: "CookieConsent", type: "CookieConsent" },
 ];
 
 export interface SitemapEntry {

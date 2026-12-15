@@ -18,6 +18,10 @@ export const FORM_PROVIDERS = {
 export type FormProvider = keyof typeof FORM_PROVIDERS;
 
 export interface Integrations {
+  consent: {
+    /** Whether the cookie banner is shown and third parties wait for consent (COOKIE_CONSENT, on by default). */
+    banner: boolean;
+  };
   maps: {
     /** A Google Maps API key (GOOGLE_MAPS_API_KEY), restricted to the site's domains. */
     googleKey?: string;
@@ -53,8 +57,15 @@ const formsConfig = (): Integrations["forms"] => {
   return { provider, key: env("FORM_KEY"), endpoint };
 };
 
+const consentBanner = (): boolean => {
+  const value = env("COOKIE_CONSENT") ?? "on";
+  if (value !== "on" && value !== "off") throw new Error(`[integrations] COOKIE_CONSENT must be on or off, not "${value}"`);
+  return value === "on";
+};
+
 /** The integrations set up for this environment, from its env values. */
 export const integrations = (): Integrations => ({
+  consent: { banner: consentBanner() },
   maps: { googleKey: env("GOOGLE_MAPS_API_KEY") },
   captcha: { turnstileSiteKey: env("TURNSTILE_SITE_KEY") },
   forms: formsConfig(),

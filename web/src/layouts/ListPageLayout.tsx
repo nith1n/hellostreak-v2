@@ -1,5 +1,7 @@
 import { WidgetPlaceholder } from "streak-forge/components";
 import { DEFAULT_LOCALE, dirOf, htmlLang } from "../content/locales";
+import { integrations } from "../integrations/config";
+import { consentModeScript } from "../integrations/consent";
 import type { ListPageMetadata } from "../lib/listPageSitemap";
 
 // Streak renders the layout with the sitemap entry's metadata as props:
@@ -13,6 +15,11 @@ const startsWithBanner = (props: Partial<ListPageMetadata>) => props?.widgets?.[
 const ListPageLayout = (props: Partial<ListPageMetadata>) => (
   <html dir={dirOf(props?.locale ?? DEFAULT_LOCALE)} lang={htmlLang(props?.locale ?? DEFAULT_LOCALE)}>
     <head>
+      {/*
+        With the cookie banner: Google tags start denied, before any of them loads (Consent Mode v2).
+        Here and not in PageHead: Streak moves a widget's <script> to the end of the body.
+      */}
+      {integrations().consent.banner && <script dangerouslySetInnerHTML={{ __html: consentModeScript() }} />}
       <WidgetPlaceholder id="PageHead" type="PageHead" />
     </head>
     {/* Dark, like the banner, nav and footer: no white flash while a page loads. */}
@@ -23,6 +30,7 @@ const ListPageLayout = (props: Partial<ListPageMetadata>) => (
         <WidgetPlaceholder id={id} type={type} />
       ))}
       <WidgetPlaceholder id="HelloFooter" type="HelloFooter" />
+      <WidgetPlaceholder id="CookieConsent" type="CookieConsent" />
     </body>
   </html>
 );

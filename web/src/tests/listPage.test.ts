@@ -35,7 +35,7 @@ describe("list pages", () => {
     expect(page.widgets.map(({ id }) => id)).toEqual(Object.keys(home).filter((id) => id !== "PageHead"));
   });
 
-  test("sitemap widgets: head and nav, the list (first loads with the page), footer", () => {
+  test("sitemap widgets: head and nav, the list (first loads with the page), footer, cookie banner", () => {
     const widgets = sitemapWidgets([
       { id: "a", type: "HelloBanner" },
       { id: "b", type: "HelloBanner" },
@@ -46,6 +46,7 @@ describe("list pages", () => {
       "a",
       "b lazy",
       "HelloFooter lazy",
+      "CookieConsent",
     ]);
   });
 
@@ -56,8 +57,9 @@ describe("list pages", () => {
       "HelloNav",
       ...slots.map(({ id }) => id),
       "HelloFooter",
+      "CookieConsent",
     ]);
-    expect(placeholders(ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter"]);
+    expect(placeholders(ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter", "CookieConsent"]);
   });
 
   test("the layout sets the page's language and direction from its locale", () => {

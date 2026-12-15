@@ -14,6 +14,10 @@ const HelloFooter = (props: HelloFooterProps) => {
   const copyright = footer?.copyright?.replaceAll("{year}", year);
   const builtWithText = props?.common?.strings?.builtWith;
   const builtWith = footer?.builtWith;
+  const strings = props?.common?.strings;
+  const privacyPolicy = props?.common?.site?.privacyPolicy;
+  // Opens the cookie banner again (its Script listens for [data-cookie-settings]).
+  const cookieSettings = props?.common?.integrations?.consent?.banner ? strings?.cookieSettings : undefined;
 
   return (
     <footer
@@ -44,19 +48,36 @@ const HelloFooter = (props: HelloFooterProps) => {
           )}
         </div>
 
-        {/* Copyright */}
-        {(copyright || builtWith) && (
-          <p className="text-gray-400 text-sm">
-            {copyright}
-            {copyright && builtWith && " "}
-            {builtWith && (
-              <>
-                {builtWithText && `${builtWithText} `}
-                <span className="text-indigo-400">{builtWith}</span>.
-              </>
-            )}
-          </p>
-        )}
+        <div className="flex flex-col items-center md:items-end gap-2">
+          {/* Copyright */}
+          {(copyright || builtWith) && (
+            <p className="text-gray-400 text-sm">
+              {copyright}
+              {copyright && builtWith && " "}
+              {builtWith && (
+                <>
+                  {builtWithText && `${builtWithText} `}
+                  <span className="text-indigo-400">{builtWith}</span>.
+                </>
+              )}
+            </p>
+          )}
+
+          {((privacyPolicy && strings?.privacyPolicy) || cookieSettings) && (
+            <p className="flex gap-4 text-sm">
+              {privacyPolicy && strings?.privacyPolicy && (
+                <a href={privacyPolicy} className="text-gray-400 hover:text-white transition-colors">
+                  {strings.privacyPolicy}
+                </a>
+              )}
+              {cookieSettings && (
+                <button type="button" data-cookie-settings className="text-gray-400 hover:text-white transition-colors">
+                  {cookieSettings}
+                </button>
+              )}
+            </p>
+          )}
+        </div>
       </div>
     </footer>
   );

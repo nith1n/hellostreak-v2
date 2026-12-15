@@ -46,7 +46,7 @@ describe.each(inLocales)("%s in %s", (name, locale, content) => {
 
   test("its sitemap entry places its widgets, in order", () => {
     const entry = sitemap.find(({ url }) => url === localePath(locale, PAGE_URLS[name]));
-    const placed = entry?.renderConfig.widgets.map(({ id }) => id).filter((id) => !["HelloNav", "HelloFooter"].includes(id));
+    const placed = entry?.renderConfig.widgets.map(({ id }) => id).filter((id) => !["HelloNav", "HelloFooter", "CookieConsent"].includes(id));
     expect(placed).toEqual(Object.keys(content));
   });
 

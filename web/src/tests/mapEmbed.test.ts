@@ -50,9 +50,10 @@ const site: SiteData = {
     { id: "b", key: "abu-dhabi", name: "Abu Dhabi", address: "2 Street", lat: 24.5, lng: 54.4 },
   ],
 };
-const common = (locale: "en-ae" | "ar-ae" = "en-ae", googleKey?: string) => {
+// Without the cookie banner unless asked: the map loads with the page.
+const common = (locale: "en-ae" | "ar-ae" = "en-ae", googleKey?: string, banner = false) => {
   const base = siteCommon(undefined, locale);
-  return { ...base, site, integrations: { ...base.integrations, maps: { googleKey } } };
+  return { ...base, site, integrations: { ...base.integrations, consent: { banner }, maps: { googleKey } } };
 };
 const iframeOf = (node: Node) => elements(node).find(({ type }) => type === "iframe")?.props;
 
@@ -70,6 +71,25 @@ describe("MapEmbed", () => {
     const src = String(iframeOf(MapEmbed({ data: {}, common: common("ar-ae", "KEY") }))?.src);
     expect(src).toStartWith("https://www.google.com/maps/embed/v1/place?key=KEY&q=25.2%2C55.3");
     expect(src).toContain("language=ar-AE");
+  });
+
+  test("with the cookie banner, the map waits for consent: no address until then, and a Load map button", () => {
+    const tree = MapEmbed({ data: { location: "dubai" }, common: common("en-ae", undefined, true) });
+    const iframe = iframeOf(tree);
+    expect(iframe?.src).toBeUndefined();
+    expect(String(iframe?.["data-src"])).toStartWith("https://maps.google.com/maps?q=25.2%2C55.3");
+    const button = elements(tree).find(({ props }) => props.id === "map-load");
+    expect(button?.type).toBe("button");
+    const script = elements(tree).find(({ props }) => props.id === "map-embed-script");
+    expect(script?.props.options).toMatchObject({ cookie: "consent", event: "streak:consent", idSuffix: "" });
+    // Directions are a plain link: they work without consent.
+    expect(elements(tree).some(({ props }) => props.href === directionsUrl({ lat: 25.2, lng: 55.3 }))).toBe(true);
+  });
+
+  test("a second map's ids end with its suffix", () => {
+    const tree = MapEmbed({ data: { location: "dubai", idSuffix: "-2" }, common: common("en-ae", undefined, true) });
+    const ids = elements(tree).map(({ props }) => props.id).filter(Boolean);
+    expect(ids).toEqual(expect.arrayContaining(["map-2", "map-frame-2", "map-consent-2", "map-load-2", "map-embed-script-2"]));
   });
 
   test("shows nothing for a key no location has, or without data or locations", () => {
