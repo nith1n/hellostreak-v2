@@ -104,7 +104,7 @@ const HelloBanner = (props: HelloBannerProps) => {
           <a
             href={cta.href}
             id={`hero-cta${idSuffix}`}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-white font-semibold text-base transition-all"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-slate-900 font-semibold text-base transition-all"
             style={{ background: accentColor }}
           >
             {cta.label}

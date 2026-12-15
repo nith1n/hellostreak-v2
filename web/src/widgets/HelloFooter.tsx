@@ -38,15 +38,15 @@ const HelloFooter = (props: HelloFooterProps) => {
           {footer?.name && <span className="text-white font-semibold">{footer.name}</span>}
           {footer?.tagline && (
             <>
-              <span className="text-gray-600 text-sm hidden md:inline">-</span>
-              <span className="text-gray-500 text-sm hidden md:inline">{footer.tagline}</span>
+              <span aria-hidden="true" className="text-gray-400 text-sm hidden md:inline">-</span>
+              <span className="text-gray-400 text-sm hidden md:inline">{footer.tagline}</span>
             </>
           )}
         </div>
 
         {/* Copyright */}
         {(copyright || builtWith) && (
-          <p className="text-gray-600 text-sm">
+          <p className="text-gray-400 text-sm">
             {copyright}
             {copyright && builtWith && " "}
             {builtWith && (
