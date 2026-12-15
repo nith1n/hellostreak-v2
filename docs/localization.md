@@ -77,7 +77,7 @@ The default locale's pages have no prefix; every other locale's pages start with
 | Page | en-ae (default) | ar-ae |
 |---|---|---|
 | Home | `/` | `/ar-ae` |
-| About | `/about` | `/ar-ae/about` |
+| Contact | `/contact` | `/ar-ae/contact` |
 | A page made in the CMS, slug `pricing` | `/pricing` | `/ar-ae/pricing` |
 
 A page has the same path in every locale. A CMS page's slug can't start with a locale's code
@@ -85,15 +85,15 @@ A page has the same path in every locale. A CMS page's slug can't start with a l
 
 ## Links
 
-Content links to pages by their URL in the default locale (`/about`). On another locale's page,
-a link to a page of the site goes to that page in the locale: on `/ar-ae/…`, `/about` becomes
-`/ar-ae/about`, so visitors stay in their locale.
+Content links to pages by their URL in the default locale (`/contact`). On another locale's page,
+a link to a page of the site goes to that page in the locale: on `/ar-ae/…`, `/contact` becomes
+`/ar-ae/contact`, so visitors stay in their locale.
 
 | In content | On `/ar-ae/…` |
 |---|---|
-| `/about`, `/about#team`, `/about?x=1` | `/ar-ae/about`, `/ar-ae/about#team`, `/ar-ae/about?x=1` |
+| `/contact`, `/contact#team`, `/contact?x=1` | `/ar-ae/contact`, `/ar-ae/contact#team`, `/ar-ae/contact?x=1` |
 | `/pricing`, a page only in en-ae | `/pricing` (the page in the default locale) |
-| `/files/a.pdf`, `#features`, `https://…`, `mailto:…`, `/ar-ae/about` | unchanged |
+| `/files/a.pdf`, `#features`, `https://…`, `mailto:…`, `/ar-ae/contact` | unchanged |
 
 Links are the `href` of `link` fields and `url` fields, in lists too; other values, such as image
 paths, never change. The site's pages are the pages in code and the pages published in the CMS
@@ -114,8 +114,8 @@ import { DEFAULT_LOCALE, localePath } from "../content/locales";
 
 ```ts
 [
-  { locale: "en-ae", label: "English", href: "/about", current: false },
-  { locale: "ar-ae", label: "العربية", href: "/ar-ae/about", current: true },
+  { locale: "en-ae", label: "English", href: "/contact", current: false },
+  { locale: "ar-ae", label: "العربية", href: "/ar-ae/contact", current: true },
 ]
 ```
 
@@ -165,8 +165,10 @@ const strings = props?.common?.strings;
 - To add a string, add a field to `stringsDefinition` and its value in every locale (a test checks
   every locale has one, with the same placeholders).
 - In Studio they are the **Site strings** document, next to the header and footer, with no Locales.
-  Once it is published, Sanity's values are used; `bun run reset strings` writes the code's.
-- An empty string shows nothing.
+  Once it is published, Sanity's values are used; `bun run reset strings` writes the code's. A
+  string Sanity has no text for, in a locale or at all, uses the code's: a string a new widget
+  adds shows before editors fill it in.
+- A string with no text in Sanity or in code shows nothing.
 - A Script gets them through `options`, like any value (see `HelloDynamicScript`).
 - `{count}` is replaced as it is: no plural forms ("1 day" / "2 days").
 
@@ -194,10 +196,10 @@ With `SITE_URL` set (the site's address, such as `https://www.example.com`), eve
 `<head>` has its canonical URL and, for a page in more than one locale, the page in each locale:
 
 ```html
-<link rel="canonical" href="https://www.example.com/ar-ae/about">
-<link rel="alternate" hreflang="en-AE" href="https://www.example.com/about">
-<link rel="alternate" hreflang="ar-AE" href="https://www.example.com/ar-ae/about">
-<link rel="alternate" hreflang="x-default" href="https://www.example.com/about">
+<link rel="canonical" href="https://www.example.com/ar-ae/contact">
+<link rel="alternate" hreflang="en-AE" href="https://www.example.com/contact">
+<link rel="alternate" hreflang="ar-AE" href="https://www.example.com/ar-ae/contact">
+<link rel="alternate" hreflang="x-default" href="https://www.example.com/contact">
 ```
 
 `x-default` is the default locale's page; a page that isn't in the default locale has none.
@@ -210,8 +212,8 @@ read it when the pages are rendered, so each environment needs it where the page
 `bun run sitemap` writes one entry per page per locale. The entry's metadata has the locale, which
 the layout uses for `<html lang dir>` (`ar-ae` → `lang="ar-AE" dir="rtl"`; ar, he, fa and ur are
 right to left) and the handler passes to widgets as `props.common.locale`. The default locale's
-entries keep their renderIds (`aboutRenderId`); the others end with the locale
-(`aboutRenderId-ar-ae`, `page-<id>-ar-ae`).
+entries keep their renderIds (`contactRenderId`); the others end with the locale
+(`contactRenderId-ar-ae`, `page-<id>-ar-ae`).
 
 After adding or removing a locale, run `bun run sitemap` in `web`; entries of a removed locale
 leave the sitemap. A page that isn't in a locale gets no entry there.

@@ -6,7 +6,7 @@ content is used instead, and [reset](sanity/reset.md) puts the CMS back to the c
 | What | File |
 |---|---|
 | Home | [`web/src/content/pages/home.ts`](../web/src/content/pages/home.ts) |
-| About | [`web/src/content/pages/about.ts`](../web/src/content/pages/about.ts) |
+| Contact | [`web/src/content/pages/contact.ts`](../web/src/content/pages/contact.ts) |
 | Header | [`web/src/content/header.ts`](../web/src/content/header.ts) |
 | Footer | [`web/src/content/footer.ts`](../web/src/content/footer.ts) |
 
@@ -45,7 +45,7 @@ After changing a page's widgets, run `bun run sitemap` in `web`.
 
 Example: `/pricing`.
 
-1. Create `web/src/content/pages/pricing.ts` with its widgets, like `about.ts`:
+1. Create `web/src/content/pages/pricing.ts` with its widgets, like `contact.ts`:
 
    ```ts
    import { definePage } from "../definePage";
@@ -57,7 +57,7 @@ Example: `/pricing`.
    ```
 
 2. Add it to [`web/src/content/pages/index.ts`](../web/src/content/pages/index.ts):
-   `const pages = { home, about, pricing };`
+   `const pages = { home, contact, pricing };`
 3. Give it a URL in [`web/src/content/pages/urls.ts`](../web/src/content/pages/urls.ts):
    `PAGE_URLS = { …, pricing: "/pricing" }`.
 4. In `web`, run `bun run sitemap`. It adds the page in every locale (`/pricing`, `/ar-ae/pricing`).

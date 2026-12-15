@@ -85,7 +85,7 @@ test("links to the site's pages stay in the page's locale", async () => {
   const hrefs = (data: Record<string, any>) => data.common.header.links.map(({ href }: { href: string }) => href);
   const en = (await getListPageData({ pageName: "home", locale: "en-ae" })) as Record<string, any>;
   const ar = (await getListPageData({ pageName: "home", locale: "ar-ae" })) as Record<string, any>;
-  expect(hrefs(en)).toEqual(["/", "/about", "#"]);
-  expect(hrefs(ar)).toEqual(["/ar-ae", "/ar-ae/about", "#"]);
+  expect(hrefs(en)).toEqual(["/", "/contact", "#"]);
+  expect(hrefs(ar)).toEqual(["/ar-ae", "/ar-ae/contact", "#"]);
   expect(ar.HelloBanner.cta.href).toBe("#features");
 });

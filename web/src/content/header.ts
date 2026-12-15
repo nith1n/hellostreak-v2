@@ -11,7 +11,7 @@ export const headerDefinition = defineWidget({
       type: "list",
       of: {
         label: { type: "string", required: true },
-        href: { type: "url", required: true, description: 'A page ("/about"), a section ("#features") or a full URL.' },
+        href: { type: "url", required: true, description: 'A page ("/contact"), a section ("#features") or a full URL.' },
       },
     },
     cta: { type: "link", description: "The button after the links." },
@@ -30,7 +30,7 @@ export const header: HeaderContent = {
   name: "Streak.js",
   links: [
     { id: "home", label: { "en-ae": "Home", "ar-ae": "الرئيسية" }, href: "/" },
-    { id: "about", label: { "en-ae": "About", "ar-ae": "من نحن" }, href: "/about" },
+    { id: "contact", label: { "en-ae": "Contact", "ar-ae": "تواصل معنا" }, href: "/contact" },
     { id: "github", label: "GitHub", href: "#" },
   ],
   cta: { label: { "en-ae": "Star on GitHub ★", "ar-ae": "★ أضف نجمة على GitHub" }, href: "#" },

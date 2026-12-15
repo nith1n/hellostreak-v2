@@ -29,6 +29,6 @@ test("a page's slug can't start with a locale's prefix", () => {
   expect(slugProblem('pricing')).toBeUndefined()
   expect(slugProblem('ar-ae/offers')).toContain("locale's prefix")
   expect(slugProblem('ar-ae')).toContain("locale's prefix")
-  expect(slugProblem('about')).toContain('page in code')
+  expect(slugProblem('contact')).toContain('page in code')
   expect(slugProblem('Bad Slug')).toContain('lowercase')
 })

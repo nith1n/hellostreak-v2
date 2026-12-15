@@ -12,7 +12,7 @@ export interface Slot {
 
 /** What Streak passes to a list page's layout and handler. */
 export interface ListPageMetadata {
-  /** A page in code ("home", "about"), or the id of a page made in the CMS. */
+  /** A page in code ("home", "contact"), or the id of a page made in the CMS. */
   pageName: string;
   /** The locale the page is rendered in (src/content/locales.ts). */
   locale: Locale;

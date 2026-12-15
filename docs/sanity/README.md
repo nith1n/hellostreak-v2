@@ -7,7 +7,7 @@ from the [content in code](../page-content.md).
 
 | In Studio | What |
 |---|---|
-| Home, About | The pages in code: title, description and their widgets |
+| Home, Contact | The pages in code: title, description and their widgets |
 | Pages | Pages editors create, each with its own URL |
 | Header, Footer | Logo, links, button, tagline and copyright |
 

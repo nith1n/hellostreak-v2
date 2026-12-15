@@ -28,7 +28,7 @@ Once Home is published, its widget list decides what is on the page.
    - **Locales**: the locales the page is built in.
    - **Metadata**: title and description in each locale, for the browser tab and search engines.
    - **URL**: such as `pricing` or `blog/first-post` (lowercase, words joined by `-`), the same in
-     every locale (`/pricing`, `/ar-ae/pricing`). It can't be `/` or `about`,
+     every locale (`/pricing`, `/ar-ae/pricing`). It can't be `/` or `contact`,
      which are pages in code, or start with a locale (`ar-ae/…`).
    - **Widgets**: the page's sections.
 3. **Publish**.
@@ -38,20 +38,24 @@ To remove a page, unpublish or delete it.
 ## Header, footer and Site strings
 
 Edit and publish. They are on every page. Site strings are the labels and hints widgets show,
-such as the menu button's text for screen readers; `{count}` in one becomes a number. See
+such as the menu button's text for screen readers; `{count}` in one becomes a number. A Site
+string left empty uses the text in code. See
 [UI strings](../localization.md#ui-strings).
 
 ## Site settings
 
-The business behind the site: its name, email, phone, WhatsApp number, time zone, locations and
+The business behind the site: its name, email, phone, WhatsApp number, locations and
 social links. Widgets such as a map read them from here, so they are entered once.
 
 - Each location has a **Key**, such as `dubai-office`: widgets name the location by it. Changing a
   key breaks the widgets that use it; the build warns about a key no location has.
 - **Lat** and **Lng**: right-click the place in Google Maps; the first numbers it shows.
-- **Hours**: one row per set of days with the same times, in 24-hour time (`09:00`). Days are
-  `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`; a day in no row is closed.
-- Search engines get the name, locations, hours and contacts from here too.
+- A location's own **Phone**, **WhatsApp** and **Email** replace the site's for that location;
+  leave them empty to use the site's.
+- Search engines get the name, locations and contacts from here too.
+- The **Map embed** widget shows one of these locations: give it the location's key, or leave it
+  empty for the first location. The **Locations** widget shows a card per location: give it keys,
+  in order, or leave it empty for every location.
 
 See [Integrations](../integrations.md).
 

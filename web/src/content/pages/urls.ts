@@ -2,7 +2,7 @@
 // Studio loads this file too, so no CMS, React or streak-forge imports here.
 
 /** The URL of each page with content in code (index.ts), by name. */
-export const PAGE_URLS = { home: "/", about: "/about" } as const;
+export const PAGE_URLS = { home: "/", contact: "/contact" } as const;
 
 /** Every URL of a page in code. */
 export const CODE_PAGE_URLS: string[] = Object.values(PAGE_URLS);

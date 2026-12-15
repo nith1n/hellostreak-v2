@@ -77,22 +77,9 @@ describe("siteProblems", () => {
     ]);
   });
 
-  test("finds coordinates out of range, unknown days, bad times and an unknown time zone", () => {
-    const problems = siteProblems({
-      timeZone: "Dubai",
-      locations: [
-        {
-          ...twoLocations.locations![0]!,
-          lat: 255,
-          hours: [{ id: "h", days: ["mon", "Monday"], opens: "9am", closes: "18:00" }],
-        },
-      ],
-    });
-    expect(problems).toEqual([
+  test("finds coordinates out of range", () => {
+    expect(siteProblems({ locations: [{ ...twoLocations.locations![0]!, lat: 255 }] })).toEqual([
       'Location "dubai": its latitude or longitude is out of range',
-      'Location "dubai": "Monday" isn\'t a day (mon, tue, wed, thu, fri, sat, sun)',
-      'Location "dubai": hours are 24-hour times such as "09:00", not "9am"–"18:00"',
-      'Time zone "Dubai" isn\'t one, such as "Asia/Dubai"',
     ]);
   });
 });
@@ -175,16 +162,6 @@ describe("structured data", () => {
     });
     expect(abuDhabi?.telephone).toBe("+971 2 222 2222");
     expect(businessJsonLd(twoLocations)).not.toHaveProperty(["@graph", 0, "url"]);
-  });
-
-  test("opening hours use schema.org's day names", () => {
-    const data = businessJsonLd(inCode) as { "@graph": { openingHoursSpecification?: unknown[] }[] };
-    expect(data["@graph"][1]?.openingHoursSpecification?.[0]).toEqual({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "09:00",
-      closes: "18:00",
-    });
   });
 
   test("can't close its script element", () => {

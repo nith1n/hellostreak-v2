@@ -1,19 +1,7 @@
 // Structured data (schema.org JSON-LD) from the site settings, so search engines can show the
-// business's name, address, hours and contacts. PageHead puts it in every page's <head>.
-import { DAYS, type Day, type SiteData } from "../content/site";
-import { phoneOf } from "./site";
-
-const DAY_NAMES: Record<Day, string> = {
-  mon: "Monday",
-  tue: "Tuesday",
-  wed: "Wednesday",
-  thu: "Thursday",
-  fri: "Friday",
-  sat: "Saturday",
-  sun: "Sunday",
-};
-
-const isDay = (day: string): day is Day => (DAYS as readonly string[]).includes(day);
+// business's name, address and contacts. PageHead puts it in every page's <head>.
+import type { SiteData } from "../content/site";
+import { emailOf, phoneOf } from "./site";
 
 /**
  * The organization and each of its locations as JSON-LD, in the page's locale; undefined without a
@@ -34,12 +22,7 @@ export const businessJsonLd = (site: SiteData | undefined, siteUrl?: string): ob
   };
   const locations = (site.locations ?? []).map((location) => {
     const phone = phoneOf(site, location);
-    const hours = (location.hours ?? []).map(({ days, opens, closes }) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: (days ?? []).filter(isDay).map((day) => DAY_NAMES[day]),
-      opens,
-      closes,
-    }));
+    const email = emailOf(site, location);
     return {
       "@type": "LocalBusiness",
       "@id": `${siteUrl ?? ""}/#${location.key}`,
@@ -49,7 +32,7 @@ export const businessJsonLd = (site: SiteData | undefined, siteUrl?: string): ob
       geo: { "@type": "GeoCoordinates", latitude: location.lat, longitude: location.lng },
       ...(siteUrl && { url: siteUrl }),
       ...(phone && { telephone: phone }),
-      ...(hours.length > 0 && { openingHoursSpecification: hours }),
+      ...(email && { email }),
     };
   });
   return { "@context": "https://schema.org", "@graph": [organization, ...locations] };

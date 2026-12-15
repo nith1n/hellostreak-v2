@@ -131,69 +131,21 @@
     }
   },
   {
-    "url": "/about",
+    "url": "/contact",
     "renderConfig": {
-      "renderId": "aboutRenderId",
-      "metadata": {
-        "pageName": "about",
-        "seoTitle": "Hello Streak — About",
-        "widgets": [
-          {
-            "id": "HelloBanner",
-            "type": "HelloBanner"
-          },
-          {
-            "id": "HelloFeatures",
-            "type": "HelloFeatures"
-          }
-        ],
-        "locale": "en-ae"
-      },
-      "dataHandler": "ListPageHandler",
-      "rootLayout": "ListPageLayout",
-      "widgets": [
-        {
-          "id": "PageHead",
-          "type": "PageHead"
-        },
-        {
-          "id": "HelloNav",
-          "type": "HelloNav"
-        },
-        {
-          "id": "HelloBanner",
-          "type": "HelloBanner"
-        },
-        {
-          "id": "HelloFeatures",
-          "type": "HelloFeatures",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloFooter",
-          "type": "HelloFooter",
-          "loadingStrategy": "lazy"
-        }
-      ],
-      "version": "1.0.0"
-    }
-  },
-  {
-    "url": "/ar-ae/about",
-    "renderConfig": {
-      "renderId": "aboutRenderId-ar-ae",
+      "renderId": "contactRenderId",
       "version": "1.0.0",
       "metadata": {
-        "pageName": "about",
-        "locale": "ar-ae",
+        "pageName": "contact",
+        "locale": "en-ae",
         "widgets": [
           {
-            "id": "HelloBanner",
-            "type": "HelloBanner"
+            "id": "Locations",
+            "type": "Locations"
           },
           {
-            "id": "HelloFeatures",
-            "type": "HelloFeatures"
+            "id": "MapEmbed",
+            "type": "MapEmbed"
           }
         ]
       },
@@ -209,12 +161,59 @@
           "type": "HelloNav"
         },
         {
-          "id": "HelloBanner",
-          "type": "HelloBanner"
+          "id": "Locations",
+          "type": "Locations"
         },
         {
-          "id": "HelloFeatures",
-          "type": "HelloFeatures",
+          "id": "MapEmbed",
+          "type": "MapEmbed",
+          "loadingStrategy": "lazy"
+        },
+        {
+          "id": "HelloFooter",
+          "type": "HelloFooter",
+          "loadingStrategy": "lazy"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/ar-ae/contact",
+    "renderConfig": {
+      "renderId": "contactRenderId-ar-ae",
+      "version": "1.0.0",
+      "metadata": {
+        "pageName": "contact",
+        "locale": "ar-ae",
+        "widgets": [
+          {
+            "id": "Locations",
+            "type": "Locations"
+          },
+          {
+            "id": "MapEmbed",
+            "type": "MapEmbed"
+          }
+        ]
+      },
+      "dataHandler": "ListPageHandler",
+      "rootLayout": "ListPageLayout",
+      "widgets": [
+        {
+          "id": "PageHead",
+          "type": "PageHead"
+        },
+        {
+          "id": "HelloNav",
+          "type": "HelloNav"
+        },
+        {
+          "id": "Locations",
+          "type": "Locations"
+        },
+        {
+          "id": "MapEmbed",
+          "type": "MapEmbed",
           "loadingStrategy": "lazy"
         },
         {

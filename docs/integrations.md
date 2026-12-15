@@ -8,7 +8,7 @@ There are two kinds of settings:
 
 | What | Where | Who |
 |---|---|---|
-| The business: name, contacts, locations, opening hours, social links | **Site settings**: `web/src/content/site.ts`, then the Site settings document in Studio | Editors |
+| The business: name, contacts, locations, social links | **Site settings**: `web/src/content/site.ts`, then the Site settings document in Studio | Editors |
 | The services' keys: Google Maps, the form provider, Turnstile | Env values (`web/.env.local`, and where Nexus renders the pages) | Developers |
 
 ## Site settings
@@ -18,7 +18,7 @@ with the project's own, then put it in Sanity with `bun run reset site --publish
 From then on editors change it in Studio: see [Editing in Studio](sanity/editing.md#site-settings).
 
 Widgets read it as `props.common.site`, in the page's locale (the address and names are
-translated; phone numbers, coordinates and hours are the same in every locale). A widget that shows
+translated; phone numbers and coordinates are the same in every locale). A widget that shows
 a location has a field naming it by its key, and finds it with `findLocation` from
 `web/src/lib/site.ts`:
 
@@ -33,12 +33,48 @@ const phone = phoneOf(site, location); // the location's, else the site's
 
 A key that no location has warns at render time and gives `undefined`, so the widget shows nothing.
 `CommonHandler` also warns about mistakes in the site settings: two locations with one key, a key
-with capitals or spaces, coordinates out of range, an unknown day, a time not written `09:00`, or a
-time zone that doesn't exist.
+with capitals or spaces, or coordinates out of range.
 
 PageHead turns the site settings into [schema.org](https://schema.org) structured data (an
-Organization and a LocalBusiness per location), so search engines can show the address, hours and
+Organization and a LocalBusiness per location), so search engines can show the address and
 phone. It needs only the business's name; with `SITE_URL` it also has the site's address.
+
+## Map and locations
+
+Two widgets show the Site settings' locations; the Contact page has both. Editors add them to any
+page in Studio.
+
+**Map embed** (`MapEmbed`): a Google map of one location.
+
+| Field | |
+|---|---|
+| Heading | Optional |
+| Location | A location's key; empty: the first location |
+| Zoom | 1 (the world) to 21 (a building); 15 by default |
+
+It is an iframe the browser loads only when it nears the screen, so the page has no JavaScript for
+it. Without `GOOGLE_MAPS_API_KEY` it is Google's keyless embed; with one, the
+[Maps Embed API](https://developers.google.com/maps/documentation/embed/get-started), which is free
+with no usage limit. The keyless embed is not an API Google documents, so it could change: set a
+key for a site in production. Turn on the Maps Embed API for the key and restrict the key to the
+site's domains: it is in the pages' HTML. Labels on the map are in the page's language. A "Get
+directions" link to Google Maps is under it.
+
+**Locations** (`Locations`): a card per location.
+
+| Field | |
+|---|---|
+| Heading | Optional |
+| Locations | Location keys, in the order to show them; empty: every location |
+
+Each card has the location's name and address, buttons with icons to call, chat on WhatsApp and
+email (each the location's own, else the site's; none without one), and a **Get directions**
+button that opens Google Maps. Screen readers hear which location a directions button is for, and
+that it and WhatsApp open a new tab. It is links only, with no JavaScript on the page.
+
+The links and map URLs are built by `web/src/integrations/maps.ts`, the icons are in
+`web/src/common/icons.tsx`, and the text is in the Site strings (`getDirections`, `directionsTo`,
+`newTab`, `call`, `whatsapp`, `email`, `mapOf`).
 
 ## Services
 
@@ -49,7 +85,7 @@ provider without its key) stops the render with an error naming what is missing.
 
 | Env value | What it does | Without it |
 |---|---|---|
-| `GOOGLE_MAPS_API_KEY` | Maps use the Google Maps Embed/JavaScript API. Restrict the key to the site's domains in Google Cloud | Maps use Google's keyless embed |
+| `GOOGLE_MAPS_API_KEY` | Maps use the Google Maps Embed API. Restrict the key to the site's domains in Google Cloud | Maps use Google's keyless embed |
 | `TURNSTILE_SITE_KEY` | Forms show Cloudflare Turnstile's spam check | No spam check |
 | `FORM_PROVIDER` | Where forms send their answers: `web3forms`, `formspree`, `endpoint`, or `none` | Forms aren't shown |
 | `FORM_KEY` | The access key (`web3forms`) or the form's id (`formspree`) | |

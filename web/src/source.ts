@@ -68,6 +68,24 @@ export const getPage = (id: string, locale: Locale): Promise<ListPage | undefine
   return code ? getListPage(id, code, locale) : getCmsPage(id, locale);
 };
 
+/**
+ * UI strings from the CMS, with the text from code for each string, in each locale, the CMS has
+ * none for: a string added in code (a new widget's label) shows before editors fill it in.
+ */
+export const withCodeStrings = (cms: StringsContent): StringsContent => {
+  const fields = stringsDefinition.fields;
+  const byLocale = LOCALES.map((locale) => [locale, localize(fields, cms, locale), localize(fields, strings, locale)] as const);
+  return Object.fromEntries(
+    Object.keys(fields).flatMap((name) => {
+      const values = byLocale.flatMap(([locale, fromCms, fromCode]) => {
+        const value = fromCms[name] ?? fromCode[name];
+        return value === undefined ? [] : [[locale, value] as const];
+      });
+      return values.length ? [[name, Object.fromEntries(values)]] : [];
+    }),
+  );
+};
+
 /** The parts every page has, with every locale's values. */
 export interface SiteParts {
   header: HeaderContent;
@@ -78,7 +96,8 @@ export interface SiteParts {
 
 /**
  * The parts every page has, with every locale's values: the header, the footer, the UI strings and
- * the site settings. One the CMS doesn't have yet comes from code, with a warning.
+ * the site settings. One the CMS doesn't have yet comes from code, with a warning; a UI string the
+ * CMS has no text for comes from code too (withCodeStrings).
  */
 export const getSiteParts = async (): Promise<SiteParts> => {
   const code: SiteParts = { header, footer, strings, site };
@@ -96,7 +115,7 @@ export const getSiteParts = async (): Promise<SiteParts> => {
   return {
     header: cms.header ?? code.header,
     footer: cms.footer ?? code.footer,
-    strings: cms.strings ?? code.strings,
+    strings: cms.strings ? withCodeStrings(cms.strings) : code.strings,
     site: cms.site ?? code.site,
   };
 };

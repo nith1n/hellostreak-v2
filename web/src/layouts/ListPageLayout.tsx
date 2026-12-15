@@ -6,6 +6,10 @@ import type { ListPageMetadata } from "../lib/listPageSitemap";
 // metadata.widgets is the page's widget list, in order (see `bun run sitemap`), and metadata.locale
 // sets the page's language and text direction.
 // Every page uses it: the pages in code and the pages made in the CMS.
+// The nav is fixed over the top of the page, made to sit on a banner: a page that starts with
+// anything else gets a dark strip the nav's height, so the nav stays readable and covers nothing.
+const startsWithBanner = (props: Partial<ListPageMetadata>) => props?.widgets?.[0]?.type === "HelloBanner";
+
 const ListPageLayout = (props: Partial<ListPageMetadata>) => (
   <html dir={dirOf(props?.locale ?? DEFAULT_LOCALE)} lang={htmlLang(props?.locale ?? DEFAULT_LOCALE)}>
     <head>
@@ -14,6 +18,7 @@ const ListPageLayout = (props: Partial<ListPageMetadata>) => (
     {/* Dark, like the banner, nav and footer: no white flash while a page loads. */}
     <body className="bg-slate-900 text-gray-900 antialiased">
       <WidgetPlaceholder id="HelloNav" type="HelloNav" />
+      {!startsWithBanner(props) && <div aria-hidden="true" className="h-16" />}
       {(props?.widgets ?? []).map(({ id, type }) => (
         <WidgetPlaceholder id={id} type={type} />
       ))}

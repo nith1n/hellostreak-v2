@@ -8,7 +8,7 @@ import { site } from "../content/site";
 import { strings } from "../content/strings";
 import getCommonData from "../handlers/CommonHandler";
 import { LOCALES } from "../content/locales";
-import { getCmsPageList, getSiteParts, getListPage, getPage, getSitePages } from "../source";
+import { getCmsPageList, getSiteParts, getListPage, getPage, getSitePages, withCodeStrings } from "../source";
 import { sanity } from "../sources/sanity";
 
 const ENV = ["CMS", "SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
@@ -222,7 +222,6 @@ describe("the header, footer, strings and site settings", () => {
         address: { en_ae: "1 Street", ar_ae: "١ شارع" },
         lat: 25,
         lng: 55,
-        hours: [{ _key: "h1", _type: "item", days: ["mon"], opens: "09:00", closes: "17:00" }],
       },
     ],
   };
@@ -243,8 +242,9 @@ describe("the header, footer, strings and site settings", () => {
       },
       // An emptied field stays empty, with no value from code.
       footer: { tagline: "CMS tagline", copyright: "© {year} CMS" },
-      strings: { menuToggle: { "en-ae": "Menu", "ar-ae": "القائمة" } },
-      // Lists in lists keep their keys as ids.
+      // The UI strings the CMS has no text for come from code.
+      strings: withCodeStrings({ menuToggle: { "en-ae": "Menu", "ar-ae": "القائمة" } }),
+      // List items keep their keys as ids.
       site: {
         name: { "en-ae": "CMS Co", "ar-ae": "شركة" },
         locations: [
@@ -255,7 +255,6 @@ describe("the header, footer, strings and site settings", () => {
             address: { "en-ae": "1 Street", "ar-ae": "١ شارع" },
             lat: 25,
             lng: 55,
-            hours: [{ id: "h1", days: ["mon"], opens: "09:00", closes: "17:00" }],
           },
         ],
       },
@@ -275,6 +274,13 @@ describe("the header, footer, strings and site settings", () => {
     expect(stringsFromCode).toEqual(strings);
     expect(siteFromCode).toEqual(site);
     expect(warn).toHaveBeenCalledTimes(3);
+  });
+
+  test("a UI string the CMS has no text for, in a locale or at all, comes from code", () => {
+    const read = withCodeStrings({ menuToggle: { "en-ae": "Menu" }, languages: { "ar-ae": "لغات" } });
+    expect(read.menuToggle).toEqual({ "en-ae": "Menu", "ar-ae": (strings.menuToggle as Record<string, string>)["ar-ae"] });
+    expect(read.languages).toEqual({ "en-ae": (strings.languages as Record<string, string>)["en-ae"], "ar-ae": "لغات" });
+    expect(read.getDirections).toEqual(strings.getDirections);
   });
 
   test("a failing Sanity is an error", async () => {
@@ -318,7 +324,7 @@ describe("pages made in the CMS", () => {
   test("are listed by id and slug, from the published pages", async () => {
     respond([
       { id: "abc-123", type: "page", slug: "pricing" },
-      { id: "about", type: "about", slug: null, locales: ["en-ae"] },
+      { id: "contact", type: "contact", slug: null, locales: ["en-ae"] },
     ]);
     expect(await getCmsPageList()).toEqual([{ id: "abc-123", slug: "pricing" }]);
     const url = new URL(String(fetchSpy.mock.calls[0]?.[0]));
@@ -401,11 +407,11 @@ describe("translations in Sanity", () => {
     respond([
       { id: "p", type: "page", slug: "pricing", locales: ["en-ae"] },
       { id: "q", type: "page", slug: "offers" },
-      { id: "about", type: "about", slug: null, locales: ["en-ae"] },
+      { id: "contact", type: "contact", slug: null, locales: ["en-ae"] },
     ]);
     const pages = await getSitePages();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(pages.find(({ url }) => url === "/about")?.locales).toEqual(["en-ae"]);
+    expect(pages.find(({ url }) => url === "/contact")?.locales).toEqual(["en-ae"]);
     expect(pages.find(({ url }) => url === "/")?.locales).toEqual(LOCALES);
     expect(pages.find(({ url }) => url === "/pricing")?.locales).toEqual(["en-ae"]);
     expect(pages.find(({ url }) => url === "/offers")?.locales).toEqual(LOCALES);

@@ -100,7 +100,7 @@ export const home = definePage({
       "en-ae": "Every text, image and link on this page is a field in Sanity. Code gives the structure; editors change the content.",
       "ar-ae": "كل نص وصورة ورابط في هذه الصفحة حقل في Sanity. الشيفرة تحدد البنية، والمحررون يغيّرون المحتوى.",
     },
-    cta: { label: { "en-ae": "About this starter", "ar-ae": "عن هذا القالب" }, href: "/about" },
+    cta: { label: { "en-ae": "Contact us", "ar-ae": "تواصل معنا" }, href: "/contact" },
     backgroundImage: { src: "https://picsum.photos/seed/streakjs-cms/1600/900" },
     accentColor: "#34d399",
   }),

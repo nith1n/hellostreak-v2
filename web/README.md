@@ -83,7 +83,7 @@ web/
 │   ├── content/                 # content in code; Studio loads these files too
 │   │   ├── widgets/             # each content widget's fields (Studio builds its schema from them)
 │   │   ├── pages/
-│   │   │   ├── home.ts, about.ts     # each page's content in code: starting content and widget order
+│   │   │   ├── home.ts, contact.ts     # each page's content in code: starting content and widget order
 │   │   │   ├── index.ts         # every page with content in code, by CMS document id
 │   │   │   └── urls.ts          # their URLs (PAGE_URLS), which CMS pages can't use
 │   │   ├── header.ts, footer.ts # the header and footer: their fields and content in code
@@ -129,7 +129,7 @@ web/
 Pages are defined in code, and their content in code is the starting point that the CMS can
 replace. In the CMS (`../studio`), editors can:
 
-- add, remove, reorder and repeat the widgets of the pages in code (Home, About);
+- add, remove, reorder and repeat the widgets of the pages in code (Home, Contact);
 - edit the header and footer;
 - create new pages, each with metadata, a URL and a widget list, like Home.
 

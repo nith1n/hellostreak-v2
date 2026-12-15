@@ -13,7 +13,7 @@ The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors c
 - **Definitions**: a widget with content has a definition in `web/src/content/widgets/` listing its
   fields (a heading, an image, a list of items…). The CMS builds its forms from these, so the code
   and the CMS always match.
-- **Content in code**: pages (Home, Docs, About, Contact), the header and the footer have their content in
+- **Content in code**: pages (Home, Contact), the header and the footer have their content in
   `web/src/content/`.
   It's the starting content, and the site uses it when no CMS is connected.
 - **The CMS**: once content is published in the CMS, the site uses it instead of the code. Editors
@@ -22,7 +22,7 @@ The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors c
 - **Sitemap**: `web/streak.sitemap.json` lists every page and its widgets, once per locale.
   `bun run sitemap` updates it from the CMS.
 - **Locales**: listed in `web/src/content/locales.ts`; the default locale's URLs have no prefix,
-  the others start with the locale (`/ar-ae/about`). See [Localization](localization.md).
+  the others start with the locale (`/ar-ae/contact`). See [Localization](localization.md).
 
 ## Guides
 

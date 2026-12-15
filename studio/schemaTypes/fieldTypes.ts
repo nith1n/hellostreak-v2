@@ -18,7 +18,7 @@ interface FieldType<F extends Field = Field> {
 
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
 
-const HREF_DESCRIPTION = 'A page ("/about"), a section ("#features") or a full URL.'
+const HREF_DESCRIPTION = 'A page ("/contact"), a section ("#features") or a full URL.'
 
 // Where a link can go.
 const hrefProblem = (href: unknown) =>
@@ -108,7 +108,7 @@ export const fieldTypes: {
     }),
   },
   url: {
-    field: {type: 'string', placeholder: '/about'},
+    field: {type: 'string', placeholder: '/contact'},
     validate: (rule) => rule.custom(hrefProblem),
   },
   // A list of items, each shown by its first text and image.

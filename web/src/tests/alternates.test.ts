@@ -47,8 +47,8 @@ describe("alternates", () => {
   });
 
   test("the handler passes them to widgets", async () => {
-    const data = await getListPageData({ pageName: "about", locale: "ar-ae" });
-    expect(data.common.alternates.map(({ href }) => href)).toEqual(["/about", "/ar-ae/about"]);
+    const data = await getListPageData({ pageName: "contact", locale: "ar-ae" });
+    expect(data.common.alternates.map(({ href }) => href)).toEqual(["/contact", "/ar-ae/contact"]);
   });
 });
 

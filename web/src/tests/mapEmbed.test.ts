@@ -1,0 +1,81 @@
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
+import type { SiteData } from "../content/site";
+import { directionsUrl, mapEmbedUrl } from "../integrations/maps";
+import { siteCommon } from "../lib/siteCommon";
+import MapEmbed from "../widgets/MapEmbed";
+
+const DUBAI = { lat: 25.1972, lng: 55.2744 };
+
+let warn: ReturnType<typeof spyOn<Console, "warn">>;
+beforeEach(() => {
+  warn = spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => warn.mockRestore());
+
+describe("map URLs", () => {
+  test("without a key: Google's keyless embed, in the page's language", () => {
+    const url = new URL(mapEmbedUrl(DUBAI, { lang: "ar-AE" }));
+    expect(url.origin + url.pathname).toBe("https://maps.google.com/maps");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ q: "25.1972,55.2744", z: "15", hl: "ar-AE", output: "embed" });
+  });
+
+  test("with a key: the Maps Embed API", () => {
+    const url = new URL(mapEmbedUrl(DUBAI, { key: "k&y", zoom: 12, lang: "en-AE" }));
+    expect(url.origin + url.pathname).toBe("https://www.google.com/maps/embed/v1/place");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ key: "k&y", q: "25.1972,55.2744", zoom: "12", language: "en-AE" });
+  });
+
+  test("the zoom is a whole number from 1 to 21", () => {
+    expect(new URL(mapEmbedUrl(DUBAI, { zoom: 40 })).searchParams.get("z")).toBe("21");
+    expect(new URL(mapEmbedUrl(DUBAI, { zoom: 0 })).searchParams.get("z")).toBe("1");
+    expect(new URL(mapEmbedUrl(DUBAI, { zoom: 9.6 })).searchParams.get("z")).toBe("10");
+  });
+
+  test("directions in Google Maps", () => {
+    expect(directionsUrl(DUBAI)).toBe("https://www.google.com/maps/dir/?api=1&destination=25.1972%2C55.2744");
+  });
+});
+
+// The elements of a widget's tree, without a DOM.
+type Node = { type?: unknown; props?: Record<string, unknown> } | string | number | boolean | null | undefined | Node[];
+const elements = (node: Node): { type?: unknown; props: Record<string, unknown> }[] => {
+  if (Array.isArray(node)) return node.flatMap(elements);
+  if (!node || typeof node !== "object") return [];
+  return [{ type: node.type, props: node.props ?? {} }, ...elements(node.props?.children as Node)];
+};
+
+const site: SiteData = {
+  locations: [
+    { id: "a", key: "dubai", name: "Dubai", address: "1 Street", lat: 25.2, lng: 55.3 },
+    { id: "b", key: "abu-dhabi", name: "Abu Dhabi", address: "2 Street", lat: 24.5, lng: 54.4 },
+  ],
+};
+const common = (locale: "en-ae" | "ar-ae" = "en-ae", googleKey?: string) => {
+  const base = siteCommon(undefined, locale);
+  return { ...base, site, integrations: { ...base.integrations, maps: { googleKey } } };
+};
+const iframeOf = (node: Node) => elements(node).find(({ type }) => type === "iframe")?.props;
+
+describe("MapEmbed", () => {
+  test("shows the location's map, keyless without a key, lazily, with directions", () => {
+    const tree = MapEmbed({ data: { location: "abu-dhabi", zoom: 15 }, common: common() });
+    const iframe = iframeOf(tree);
+    expect(String(iframe?.src)).toStartWith("https://maps.google.com/maps?q=24.5%2C54.4");
+    expect(iframe?.loading).toBe("lazy");
+    expect(iframe?.title).toBe("Map of Abu Dhabi");
+    expect(elements(tree).some(({ props }) => props.href === directionsUrl({ lat: 24.5, lng: 54.4 }))).toBe(true);
+  });
+
+  test("the first location without a key; the Maps Embed API with a Google key, in the page's language", () => {
+    const src = String(iframeOf(MapEmbed({ data: {}, common: common("ar-ae", "KEY") }))?.src);
+    expect(src).toStartWith("https://www.google.com/maps/embed/v1/place?key=KEY&q=25.2%2C55.3");
+    expect(src).toContain("language=ar-AE");
+  });
+
+  test("shows nothing for a key no location has, or without data or locations", () => {
+    expect(MapEmbed({ data: { location: "dubay" }, common: common() })).toBeNull();
+    expect(warn).toHaveBeenCalled();
+    expect(MapEmbed({ common: common() })).toBeNull();
+    expect(MapEmbed({ data: {}, common: { ...common(), site: {} } })).toBeNull();
+  });
+});

@@ -15,6 +15,8 @@ import HelloBanner from "../widgets/HelloBanner";
 import HelloFeatures from "../widgets/HelloFeatures";
 import HelloDynamicScript from "../widgets/HelloDynamicScript";
 import HelloFooter from "../widgets/HelloFooter";
+import Locations from "../widgets/Locations";
+import MapEmbed from "../widgets/MapEmbed";
 
 // ─── Helpers extracted for testability ────────────────────────────────────────
 
@@ -155,6 +157,8 @@ describe("Widget defaults — every widget tolerates missing data", () => {
     ["HelloFeatures", HelloFeatures],
     ["HelloDynamicScript", HelloDynamicScript],
     ["HelloFooter", HelloFooter],
+    ["MapEmbed", MapEmbed],
+    ["Locations", Locations],
   ];
 
   for (const [name, Widget] of widgets) {

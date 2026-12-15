@@ -38,8 +38,8 @@ describe("Middleware — passthrough", () => {
     expect(result).toBeUndefined();
   });
 
-  test("real listed pages (e.g. '/about') are not in routeMap and resolve to undefined", async () => {
-    const result = await resolveMiddleware("/about");
+  test("real listed pages (e.g. '/contact') are not in routeMap and resolve to undefined", async () => {
+    const result = await resolveMiddleware("/contact");
     expect(result).toBeUndefined();
   });
 });

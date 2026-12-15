@@ -4,15 +4,11 @@
 // Site settings schema, and its reset command the document, from this file.
 import { defineWidget, type Content, type Data } from "./defineWidget";
 
-/** The days a location's hours can name, in the order they are shown. */
-export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
-export type Day = (typeof DAYS)[number];
-
 export const siteDefinition = defineWidget({
   name: "site",
   fields: {
     name: { type: "string", description: "The business's name, for search engines and the widgets that show it." },
-    email: { type: "string", localized: false },
+    email: { type: "string", localized: false, description: "A location's own email replaces it there." },
     phone: {
       type: "string",
       localized: false,
@@ -21,12 +17,7 @@ export const siteDefinition = defineWidget({
     whatsapp: {
       type: "string",
       localized: false,
-      description: 'The WhatsApp number, digits only with the country code: "97141234567".',
-    },
-    timeZone: {
-      type: "string",
-      localized: false,
-      description: 'The locations\' time zone, for "Open now": "Asia/Dubai".',
+      description: 'The WhatsApp number, digits only with the country code: "971501234567". A location\'s own number replaces it there.',
     },
     locations: {
       type: "list",
@@ -42,20 +33,8 @@ export const siteDefinition = defineWidget({
         lat: { type: "number", required: true, description: "Latitude, such as 25.1972 (right-click the place in Google Maps)." },
         lng: { type: "number", required: true, description: "Longitude, such as 55.2744." },
         phone: { type: "string", localized: false, description: "This location's phone, if not the site's." },
-        hours: {
-          type: "list",
-          description: "Opening hours. A day that isn't in any row is closed.",
-          of: {
-            opens: { type: "string", localized: false, required: true, description: '24-hour time: "09:00".' },
-            closes: { type: "string", localized: false, required: true, description: '24-hour time: "18:00".' },
-            days: {
-              type: "strings",
-              localized: false,
-              required: true,
-              description: `The days with these hours: ${DAYS.join(", ")}.`,
-            },
-          },
-        },
+        whatsapp: { type: "string", localized: false, description: "This location's WhatsApp number, if not the site's." },
+        email: { type: "string", localized: false, description: "This location's email, if not the site's." },
       },
     },
     socials: {
@@ -82,8 +61,7 @@ export const site: SiteContent = {
   name: { "en-ae": "Streak.js", "ar-ae": "ستريك" },
   email: "hello@example.com",
   phone: "+971 4 000 0000",
-  whatsapp: "97140000000",
-  timeZone: "Asia/Dubai",
+  whatsapp: "971500000000",
   locations: [
     {
       id: "dubai-office",
@@ -95,10 +73,19 @@ export const site: SiteContent = {
       },
       lat: 25.1972,
       lng: 55.2744,
-      hours: [
-        { id: "weekdays", days: ["mon", "tue", "wed", "thu", "fri"], opens: "09:00", closes: "18:00" },
-        { id: "saturday", days: ["sat"], opens: "10:00", closes: "14:00" },
-      ],
+    },
+    {
+      id: "abu-dhabi-office",
+      key: "abu-dhabi-office",
+      name: { "en-ae": "Abu Dhabi office", "ar-ae": "مكتب أبوظبي" },
+      address: {
+        "en-ae": "Al Maryah Island, Abu Dhabi, UAE",
+        "ar-ae": "جزيرة الماريه، أبوظبي، الإمارات",
+      },
+      lat: 24.5007,
+      lng: 54.3893,
+      phone: "+971 2 000 0000",
+      email: "abudhabi@example.com",
     },
   ],
   socials: [

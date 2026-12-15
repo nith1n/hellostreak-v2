@@ -30,7 +30,7 @@ bun run dev:streak    # streak-forge dev only
 bun run css-dev       # Tailwind watch only
 
 # Build
-bun run sitemap       # write the pages in code (Home, About) and the pages made in the CMS into streak.sitemap.json
+bun run sitemap       # write the pages in code (Home, Contact) and the pages made in the CMS into streak.sitemap.json
 bun run build         # sitemap + css-build + streak-forge pre-build  →  .prebuild/
 bun run test-render   # render every page in the sitemap  →  out/<url>/<version>/raw-content.json
 
@@ -72,12 +72,12 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 | File | Purpose |
 |---|---|
 | `streak.sitemap.json` | Page registry. Pages in code are written here by hand; `bun run sitemap` writes the pages with content in code and the pages made in the CMS |
-| `src/handlers/ListPageHandler.ts` | Data for every page: the pages in code (`/`, `/about`) and pages made in the CMS: page head and widget list from `src/source.ts` |
+| `src/handlers/ListPageHandler.ts` | Data for every page: the pages in code (`/`, `/contact`) and pages made in the CMS: page head and widget list from `src/source.ts` |
 | `src/layouts/ListPageLayout.tsx` | Layout for every page: the pages in code and pages made in the CMS: places the widget list from the sitemap's metadata |
-| `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `about.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), the header and footer (`header.ts`, `footer.ts`) and the UI strings (`strings.ts`) |
+| `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `contact.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), the header and footer (`header.ts`, `footer.ts`) and the UI strings (`strings.ts`) |
 | `src/source.ts`, `src/sources/` | Where content comes from: the CMS selected by `CMS` if it has the content published, else code. `sources/cms.ts` is what any CMS provides, `sources/index.ts` picks it by `CMS`, `sources/sanity.ts` is Sanity |
 | `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json`, one entry per locale |
-| `src/content/locales.ts` | The locales and the default one. The default locale's URLs have no prefix (`/about`), the others start with the locale (`/ar-ae/about`); see `../docs/localization.md` |
+| `src/content/locales.ts` | The locales and the default one. The default locale's URLs have no prefix (`/contact`), the others start with the locale (`/ar-ae/contact`); see `../docs/localization.md` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |
 | `src/scripts/streak-validate.ts` | Structural validator (`bun run validate`) |
 | `eslint.config.js` | ESLint 9 flat config + inline Streak-specific rules |
@@ -93,7 +93,7 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   its Sanity schema from it, so add a definition whenever you add a content widget, and type the
   widget's props with `WidgetData<typeof definition>`.
 - `src/content/pages/home.ts` is the home page's content in code: the initial content and widget order.
-  Every page with content in code (Home, About) is listed in `src/content/pages/index.ts`, with its URL
+  Every page with content in code (Home, Contact) is listed in `src/content/pages/index.ts`, with its URL
   in `PAGE_URLS` (`src/content/pages/urls.ts`); its name there is its
   document id in the CMS.
 - The header and footer content is in code in `src/content/header.ts` and `src/content/footer.ts`.
@@ -120,8 +120,8 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   `source.ts` and `siteCommon`). `definePage(…, { locales })` limits the locales a page is in;
   once the page is published in the CMS, its Locales field decides. `sources/sanity.ts` reads a
   translated field (`{ en_ae, ar_ae }` in Sanity) as `{ "en-ae", "ar-ae" }`.
-- Links in content are `link` or `url` fields, written in the default locale (`/about`); the
-  handlers point them at the page's locale (`/ar-ae/about`, `src/content/localizeLinks.ts`). A page
+- Links in content are `link` or `url` fields, written in the default locale (`/contact`); the
+  handlers point them at the page's locale (`/ar-ae/contact`, `src/content/localizeLinks.ts`). A page
   link written in a widget itself uses `localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/…")`.
 - The business's details are in `src/content/site.ts` (Site settings in Studio): widgets read
   `props?.common?.site` and pick a location with `findLocation(site, props?.data?.location)` from

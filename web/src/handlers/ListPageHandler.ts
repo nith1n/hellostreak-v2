@@ -1,5 +1,5 @@
 // Data for every page: the pages in code and the pages made in the CMS. The sitemap's metadata names
-// the page (pageName: "home", "about"…, or the CMS document's id), its locale, and the widgets the
+// the page (pageName: "home", "contact"…, or the CMS document's id), its locale, and the widgets the
 // layout has places for.
 import { widgetOfType } from "../content/definePage";
 import { DEFAULT_LOCALE } from "../content/locales";

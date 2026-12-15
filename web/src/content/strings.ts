@@ -16,6 +16,13 @@ export const stringsDefinition = defineWidget({
     panelTitle: { type: "string", description: "The Dynamic demo panel's title." },
     panelLoaded: { type: "string", description: "The Dynamic demo, once its panel loaded." },
     serverCount: { type: "string", description: "The Dynamic demo panel. {count} becomes the number." },
+    getDirections: { type: "string", description: "The directions button in Locations and the link under a map." },
+    directionsTo: { type: "string", description: "Read by screen readers on a directions link. {name} becomes the location's name." },
+    newTab: { type: "string", description: "Read by screen readers after a link that opens in a new tab." },
+    mapOf: { type: "string", description: "Read by screen readers on a map. {name} becomes the location's name." },
+    call: { type: "string", description: "Read by screen readers before a phone number in Locations." },
+    whatsapp: { type: "string", description: "The WhatsApp button in Locations." },
+    email: { type: "string", description: "The email button in Locations." },
   },
 });
 
@@ -39,6 +46,13 @@ export const strings: StringsContent = {
     "ar-ae": "حُمّلت اللوحة — وصلت خيارات Script بشكل صحيح",
   },
   serverCount: { "en-ae": "Server count: {count}", "ar-ae": "العدد من الخادم: {count}" },
+  getDirections: { "en-ae": "Get directions", "ar-ae": "احصل على الاتجاهات" },
+  directionsTo: { "en-ae": "Get directions to {name}", "ar-ae": "احصل على الاتجاهات إلى {name}" },
+  newTab: { "en-ae": "(opens in a new tab)", "ar-ae": "(يُفتح في علامة تبويب جديدة)" },
+  mapOf: { "en-ae": "Map of {name}", "ar-ae": "خريطة {name}" },
+  call: { "en-ae": "Call", "ar-ae": "اتصل" },
+  whatsapp: { "en-ae": "WhatsApp", "ar-ae": "واتساب" },
+  email: { "en-ae": "Email", "ar-ae": "البريد الإلكتروني" },
 };
 
 /** A string with its {placeholders} filled in: fill("Server count: {count}", { count: "128" }). */

@@ -76,7 +76,7 @@ Rules:
 
 ## 3. Put it on a page
 
-- **Pages in code** (Home, About): add it to the page's [content in code](page-content.md#a-pages-widgets), or add it in Studio.
+- **Pages in code** (Home, Contact): add it to the page's [content in code](page-content.md#a-pages-widgets), or add it in Studio.
 - **Pages made in Studio**: add it in Studio.
 
 Then update the sitemap and check:

@@ -140,7 +140,7 @@ describe("pages made in the CMS in the sitemap", () => {
         { id: "nested", slug: "blog/first-post" },
         { id: "none", slug: null },
         { id: "bad", slug: "Pricing Page" },
-        { id: "code", slug: "about" },
+        { id: "code", slug: "contact" },
         { id: "twice", slug: "pricing" },
         { id: "prefix", slug: "ar-ae/offers" },
         { id: "locale", slug: "ar-ae" },
@@ -151,7 +151,7 @@ describe("pages made in the CMS in the sitemap", () => {
     expect(problems).toEqual([
       "page none has no URL",
       'page bad: "Pricing Page" is not a valid URL',
-      "page code: /about is already a page in code",
+      "page code: /contact is already a page in code",
       "page twice: /pricing is already page ok",
       "page prefix: /ar-ae/offers starts with a locale's prefix",
       "page locale: /ar-ae starts with a locale's prefix",

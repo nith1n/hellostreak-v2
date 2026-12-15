@@ -1,5 +1,5 @@
 // Links in a locale: on another locale's page, a link to a page of the site goes to that page in
-// the locale ("/about" → "/ar-ae/about"), if the page is in it. Links are the href of link fields
+// the locale ("/contact" → "/ar-ae/contact"), if the page is in it. Links are the href of link fields
 // and url fields; other values, such as image paths, are left as they are.
 // Studio loads this file too, so no CMS, React or streak-forge imports here.
 import type { Fields } from "./defineWidget";
