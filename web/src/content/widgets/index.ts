@@ -6,6 +6,7 @@ import helloFeatures from "./helloFeatures";
 import locations from "./locations";
 import mapEmbed from "./mapEmbed";
 import pageHead from "./pageHead";
+import videoEmbed from "./videoEmbed";
 
 const widgets = {
   pageHead,
@@ -15,6 +16,7 @@ const widgets = {
   locations,
   mapEmbed,
   contactForm,
+  videoEmbed,
 };
 
 export default widgets;

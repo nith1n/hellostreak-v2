@@ -79,6 +79,31 @@ The links and map URLs are built by `web/src/integrations/maps.ts`, the icons ar
 `web/src/common/icons.tsx`, and the text is in the Site strings (`getDirections`, `directionsTo`,
 `newTab`, `call`, `whatsapp`, `email`, `mapOf`).
 
+## Video
+
+**Video embed** (`VideoEmbed`): a YouTube or Vimeo video. Editors add it to any page in Studio; it
+needs no keys.
+
+| Field | |
+|---|---|
+| Heading | Optional |
+| Video address | Required: the video's YouTube or Vimeo address, as copied from the browser or the Share button (`youtube.com/watch?v=…`, `youtu.be/…`, Shorts, `vimeo.com/…`, an unlisted Vimeo video's `vimeo.com/…/hash`). A start time in it (`?t=90`, `#t=1m30s`) is kept |
+| Title | Required: what the video is, read by screen readers on the play button and the player |
+| Poster | Optional image shown until it plays; empty: a dark frame. YouTube's own thumbnail isn't used: it would load from Google before the visitor plays |
+| Caption | Optional text under it |
+
+The page has only the poster and a play button: a link to the video on YouTube or Vimeo, which
+works without JavaScript and with Ctrl/Cmd-click opens it in a new tab. A click puts the player in
+its place and starts it, so nothing loads from the provider until the visitor plays it. The player
+uses the providers' privacy modes (`youtube-nocookie.com`, Vimeo's `dnt=1`) and the page's
+language. With the cookie banner on, a notice on the video says it loads from YouTube or Vimeo,
+which may set cookies, until the visitor allows maps and videos; playing allows them, as the map's
+**Load map** does.
+
+An address that isn't a YouTube or Vimeo video shows nothing and warns at render time. The
+addresses are read in `web/src/integrations/video.ts`, the text is in the Site strings
+(`playVideo`, `videoConsent`).
+
 ## Contact form
 
 **Contact form** (`ContactForm`): name, email, an optional phone number and a message. The Contact
