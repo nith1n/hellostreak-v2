@@ -5,17 +5,7 @@
 // Every service is optional: a widget whose service isn't set up falls back (a map without a key
 // uses Google's keyless embed) or shows nothing. A service set up halfway is an error.
 
-/** Where a form's answers are sent, by FORM_PROVIDER, and the env values each one needs. */
-export const FORM_PROVIDERS = {
-  /** web3forms.com: FORM_KEY is the access key. */
-  web3forms: ["FORM_KEY"],
-  /** formspree.io: FORM_KEY is the form's id ("xyzabcd"). */
-  formspree: ["FORM_KEY"],
-  /** Any URL that takes a JSON POST, such as your own Cloudflare Worker: FORM_ENDPOINT. */
-  endpoint: ["FORM_ENDPOINT"],
-} as const;
-
-export type FormProvider = keyof typeof FORM_PROVIDERS;
+import { FORM_ADAPTERS, type FormTarget } from "./forms";
 
 export interface Integrations {
   consent: {
@@ -30,31 +20,28 @@ export interface Integrations {
     /** A Cloudflare Turnstile site key (TURNSTILE_SITE_KEY): forms show the challenge with it. */
     turnstileSiteKey?: string;
   };
-  /** Where forms send their answers; none without FORM_PROVIDER. */
-  forms?: {
-    provider: FormProvider;
-    key?: string;
-    endpoint?: string;
-  };
+  /** Where forms send their answers (FORM_PROVIDER, an adapter in forms.ts); none without it. */
+  forms?: FormTarget & { provider: string };
 }
 
 const env = (name: string): string | undefined => process.env[name]?.trim() || undefined;
 
-const isFormProvider = (name: string): name is FormProvider => Object.hasOwn(FORM_PROVIDERS, name);
-
 const formsConfig = (): Integrations["forms"] => {
   const provider = env("FORM_PROVIDER");
   if (!provider || provider === "none") return undefined;
-  if (!isFormProvider(provider)) {
-    throw new Error(`[integrations] FORM_PROVIDER="${provider}" is not one of: ${[...Object.keys(FORM_PROVIDERS), "none"].join(", ")}`);
+  const adapter = Object.hasOwn(FORM_ADAPTERS, provider) ? FORM_ADAPTERS[provider] : undefined;
+  if (!adapter) {
+    throw new Error(
+      `[integrations] FORM_PROVIDER="${provider}" is not one of: ${[...Object.keys(FORM_ADAPTERS), "none"].join(", ")}`,
+    );
   }
-  const missing = FORM_PROVIDERS[provider].filter((name) => !env(name));
+  const missing = adapter.env.filter((name) => !env(name));
   if (missing.length > 0) throw new Error(`[integrations] FORM_PROVIDER=${provider} needs ${missing.join(" and ")}`);
-  const endpoint = env("FORM_ENDPOINT");
-  if (endpoint && !/^https:\/\//.test(endpoint)) {
-    throw new Error(`[integrations] FORM_ENDPOINT must be an https:// URL, not "${endpoint}"`);
+  const target = adapter.target((name) => env(name) ?? "");
+  if (!/^https:\/\//.test(target.url)) {
+    throw new Error(`[integrations] FORM_PROVIDER=${provider} sends to "${target.url}", not an https:// URL`);
   }
-  return { provider, key: env("FORM_KEY"), endpoint };
+  return { provider, ...target };
 };
 
 const consentBanner = (): boolean => {

@@ -1,4 +1,5 @@
 // Every widget with a CMS schema.
+import contactForm from "./contactForm";
 import helloBanner from "./helloBanner";
 import helloDynamicScript from "./helloDynamicScript";
 import helloFeatures from "./helloFeatures";
@@ -13,6 +14,7 @@ const widgets = {
   helloDynamicScript,
   locations,
   mapEmbed,
+  contactForm,
 };
 
 export default widgets;

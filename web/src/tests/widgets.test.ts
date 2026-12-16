@@ -17,6 +17,7 @@ import HelloDynamicScript from "../widgets/HelloDynamicScript";
 import HelloFooter from "../widgets/HelloFooter";
 import CookieConsent from "../widgets/CookieConsent";
 import Locations from "../widgets/Locations";
+import ContactForm from "../widgets/ContactForm";
 import MapEmbed from "../widgets/MapEmbed";
 
 // ─── Helpers extracted for testability ────────────────────────────────────────
@@ -161,6 +162,7 @@ describe("Widget defaults — every widget tolerates missing data", () => {
     ["MapEmbed", MapEmbed],
     ["Locations", Locations],
     ["CookieConsent", CookieConsent],
+    ["ContactForm", ContactForm],
   ];
 
   for (const [name, Widget] of widgets) {

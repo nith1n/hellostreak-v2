@@ -79,6 +79,71 @@ The links and map URLs are built by `web/src/integrations/maps.ts`, the icons ar
 `web/src/common/icons.tsx`, and the text is in the Site strings (`getDirections`, `directionsTo`,
 `newTab`, `call`, `whatsapp`, `email`, `mapOf`).
 
+## Contact form
+
+**Contact form** (`ContactForm`): name, email, an optional phone number and a message. The Contact
+page has one; editors add it to any page in Studio.
+
+| Field | |
+|---|---|
+| Heading | Optional |
+| Intro | Optional text under the heading |
+| Ask for a phone number | Adds a phone field the visitor may leave empty |
+| Button | Required: the send button |
+| Thank-you message | Required: shown in place of the form once it is sent |
+
+Its Script checks the answers when the visitor sends them: a required field left empty, or an email
+that isn't one, gets an error under it (linked with `aria-describedby`, the field marked
+`aria-invalid`), and the first such field gets the focus. Then it sends them as a JSON POST to the
+form provider without leaving the page, shows **Sending…** while it waits, and on a 2xx response
+puts the thank-you message in place of the form and moves the focus to it. Otherwise it shows an
+error (read out by screen readers) and the visitor can send again.
+
+- **Spam**: a field off screen and out of the tab order catches bots; a POST with it filled in is
+  not sent, but the bot sees the thank-you message. With `TURNSTILE_SITE_KEY`, Cloudflare
+  Turnstile's check is in the form and its token is sent as `cf-turnstile-response`; the Worker
+  checks it with the secret key. Turnstile counts as necessary, so it doesn't
+  wait for cookie consent.
+- **Where it sends**: the adapter named by `FORM_PROVIDER` in `web/src/integrations/forms.ts`:
+  `worker`, a Cloudflare Worker of the project's own at `FORM_ENDPOINT` (below). Without
+  `FORM_PROVIDER` the form is shown but can't send: the render warns, and sending shows the error
+  and says why in the browser console.
+- **Text**: the labels and messages are Site strings (`formName`, `formEmail`, `formPhone`,
+  `formMessage`, `formOptional`, `formRequired`, `formInvalidEmail`, `formSending`, `formError`).
+
+### The Worker
+
+`FORM_PROVIDER=worker` with `FORM_ENDPOINT=https://…` sends the answers to a Cloudflare Worker of
+the project's own. Only its URL is in the page; the Worker holds the secrets and does the work:
+
+- checks the Turnstile token (`cf-turnstile-response`) with the secret key, when the site uses
+  Turnstile
+- checks the answers again (the page's checks are for the visitor, not for safety)
+- sends the email, or saves the answers to a CRM
+- answers 2xx when done, 4xx or 5xx when not: the form shows the thank-you message or its error
+- on another domain than the site, allows the site's origin (CORS, including the `OPTIONS`
+  preflight for a JSON POST); on a route of the site's own domain (`/api/contact`) it needs none
+
+It gets `{ name, email, phone, message, cf-turnstile-response }` as JSON (`phone` only when the
+form asks for it, the token only with Turnstile), with `Accept: application/json`.
+
+### Adding a form provider
+
+An adapter turns env values into a target: the URL the answers are posted to and fields sent with
+them. Add it to `FORM_ADAPTERS` in `web/src/integrations/forms.ts`, as `worker` is:
+
+```ts
+web3forms: {
+  env: ["FORM_KEY"],
+  target: (env) => ({ url: "https://api.web3forms.com/submit", fields: { access_key: env("FORM_KEY") } }),
+},
+```
+
+`FORM_PROVIDER=web3forms` then picks it, and the render stops with an error when `FORM_KEY` is
+missing or the URL isn't `https://`. The target is in the pages' HTML: only public values (an
+access key the provider says is public, never a secret). Add its env values to `web/.env.example`
+and the table in [Services](#services), and a test in `web/src/tests/site.test.ts`.
+
 ## Cookie consent
 
 A banner at the bottom of every page (the `CookieConsent` widget, placed by the layout like the nav
@@ -138,20 +203,18 @@ const waits = props?.common?.integrations?.consent?.banner ?? false;
 `web/src/integrations/config.ts` is the only code that reads these env values. Widgets get them as
 `props.common.integrations`. Everything there ends up in the pages' HTML, so only public values go
 there: a site key, never a secret key. Every service is optional, but one set up halfway (a form
-provider without its key) stops the render with an error naming what is missing.
+provider without its URL) stops the render with an error naming what is missing.
 
 | Env value | What it does | Without it |
 |---|---|---|
 | `COOKIE_CONSENT` | `on` (the default) or `off`: the cookie banner, and third parties waiting for consent | The banner is on |
 | `GOOGLE_MAPS_API_KEY` | Maps use the Google Maps Embed API. Restrict the key to the site's domains in Google Cloud | Maps use Google's keyless embed |
 | `TURNSTILE_SITE_KEY` | Forms show Cloudflare Turnstile's spam check | No spam check |
-| `FORM_PROVIDER` | Where forms send their answers: `web3forms`, `formspree`, `endpoint`, or `none` | Forms aren't shown |
-| `FORM_KEY` | The access key (`web3forms`) or the form's id (`formspree`) | |
-| `FORM_ENDPOINT` | With `endpoint`: an `https://` URL that takes a JSON POST, such as your own Cloudflare Worker | |
+| `FORM_PROVIDER` | Where forms send their answers: `worker` or `none` (adapters in `web/src/integrations/forms.ts`) | Forms can't send |
+| `FORM_ENDPOINT` | With `worker`: the Worker's `https://` URL | |
 
-`endpoint` is for a backend of the project's own: it gets the form's answers and does what the
-project needs (send an email, check the Turnstile token with the secret key, save to a CRM).
-Secret keys stay there.
+A form provider adds its own env values, such as its key; see
+[Adding a form provider](#adding-a-form-provider).
 
 ## A new project
 

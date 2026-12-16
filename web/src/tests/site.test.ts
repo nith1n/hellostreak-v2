@@ -86,7 +86,7 @@ describe("siteProblems", () => {
 });
 
 describe("integrations", () => {
-  const ENV = ["GOOGLE_MAPS_API_KEY", "TURNSTILE_SITE_KEY", "FORM_PROVIDER", "FORM_KEY", "FORM_ENDPOINT", "COOKIE_CONSENT"] as const;
+  const ENV = ["GOOGLE_MAPS_API_KEY", "TURNSTILE_SITE_KEY", "FORM_PROVIDER", "FORM_ENDPOINT", "COOKIE_CONSENT"] as const;
   const saved = ENV.map((name) => process.env[name]);
   beforeEach(() => ENV.forEach((name) => delete process.env[name]));
   afterEach(() =>
@@ -111,25 +111,21 @@ describe("integrations", () => {
     });
   });
 
-  test("a form provider with what it needs", () => {
-    process.env.FORM_PROVIDER = "web3forms";
-    process.env.FORM_KEY = "access-key";
-    expect(integrations().forms).toEqual({ provider: "web3forms", key: "access-key" });
-    process.env.FORM_PROVIDER = "endpoint";
-    process.env.FORM_ENDPOINT = "https://forms.example.com/contact";
-    expect(integrations().forms?.endpoint).toBe("https://forms.example.com/contact");
+  test("the worker form provider: a Cloudflare Worker at FORM_ENDPOINT, no key in the page", () => {
+    process.env.FORM_PROVIDER = "worker";
+    process.env.FORM_ENDPOINT = " https://forms.example.com/contact ";
+    expect(integrations().forms).toEqual({ provider: "worker", url: "https://forms.example.com/contact" });
     process.env.FORM_PROVIDER = "none";
     expect(integrations().forms).toBeUndefined();
   });
 
-  test("a form provider set up halfway, or unknown, is an error", () => {
-    process.env.FORM_PROVIDER = "formspree";
-    expect(() => integrations()).toThrow("FORM_PROVIDER=formspree needs FORM_KEY");
-    process.env.FORM_PROVIDER = "mailchimp";
-    expect(() => integrations()).toThrow('FORM_PROVIDER="mailchimp" is not one of: web3forms, formspree, endpoint, none');
-    process.env.FORM_PROVIDER = "endpoint";
+  test("a form provider set up halfway, unknown, or sending to a plain http URL is an error", () => {
+    process.env.FORM_PROVIDER = "worker";
+    expect(() => integrations()).toThrow("FORM_PROVIDER=worker needs FORM_ENDPOINT");
     process.env.FORM_ENDPOINT = "http://forms.example.com";
-    expect(() => integrations()).toThrow("FORM_ENDPOINT must be an https:// URL");
+    expect(() => integrations()).toThrow('FORM_PROVIDER=worker sends to "http://forms.example.com", not an https:// URL');
+    process.env.FORM_PROVIDER = "web3forms";
+    expect(() => integrations()).toThrow('FORM_PROVIDER="web3forms" is not one of: worker, none');
   });
 
   test("the cookie banner is on unless COOKIE_CONSENT is off", () => {

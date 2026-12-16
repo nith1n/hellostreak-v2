@@ -15,6 +15,20 @@ export const contact = definePage({
     heading: { "en-ae": "Visit us", "ar-ae": "زُرنا" },
   },
 
+  ContactForm: {
+    heading: { "en-ae": "Send us a message", "ar-ae": "أرسل لنا رسالة" },
+    intro: {
+      "en-ae": "Tell us what you need and we'll get back to you within one working day.",
+      "ar-ae": "أخبرنا بما تحتاج إليه وسنرد عليك خلال يوم عمل واحد.",
+    },
+    askPhone: true,
+    button: { "en-ae": "Send message", "ar-ae": "إرسال الرسالة" },
+    thanks: {
+      "en-ae": "Thank you! Your message is on its way, and we'll reply soon.",
+      "ar-ae": "شكرًا لك! رسالتك في طريقها إلينا، وسنرد عليك قريبًا.",
+    },
+  },
+
   MapEmbed: {
     location: "dubai-office",
   },

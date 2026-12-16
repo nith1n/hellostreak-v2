@@ -152,6 +152,10 @@
             "type": "Locations"
           },
           {
+            "id": "ContactForm",
+            "type": "ContactForm"
+          },
+          {
             "id": "MapEmbed",
             "type": "MapEmbed"
           }
@@ -171,6 +175,11 @@
         {
           "id": "Locations",
           "type": "Locations"
+        },
+        {
+          "id": "ContactForm",
+          "type": "ContactForm",
+          "loadingStrategy": "lazy"
         },
         {
           "id": "MapEmbed",
@@ -203,6 +212,10 @@
             "type": "Locations"
           },
           {
+            "id": "ContactForm",
+            "type": "ContactForm"
+          },
+          {
             "id": "MapEmbed",
             "type": "MapEmbed"
           }
@@ -222,6 +235,11 @@
         {
           "id": "Locations",
           "type": "Locations"
+        },
+        {
+          "id": "ContactForm",
+          "type": "ContactForm",
+          "loadingStrategy": "lazy"
         },
         {
           "id": "MapEmbed",

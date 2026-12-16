@@ -42,6 +42,15 @@ export const stringsDefinition = defineWidget({
     privacyPolicy: { type: "string", description: "The privacy policy link in the footer and the cookie banner." },
     mapConsent: { type: "string", description: "In place of a map until the visitor allows embeds." },
     loadMap: { type: "string", description: "The button that loads a map, and allows embeds." },
+    formName: { type: "string", description: "The name field's label in forms." },
+    formEmail: { type: "string", description: "The email field's label in forms." },
+    formPhone: { type: "string", description: "The phone field's label in forms." },
+    formMessage: { type: "string", description: "The message field's label in forms." },
+    formOptional: { type: "string", description: "After the label of a field the visitor may leave empty." },
+    formRequired: { type: "string", description: "Under a required field left empty." },
+    formInvalidEmail: { type: "string", description: "Under an email field that isn't an email address." },
+    formSending: { type: "string", description: "On a form's button while it sends." },
+    formError: { type: "string", description: "When a form couldn't be sent." },
   },
 });
 
@@ -109,6 +118,21 @@ export const strings: StringsContent = {
     "ar-ae": "هذه الخريطة من خرائط Google، وقد تضع ملفات تعريف ارتباط.",
   },
   loadMap: { "en-ae": "Load map", "ar-ae": "تحميل الخريطة" },
+  formName: { "en-ae": "Name", "ar-ae": "الاسم" },
+  formEmail: { "en-ae": "Email", "ar-ae": "البريد الإلكتروني" },
+  formPhone: { "en-ae": "Phone", "ar-ae": "الهاتف" },
+  formMessage: { "en-ae": "Message", "ar-ae": "الرسالة" },
+  formOptional: { "en-ae": "(optional)", "ar-ae": "(اختياري)" },
+  formRequired: { "en-ae": "Please fill this in.", "ar-ae": "يُرجى تعبئة هذا الحقل." },
+  formInvalidEmail: {
+    "en-ae": "Please enter an email address, like name@example.com.",
+    "ar-ae": "يُرجى إدخال بريد إلكتروني، مثل name@example.com.",
+  },
+  formSending: { "en-ae": "Sending…", "ar-ae": "جارٍ الإرسال…" },
+  formError: {
+    "en-ae": "Your message couldn't be sent. Please try again, or contact us another way.",
+    "ar-ae": "تعذّر إرسال رسالتك. يُرجى المحاولة مرة أخرى، أو التواصل معنا بطريقة أخرى.",
+  },
 };
 
 /** A string with its {placeholders} filled in: fill("Server count: {count}", { count: "128" }). */
