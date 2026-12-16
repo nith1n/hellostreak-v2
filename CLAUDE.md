@@ -74,7 +74,7 @@ All workflows are run by hand (`workflow_dispatch`) and pick an environment (dev
 - `cd-sanity-pages.yml` builds Studio and deploys `studio/dist` to that environment's Cloudflare Pages project, with values from the GitHub Environment.
 - `iac-cf-*.yml` (onboard, create, destroy, offboard) come from the DevOps team's `streakjs-common-infra`: they check it out at `releases/2.3.0` and run its Terraform against `.github/iac-config.json`. Onboard turns that file's `extra_variables` and `extra_secret_vars` into GitHub variables and placeholder secrets. Keep the four in step with that repo rather than editing them freely. Guide: `docs/infra.md`; per-project steps: `docs/new-project.md`.
 
-`.github/iac-config.json` is a template: placeholders, plus example applications each project deletes if unused. `web/.github/workflows/ci.yml` is nested under `web/`, so GitHub does not run it.
+`.github/iac-config.json` is a template: placeholders, plus example applications each project deletes if unused.
 
 ## Style
 
