@@ -1,0 +1,114 @@
+# Checks every pull request: the web, Studio and worker checks, and Lighthouse on every page of the
+# dev server (CMS=none). No secrets or environment needed. To block merging on them, mark both jobs
+# as required checks in the branch protection for develop.
+name: "CI"
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CMS: none
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Web
+        working-directory: web
+        run: |
+          bun run lint
+          bun run typecheck
+          bun test
+          bun run build
+          bun run validate
+
+      # The build regenerated the sitemap from the pages in code: it must match the committed one.
+      - name: Sitemap is up to date
+        run: |
+          git diff --exit-code web/streak.sitemap.json || {
+            echo "::error file=web/streak.sitemap.json::Out of date: run 'CMS=none bun run sitemap' in web/ and commit it"
+            exit 1
+          }
+
+      - name: Studio
+        working-directory: studio
+        run: |
+          bunx tsc --noEmit
+          bun test
+
+      - name: Workers
+        run: bun test workers/
+
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - name: Install
+        working-directory: .
+        run: bun install --frozen-lockfile
+
+      # tailwind.css is gitignored: build it before the dev server serves it.
+      - name: Build CSS
+        run: bun run css-build
+
+      - name: Start the dev server
+        run: |
+          nohup bun run dev:streak > dev-server.log 2>&1 &
+          for _ in $(seq 60); do
+            curl -sf -o /dev/null http://localhost:3690/ && exit 0
+            sleep 1
+          done
+          echo "::error::The dev server did not answer on http://localhost:3690 within 60 seconds"
+          cat dev-server.log
+          exit 1
+
+      # Chrome's sandbox can't start on GitHub's Ubuntu runners; only CI turns it off.
+      - name: Lighthouse
+        env:
+          LHCI_COLLECT__SETTINGS__CHROME_FLAGS: --no-sandbox
+        run: bun run lighthouse
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: |
+            web/.lighthouseci
+            web/dev-server.log
+          retention-days: 14
+          if-no-files-found: ignore

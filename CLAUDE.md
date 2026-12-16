@@ -68,7 +68,9 @@ Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SITE_URL`)
 
 ## CI
 
-All workflows are run by hand (`workflow_dispatch`) and pick an environment (dev/qa/prod).
+`ci.yml` runs on every pull request, with no secrets: the web, Studio and worker checks, a check that `web/streak.sitemap.json` matches `CMS=none bun run sitemap`, and Lighthouse (`bun run lighthouse`, thresholds in `web/lighthouserc.json`) on every page of the dev server, its reports a run artifact.
+
+The other workflows are run by hand (`workflow_dispatch`) and pick an environment (dev/qa/prod).
 
 - `cd-streak-release.yml` (tag and release name, no environment) checks and builds `web/` with `CMS=none`, and attaches `.prebuild/` as `build-output.zip` to a new GitHub Release. Nexus, the DevOps team's platform that runs streak-forge's render step, takes the zip from the release, renders the pages and puts them in the environment's R2 bucket; the handlers read the CMS env values there, at render time.
 - `cd-sanity-pages.yml` builds Studio and deploys `studio/dist` to that environment's Cloudflare Pages project, with values from the GitHub Environment.
