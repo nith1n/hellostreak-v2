@@ -25,7 +25,8 @@
         "SANITY_STUDIO_PROJECT_ID": "<sanity-project-id>",
         "CF_ACCOUNT_ID": "<your-cloudflare-account-id>",
         "CF_PAGES_WEB_CMS_NAME": "cms-<website-name>-sanity-dev",
-        "CF_PAGES_PROD_BRANCH": "<dev-git-branch>"
+        "CF_PAGES_PROD_BRANCH": "<dev-git-branch>",
+        "SITE_URL": "https://<dev-site-hostname>"
       },
       "extra_secret_vars": ["DEV_ONLY_SECRET"],
       "applications": [
@@ -73,7 +74,8 @@
         "SANITY_STUDIO_PROJECT_ID": "<sanity-project-id>",
         "CF_ACCOUNT_ID": "<your-cloudflare-account-id>",
         "CF_PAGES_WEB_CMS_NAME": "cms-<website-name>-sanity-qa",
-        "CF_PAGES_PROD_BRANCH": "<qa-git-branch>"
+        "CF_PAGES_PROD_BRANCH": "<qa-git-branch>",
+        "SITE_URL": "https://<qa-site-hostname>"
       },
       "applications": [
         {
@@ -192,7 +194,8 @@
         "SANITY_STUDIO_PROJECT_ID": "<sanity-project-id>",
         "CF_ACCOUNT_ID": "<your-cloudflare-account-id>",
         "CF_PAGES_WEB_CMS_NAME": "cms-<website-name>-sanity",
-        "CF_PAGES_PROD_BRANCH": "<prod-git-branch>"
+        "CF_PAGES_PROD_BRANCH": "<prod-git-branch>",
+        "SITE_URL": "https://<prod-site-hostname>"
       },
       "applications": [
         {

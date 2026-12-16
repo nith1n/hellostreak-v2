@@ -1,0 +1,77 @@
+# Runs Lighthouse on every page of a deployed environment, at SITE_URL from the GitHub Environment
+# (IaC: Onboard sets it from .github/iac-config.json, extra_variables). Run it from the release tag
+# that environment has ("Use workflow from"), so the pages in streak.sitemap.json are the deployed
+# ones. Scores go to the run's summary page, reports to its artifacts.
+name: "Lighthouse: Environment"
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment
+        required: true
+        type: choice
+        options:
+          - dev
+          - qa
+          - prod
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    defaults:
+      run:
+        working-directory: web
+
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+
+    steps:
+      - name: Check SITE_URL
+        working-directory: .
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "::error::Missing variable SITE_URL: add it to this environment's extra_variables in .github/iac-config.json and run IaC: Onboard"
+            exit 1
+          fi
+          case "$SITE_URL" in
+            *"<"*) echo "::error::SITE_URL is still the placeholder ($SITE_URL): fill it in in .github/iac-config.json and run IaC: Onboard"; exit 1 ;;
+          esac
+
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - name: Install
+        working-directory: .
+        run: bun install --frozen-lockfile
+
+      # Chrome's sandbox can't start on GitHub's Ubuntu runners; only CI turns it off.
+      - name: Lighthouse
+        env:
+          LIGHTHOUSE_BASE_URL: ${{ vars.SITE_URL }}
+          LHCI_COLLECT__SETTINGS__CHROME_FLAGS: --no-sandbox
+        run: bun run lighthouse
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-${{ inputs.environment }}
+          path: web/.lighthouseci
+          retention-days: 30
+          if-no-files-found: ignore
