@@ -37,9 +37,12 @@ const ListPageLayout = async (props: Partial<ListPageMetadata>) => {
       <body className="bg-slate-900 text-gray-900 antialiased">
         <WidgetPlaceholder id="HelloNav" type="HelloNav" />
         {!startsWithBanner(props) && <div aria-hidden="true" className="h-16" />}
-        {(props?.widgets ?? []).map(({ id, type }) => (
-          <WidgetPlaceholder id={id} type={type} />
-        ))}
+        {/* The page's own widgets are its main content: one main landmark, between the nav and the footer. */}
+        <main>
+          {(props?.widgets ?? []).map(({ id, type }) => (
+            <WidgetPlaceholder id={id} type={type} />
+          ))}
+        </main>
         <WidgetPlaceholder id="HelloFooter" type="HelloFooter" />
         <WidgetPlaceholder id="CookieConsent" type="CookieConsent" />
         <WidgetPlaceholder id="WhatsAppButton" type="WhatsAppButton" />

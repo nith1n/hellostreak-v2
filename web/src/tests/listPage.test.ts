@@ -64,6 +64,21 @@ describe("list pages", () => {
     expect(placeholders(await ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter", "CookieConsent", "WhatsAppButton"]);
   });
 
+  test("the layout puts the page's widgets, and only those, in one main landmark", async () => {
+    const slots = slotsOf(listPage(home, "en-ae"));
+    const mains: unknown[] = [];
+    const findMains = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(findMains);
+      if (!node || typeof node !== "object" || !("props" in node)) return;
+      const { type, props } = node as { type: unknown; props: { children?: unknown } };
+      if (type === "main") mains.push(node);
+      findMains(props.children);
+    };
+    findMains(await ListPageLayout({ widgets: slots }));
+    expect(mains).toHaveLength(1);
+    expect(placeholders(mains[0])).toEqual(slots.map(({ id }) => id));
+  });
+
   test("the layout sets the page's language and direction from its locale", async () => {
     expect((await ListPageLayout({ locale: "ar-ae" })).props).toMatchObject({ lang: "ar-AE", dir: "rtl" });
     expect((await ListPageLayout({ locale: "en-ae" })).props).toMatchObject({ lang: "en-AE", dir: "ltr" });
