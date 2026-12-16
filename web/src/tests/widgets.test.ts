@@ -20,6 +20,7 @@ import Locations from "../widgets/Locations";
 import ContactForm from "../widgets/ContactForm";
 import MapEmbed from "../widgets/MapEmbed";
 import VideoEmbed from "../widgets/VideoEmbed";
+import WhatsAppButton from "../widgets/WhatsAppButton";
 
 // ─── Helpers extracted for testability ────────────────────────────────────────
 
@@ -165,6 +166,7 @@ describe("Widget defaults — every widget tolerates missing data", () => {
     ["CookieConsent", CookieConsent],
     ["ContactForm", ContactForm],
     ["VideoEmbed", VideoEmbed],
+    ["WhatsAppButton", WhatsAppButton],
   ];
 
   for (const [name, Widget] of widgets) {

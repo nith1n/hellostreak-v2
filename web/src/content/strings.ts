@@ -51,6 +51,7 @@ export const stringsDefinition = defineWidget({
     formInvalidEmail: { type: "string", description: "Under an email field that isn't an email address." },
     formSending: { type: "string", description: "On a form's button while it sends." },
     formError: { type: "string", description: "When a form couldn't be sent." },
+    whatsappChat: { type: "string", description: "Read by screen readers on the WhatsApp button in the corner of the page." },
     playVideo: { type: "string", description: "Read by screen readers on a video's play button. {title} becomes the video's title." },
     videoConsent: {
       type: "string",
@@ -138,6 +139,7 @@ export const strings: StringsContent = {
     "en-ae": "Your message couldn't be sent. Please try again, or contact us another way.",
     "ar-ae": "تعذّر إرسال رسالتك. يُرجى المحاولة مرة أخرى، أو التواصل معنا بطريقة أخرى.",
   },
+  whatsappChat: { "en-ae": "Chat with us on WhatsApp", "ar-ae": "تحدّث معنا على واتساب" },
   playVideo: { "en-ae": "Play video: {title}", "ar-ae": "تشغيل الفيديو: {title}" },
   videoConsent: {
     "en-ae": "Playing it loads the video from {provider}, which may set cookies.",

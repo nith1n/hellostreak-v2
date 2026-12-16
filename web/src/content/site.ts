@@ -19,6 +19,19 @@ export const siteDefinition = defineWidget({
       localized: false,
       description: 'The WhatsApp number, digits only with the country code: "971501234567". A location\'s own number replaces it there.',
     },
+    whatsappButton: {
+      type: "boolean",
+      description: "Show a WhatsApp chat button in the corner of every page. Needs a WhatsApp number.",
+    },
+    whatsappMessage: {
+      type: "text",
+      description: "Typed in the chat when the WhatsApp button opens it, for the visitor to send. Empty: none.",
+    },
+    whatsappLocation: {
+      type: "string",
+      localized: false,
+      description: "The WhatsApp button uses this location's number (its key). Empty: the site's number, else the first location's.",
+    },
     locations: {
       type: "list",
       of: {

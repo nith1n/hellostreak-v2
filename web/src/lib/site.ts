@@ -24,6 +24,16 @@ export const phoneOf = (site: SiteData | undefined, location?: Location): string
 export const whatsappOf = (site: SiteData | undefined, location?: Location): string | undefined =>
   location?.whatsapp || site?.whatsapp || undefined;
 
+/**
+ * The WhatsApp button's number: its location's (whatsappLocation), else the site's, else the first
+ * location's that has one. None when the button is off.
+ */
+export const whatsappButtonNumber = (site: SiteData | undefined): string | undefined => {
+  if (!site?.whatsappButton) return undefined;
+  if (site.whatsappLocation?.trim()) return whatsappOf(site, findLocation(site, site.whatsappLocation));
+  return site.whatsapp || site.locations?.find((location) => location.whatsapp)?.whatsapp || undefined;
+};
+
 /** A location's email, else the site's. */
 export const emailOf = (site: SiteData | undefined, location?: Location): string | undefined =>
   location?.email || site?.email || undefined;

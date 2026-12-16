@@ -19,7 +19,7 @@ describe("widget definitions", () => {
   test("every widget has a definition, and every definition a widget", () => {
     const files = readdirSync(join(SRC, "widgets")).map((file) => file.replace(".tsx", ""));
     const defined = widgets.map(({ name }) => widgetType(name));
-    expect([...defined, "CookieConsent", "HelloFooter", "HelloNav"].sort()).toEqual(files.sort());
+    expect([...defined, "CookieConsent", "HelloFooter", "HelloNav", "WhatsAppButton"].sort()).toEqual(files.sort());
   });
 
   test("no list item field is named id: every item already has one", () => {

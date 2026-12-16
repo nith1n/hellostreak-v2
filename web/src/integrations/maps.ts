@@ -41,6 +41,8 @@ export const directionsUrl = ({ lat, lng }: Place): string =>
 export const telHref = (phone: string): string => `tel:${phone.replace(/[^\d+]/g, "")}`;
 
 /** A WhatsApp chat with a number: "+971 50-123 4567" → "https://wa.me/971501234567". */
-export const whatsappHref = (number: string): string => `https://wa.me/${number.replace(/\D/g, "")}`;
+/** A chat with the number in WhatsApp, with a message typed in when given. */
+export const whatsappHref = (number: string, text?: string): string =>
+  `https://wa.me/${number.replace(/\D/g, "")}${text?.trim() ? `?${new URLSearchParams({ text: text.trim() })}` : ""}`;
 
 export const mailtoHref = (email: string): string => `mailto:${email.trim()}`;

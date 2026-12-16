@@ -47,6 +47,7 @@ describe("list pages", () => {
       "b lazy",
       "HelloFooter lazy",
       "CookieConsent",
+      "WhatsAppButton",
     ]);
   });
 
@@ -58,8 +59,9 @@ describe("list pages", () => {
       ...slots.map(({ id }) => id),
       "HelloFooter",
       "CookieConsent",
+      "WhatsAppButton",
     ]);
-    expect(placeholders(await ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter", "CookieConsent"]);
+    expect(placeholders(await ListPageLayout({}))).toEqual(["PageHead", "HelloNav", "HelloFooter", "CookieConsent", "WhatsAppButton"]);
   });
 
   test("the layout sets the page's language and direction from its locale", async () => {

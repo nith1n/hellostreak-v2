@@ -23,7 +23,7 @@ export const slotsOf = (page: ListPage): Slot[] => page.widgets.map(({ id, type 
 
 /**
  * Page head and nav, the list (the first widget loads with the page, the rest lazily), the footer,
- * then the cookie banner (with the page: it decides whether a map may load).
+ * then the cookie banner (with the page: it decides whether a map may load) and the WhatsApp button.
  */
 export const sitemapWidgets = (slots: Slot[]) => [
   { id: "PageHead", type: "PageHead" },
@@ -31,6 +31,7 @@ export const sitemapWidgets = (slots: Slot[]) => [
   ...slots.map((slot, i) => (i === 0 ? slot : { ...slot, loadingStrategy: "lazy" as const })),
   { id: "HelloFooter", type: "HelloFooter", loadingStrategy: "lazy" as const },
   { id: "CookieConsent", type: "CookieConsent" },
+  { id: "WhatsAppButton", type: "WhatsAppButton" },
 ];
 
 export interface SitemapEntry {

@@ -58,6 +58,10 @@ social links. Widgets such as a map read them from here, so they are entered onc
 - The **Map embed** widget shows one of these locations: give it the location's key, or leave it
   empty for the first location. The **Locations** widget shows a card per location: give it keys,
   in order, or leave it empty for every location.
+- **WhatsApp button**: on, a round WhatsApp button sits in the bottom corner of every page.
+  **WhatsApp message** is typed in the chat it opens, for the visitor to send (per language;
+  empty: none). **WhatsApp location** is a location's key to use its WhatsApp number; empty: the
+  site's number, else the first location's. Without a number there is no button.
 
 See [Integrations](../integrations.md).
 

@@ -64,6 +64,10 @@
         {
           "id": "CookieConsent",
           "type": "CookieConsent"
+        },
+        {
+          "id": "WhatsAppButton",
+          "type": "WhatsAppButton"
         }
       ],
       "version": "1.0.0"
@@ -134,6 +138,10 @@
         {
           "id": "CookieConsent",
           "type": "CookieConsent"
+        },
+        {
+          "id": "WhatsAppButton",
+          "type": "WhatsAppButton"
         }
       ]
     }
@@ -194,6 +202,10 @@
         {
           "id": "CookieConsent",
           "type": "CookieConsent"
+        },
+        {
+          "id": "WhatsAppButton",
+          "type": "WhatsAppButton"
         }
       ]
     }
@@ -254,6 +266,10 @@
         {
           "id": "CookieConsent",
           "type": "CookieConsent"
+        },
+        {
+          "id": "WhatsAppButton",
+          "type": "WhatsAppButton"
         }
       ]
     }

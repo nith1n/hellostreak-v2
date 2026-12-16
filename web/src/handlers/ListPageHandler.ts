@@ -36,6 +36,7 @@ const getListPageData = async (metadata?: Partial<ListPageMetadata>, { common }:
     HelloNav: {},
     HelloFooter: {},
     CookieConsent: {},
+    WhatsAppButton: {},
     status: 200,
   };
 };

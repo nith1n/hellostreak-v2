@@ -32,7 +32,7 @@ The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors c
 | [Adding a field type](adding-a-field-type.md) | A field that isn't `string`, `text`, `image`… yet |
 | [Localization](localization.md) | Locales, their URLs and sitemap entries |
 | [Page content in code](page-content.md) | Adding a page, or changing a page, the header or the footer in code |
-| [Integrations](integrations.md) | Site settings (contacts, locations), cookie consent and the third-party services widgets use: maps, videos, forms, captcha |
+| [Integrations](integrations.md) | Site settings (contacts, locations), cookie consent and the third-party services widgets use: maps, videos, WhatsApp, forms, captcha |
 
 ## Sanity
 

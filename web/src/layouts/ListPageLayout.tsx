@@ -42,6 +42,7 @@ const ListPageLayout = async (props: Partial<ListPageMetadata>) => {
         ))}
         <WidgetPlaceholder id="HelloFooter" type="HelloFooter" />
         <WidgetPlaceholder id="CookieConsent" type="CookieConsent" />
+        <WidgetPlaceholder id="WhatsAppButton" type="WhatsAppButton" />
       </body>
     </html>
   );

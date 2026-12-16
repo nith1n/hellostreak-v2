@@ -104,6 +104,25 @@ An address that isn't a YouTube or Vimeo video shows nothing and warns at render
 addresses are read in `web/src/integrations/video.ts`, the text is in the Site strings
 (`playVideo`, `videoConsent`).
 
+## WhatsApp button
+
+**WhatsApp button** (`WhatsAppButton`): a round WhatsApp button in the bottom corner of every page,
+right on English pages and left on Arabic ones. The layout places it, like the cookie banner;
+editors switch it on in Site settings:
+
+| Site setting | |
+|---|---|
+| WhatsApp button | On or off; off by default |
+| WhatsApp message | Optional text typed in the chat it opens, per language |
+| WhatsApp location | Optional location key: that location's WhatsApp number. Empty: the site's, else the first location's |
+
+Without a number there is no button (`whatsappButtonNumber` in `web/src/lib/site.ts`). It is a
+plain `wa.me` link that opens a new tab: the WhatsApp app on phones, WhatsApp Web on computers.
+Nothing loads from WhatsApp until the visitor taps it, so it doesn't wait for cookie consent. Its
+only Script lifts it above the cookie banner while the banner is open. It is 56px, uses WhatsApp's
+darker green (white on the bright green is under 2:1 contrast), and screen readers hear the Site
+string `whatsappChat` and that it opens a new tab.
+
 ## Contact form
 
 **Contact form** (`ContactForm`): name, email, an optional phone number and a message. The Contact
