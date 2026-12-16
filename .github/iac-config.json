@@ -159,6 +159,27 @@
               "zone_id": "<qa-zone-id>"
             }
           ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "contact-form",
+          "worker_name": "contact-form-<website-name>-qa-001",
+          "worker_script_path": "../workers/contact-form-cf-worker.js",
+          "secret_vars": ["CF_TURNSTILE_SECRET_KEY"],
+          "env_vars": {
+            "CONTACT_SENDER_EMAIL": "no-reply-qa@<website-name>.com",
+            "CONTACT_RECIPIENT_EMAIL": "contact@<website-name>.com",
+            "CONTACT_SITE_NAME": "<website-name>",
+            "ALLOWED_ORIGINS": "https://qa.<website-name>.com,http://localhost:3690"
+          },
+          "send_email_bindings": [{ "name": "EMAIL" }],
+          "worker_custom_domains": [
+            {
+              "hostname": "contact-qa.<website-name>.com",
+              "zone_id": "<qa-zone-id>"
+            }
+          ]
         }
       ]
     },
@@ -254,6 +275,27 @@
           "worker_custom_domains": [
             {
               "hostname": "email-cf.<website-name>.com",
+              "zone_id": "<prod-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "contact-form",
+          "worker_name": "contact-form-<website-name>-001",
+          "worker_script_path": "../workers/contact-form-cf-worker.js",
+          "secret_vars": ["CF_TURNSTILE_SECRET_KEY"],
+          "env_vars": {
+            "CONTACT_SENDER_EMAIL": "no-reply@<website-name>.com",
+            "CONTACT_RECIPIENT_EMAIL": "contact@<website-name>.com",
+            "CONTACT_SITE_NAME": "<website-name>",
+            "ALLOWED_ORIGINS": "https://www.<website-name>.com"
+          },
+          "send_email_bindings": [{ "name": "EMAIL" }],
+          "worker_custom_domains": [
+            {
+              "hostname": "contact.<website-name>.com",
               "zone_id": "<prod-zone-id>"
             }
           ]

@@ -127,6 +127,10 @@ the project's own. Only its URL is in the page; the Worker holds the secrets and
 It gets `{ name, email, phone, message, cf-turnstile-response }` as JSON (`phone` only when the
 form asks for it, the token only with Turnstile), with `Accept: application/json`.
 
+The starter has this Worker: `workers/contact-form-cf-worker.js`, deployed by the IaC. Point
+`FORM_ENDPOINT` at it; its settings, answers and setup are in
+[The contact form Worker](contact-worker.md).
+
 ### Adding a form provider
 
 An adapter turns env values into a target: the URL the answers are posted to and fields sent with
@@ -211,7 +215,7 @@ provider without its URL) stops the render with an error naming what is missing.
 | `GOOGLE_MAPS_API_KEY` | Maps use the Google Maps Embed API. Restrict the key to the site's domains in Google Cloud | Maps use Google's keyless embed |
 | `TURNSTILE_SITE_KEY` | Forms show Cloudflare Turnstile's spam check | No spam check |
 | `FORM_PROVIDER` | Where forms send their answers: `worker` or `none` (adapters in `web/src/integrations/forms.ts`) | Forms can't send |
-| `FORM_ENDPOINT` | With `worker`: the Worker's `https://` URL | |
+| `FORM_ENDPOINT` | With `worker`: the `https://` URL of [the contact form Worker](contact-worker.md) | |
 
 A form provider adds its own env values, such as its key; see
 [Adding a form provider](#adding-a-form-provider).

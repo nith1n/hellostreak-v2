@@ -379,6 +379,7 @@ Re-pushing always **replaces the previous value entirely**, so the file must inc
 | `GOOGLE_SCRIPT_URL` | `email-googleapps-cf-worker.js` | Deployed Google Apps Script Web App exec URL |
 | `RESEND_API_KEY` | `email-resend-cf-worker.js` | Resend API key |
 | `EMAIL_API_KEY` | `email-googleapps-cf-worker.js`, `email-resend-cf-worker.js` | Shared key callers must present in the `X-API-Key` header — protects the email-sending endpoint from being called by anyone who finds the URL |
+| `CF_TURNSTILE_SECRET_KEY` | `workers/contact-form-cf-worker.js` (this repo) | Turnstile's secret key: the contact form Worker checks each message's token with it. See [The contact form Worker](contact-worker.md) |
 | `REMOTE_FILES_SECRET` | `transfer-cms-assets-r2-cf-worker.js` | Authorization secret token checked in the `Authorization: Bearer <token>` header for remote file upload requests |
 
 If a worker's `secret_vars` references a key that's missing or empty in `WORKER_SECRETS`, apply doesn't fail — Terraform pushes a placeholder value (`REPLACE_ME_<NAME>`) to Cloudflare for that binding instead. Fill in the real value (`gh secret set WORKER_SECRETS --env <env> --body '{...}'`) and re-run Create to push the correct one over the placeholder.
