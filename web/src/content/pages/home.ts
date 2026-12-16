@@ -93,6 +93,18 @@ export const home = definePage({
     },
   },
 
+  // An example video (Blender's open film, CC BY): replace it with the project's own.
+  VideoEmbed: {
+    heading: { "en-ae": "See it in action", "ar-ae": "شاهده أثناء العمل" },
+    url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    title: { "en-ae": "Big Buck Bunny, a short film by the Blender Foundation", "ar-ae": "Big Buck Bunny، فيلم قصير من مؤسسة Blender" },
+    poster: { src: "https://picsum.photos/seed/streakjs-video/1280/720" },
+    caption: {
+      "en-ae": "The video loads from YouTube only when you press play.",
+      "ar-ae": "لا يُحمَّل الفيديو من يوتيوب إلا عند الضغط على زر التشغيل.",
+    },
+  },
+
   // A second banner: the same widget again, with its own content (see use() in definePage.ts).
   SecondBanner: use("HelloBanner", {
     heading: { "en-ae": "Edit it in the CMS.", "ar-ae": "عدّله في نظام إدارة المحتوى." },

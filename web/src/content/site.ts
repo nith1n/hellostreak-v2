@@ -79,6 +79,11 @@ export const site: SiteContent = {
   email: "hello@example.com",
   phone: "+971 4 000 0000",
   whatsapp: "971500000000",
+  whatsappButton: true,
+  whatsappMessage: {
+    "en-ae": "Hello! I have a question about your services.",
+    "ar-ae": "مرحبًا! لدي سؤال عن خدماتكم.",
+  },
   locations: [
     {
       id: "dubai-office",
