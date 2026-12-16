@@ -40,5 +40,6 @@ tsconfig.tsbuildinfo
 # Prebuild output
 .prebuild/
 
-# Lighthouse reports (bun run lighthouse)
+# Lighthouse (bun run lighthouse): its working folder and the reports
 .lighthouseci/
+lighthouse-reports/

@@ -72,6 +72,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: lighthouse-${{ inputs.environment }}
-          path: web/.lighthouseci
+          path: web/lighthouse-reports
           retention-days: 30
           if-no-files-found: ignore

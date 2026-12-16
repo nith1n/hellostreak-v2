@@ -68,7 +68,7 @@ Env: `web/.env.local` (`CMS`, `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SITE_URL`)
 
 ## CI
 
-`ci.yml` runs on every pull request, with no secrets: the web, Studio and worker checks, a check that `web/streak.sitemap.json` matches `CMS=none bun run sitemap`, and Lighthouse (`bun run lighthouse`, thresholds in `web/lighthouserc.json`) on every page of the dev server, its scores in the run's summary and its reports a run artifact.
+`ci.yml` runs on every pull request, with no secrets: the web, Studio and worker checks, a check that `web/streak.sitemap.json` matches `CMS=none bun run sitemap`, and Lighthouse (`bun run lighthouse`, thresholds in `web/lighthouserc.json`) on every page of the dev server, its scores in the run's summary and one report per page (`web/lighthouse-reports/`) a run artifact.
 
 The other workflows are run by hand (`workflow_dispatch`) and pick an environment (dev/qa/prod).
 
