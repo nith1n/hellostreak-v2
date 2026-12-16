@@ -18,12 +18,14 @@
     "validate": "bun run src/scripts/streak-validate.ts",
     "verify": "bun install --frozen-lockfile && bun run lint && bun run typecheck && bun run build && bun run validate && bun run test",
     "test-render": "bun run src/scripts/test-render.ts",
+    "lighthouse": "bun run src/scripts/lighthouse.ts",
     "dev-build": "streak-forge dev-build"
   },
   "dependencies": {
     "streak-forge": "^4.1.17"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.17.0",
     "@tailwindcss/cli": "^4.3.5",
     "@types/bun": "^1.4.0",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
