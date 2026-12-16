@@ -116,12 +116,4 @@ export const home = definePage({
     backgroundImage: { src: "https://picsum.photos/seed/streakjs-cms/1600/900" },
     accentColor: "#34d399",
   }),
-
-  HelloDynamicScript: {
-    label: {
-      "en-ae": "Loaded from a Dynamic component — server value passed via Script options.",
-      "ar-ae": "حُمّل من مكوّن Dynamic — قيمة من الخادم مُرّرت عبر خيارات Script.",
-    },
-    count: 1,
-  },
 });

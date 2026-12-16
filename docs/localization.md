@@ -35,7 +35,7 @@ HelloBanner: {
   },
   accentColor: "#818cf8",              // shared: one value
 },
-HelloDynamicScript: { label: "Dynamic panel" },       // one value: the same in every locale
+MapEmbed: { location: "dubai-office", zoom: 15 },      // one value: the same in every locale
 ```
 
 TypeScript checks the locale names, and that shared fields have one value. Widgets don't change:
@@ -139,14 +139,14 @@ export const stringsDefinition = defineWidget({
   name: "strings",
   fields: {
     menuToggle: { type: "string", description: "Read by screen readers on the menu button." },
-    serverCount: { type: "string", description: "The Dynamic demo panel. {count} becomes the number." },
+    mapOf: { type: "string", description: "Read by screen readers on a map. {name} becomes the location's name." },
     // …
   },
 });
 
 export const strings: StringsContent = {
   menuToggle: { "en-ae": "Toggle menu", "ar-ae": "إظهار القائمة أو إخفاؤها" },
-  serverCount: { "en-ae": "Server count: {count}", "ar-ae": "العدد من الخادم: {count}" },
+  mapOf: { "en-ae": "Map of {name}", "ar-ae": "خريطة {name}" },
 };
 ```
 
@@ -158,7 +158,7 @@ import { fill } from "../content/strings";
 
 const strings = props?.common?.strings;
 <button aria-label={strings?.menuToggle || undefined}>…</button>
-{strings?.serverCount && <span>{fill(strings.serverCount, { count })}</span>}
+<iframe title={strings?.mapOf ? fill(strings.mapOf, { name: location.name }) : location.name} … />
 ```
 
 - Text editors change per page belongs in the widget's fields instead.
@@ -169,8 +169,8 @@ const strings = props?.common?.strings;
   string Sanity has no text for, in a locale or at all, uses the code's: a string a new widget
   adds shows before editors fill it in.
 - A string with no text in Sanity or in code shows nothing.
-- A Script gets them through `options`, like any value (see `HelloDynamicScript`).
-- `{count}` is replaced as it is: no plural forms ("1 day" / "2 days").
+- A Script gets them through `options`, like any value (see `ContactForm`).
+- `{name}` is replaced as it is: no plural forms ("1 day" / "2 days").
 
 ## Numbers, dates and prices
 

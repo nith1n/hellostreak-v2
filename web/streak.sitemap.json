@@ -22,10 +22,6 @@
           {
             "id": "SecondBanner",
             "type": "HelloBanner"
-          },
-          {
-            "id": "HelloDynamicScript",
-            "type": "HelloDynamicScript"
           }
         ],
         "locale": "en-ae"
@@ -58,11 +54,6 @@
         {
           "id": "SecondBanner",
           "type": "HelloBanner",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloDynamicScript",
-          "type": "HelloDynamicScript",
           "loadingStrategy": "lazy"
         },
         {
@@ -106,10 +97,6 @@
           {
             "id": "SecondBanner",
             "type": "HelloBanner"
-          },
-          {
-            "id": "HelloDynamicScript",
-            "type": "HelloDynamicScript"
           }
         ]
       },
@@ -141,11 +128,6 @@
         {
           "id": "SecondBanner",
           "type": "HelloBanner",
-          "loadingStrategy": "lazy"
-        },
-        {
-          "id": "HelloDynamicScript",
-          "type": "HelloDynamicScript",
           "loadingStrategy": "lazy"
         },
         {

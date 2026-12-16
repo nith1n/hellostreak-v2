@@ -9,9 +9,9 @@ A reference "Hello World" application built with **Streak.js** (`streak-forge`) 
 | Feature | Widget |
 |---|---|
 | `Preload` — resource hinting | `HelloBanner` (hero image only — `tailwind.css` is a small render-blocking stylesheet the browser already discovers immediately, so it isn't preloaded) |
-| `Script` — client interactivity via serialized IIFE | `HelloNav`, `HelloBanner`, `HelloDynamicScript` |
-| `Dynamic` — deferred DOM injection on demand | `HelloFeatures`, `HelloDynamicScript` |
-| `loadingStrategy: "lazy"` — deferred widget JS | `HelloFeatures`, `HelloDynamicScript`, `HelloFooter` |
+| `Script` — client interactivity via serialized IIFE | `HelloNav`, `HelloBanner`, `ContactForm` |
+| `Dynamic` — deferred DOM injection on demand | `HelloFeatures` |
+| `loadingStrategy: "lazy"` — deferred widget JS | `HelloFeatures`, `HelloFooter` |
 | The same widget twice on a page (`use`, `idSuffix`) | `HelloBanner` on Home |
 
 ---
@@ -104,7 +104,6 @@ web/
 │   │   ├── HelloNav.tsx         # header (Script for mobile menu, language switcher)
 │   │   ├── HelloBanner.tsx      # hero section (Preload of the hero image + Script)
 │   │   ├── HelloFeatures.tsx    # feature cards (Dynamic + Script)
-│   │   ├── HelloDynamicScript.tsx # Dynamic panel loaded on click
 │   │   └── HelloFooter.tsx      # footer
 │   ├── scripts/
 │   │   ├── generate-sitemap.ts  # bun run sitemap
