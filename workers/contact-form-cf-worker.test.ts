@@ -219,3 +219,88 @@ describe("contact form worker", () => {
     }
   });
 });
+
+describe("contact form worker with EMAIL_SERVICE=google", () => {
+  const SCRIPT = "https://script.google.com/macros/s/abc/exec";
+  const google = (overrides: Record<string, unknown> = {}) =>
+    setup({
+      EMAIL_SERVICE: "google",
+      EMAIL: undefined,
+      CONTACT_RECIPIENT_EMAIL: undefined,
+      CONTACT_SENDER_EMAIL: undefined,
+      CONTACT_GOOGLE_SCRIPT_URL: SCRIPT,
+      CONTACT_GOOGLE_SCRIPT_SECRET: "shared",
+      ...overrides,
+    });
+  // Turnstile answers as before; the script answers with scriptAnswer.
+  const scriptAnswers = (scriptAnswer: () => Response | Promise<Response>) =>
+    turnstile.mockImplementation((async (url: string) =>
+      String(url).startsWith(SCRIPT) ? scriptAnswer() : Response.json({ success: true })) as never);
+  const scriptCalls = () => turnstile.mock.calls.filter(([url]) => String(url) === SCRIPT);
+
+  test("sends the checked answers and the shared secret to the script, following its redirect", async () => {
+    const { env } = google();
+    scriptAnswers(() => Response.json({ success: true }));
+    expect(await json(await worker.fetch(post({ ...answers, to: "victim@example.org" }), env))).toEqual({
+      status: 200,
+      body: { success: true },
+    });
+    const [[, init]] = scriptCalls() as [[string, RequestInit]];
+    expect(init.method).toBe("POST");
+    expect(init.redirect).toBe("follow");
+    const body = JSON.parse(String(init.body));
+    expect(body).toMatchObject({
+      secret: "shared",
+      type: "contact-form",
+      name: "Ana <b>",
+      email: "ana@example.com",
+      phone: "+971 4 123 4567",
+      message: "Hello\nthere <script>",
+    });
+    expect(typeof body.sentAt).toBe("string");
+    expect(body.to).toBeUndefined();
+    expect(body["cf-turnstile-response"]).toBeUndefined();
+  });
+
+  test("Apps Script's 200 with success false, an HTML error page or no answer is a 502", async () => {
+    const { env } = google();
+    for (const scriptAnswer of [
+      () => Response.json({ success: false, error: "send_failed" }),
+      () => new Response("<!DOCTYPE html><title>Error</title>", { headers: { "Content-Type": "text/html" } }),
+      () => new Response("", { status: 500 }),
+      () => {
+        throw new Error("timed out");
+      },
+    ]) {
+      scriptAnswers(scriptAnswer);
+      expect(await json(await worker.fetch(post(answers), env))).toEqual({
+        status: 502,
+        body: { success: false, error: "send_failed" },
+      });
+    }
+  });
+
+  test("needs the script's https URL and the shared secret, not Cloudflare's values", async () => {
+    for (const overrides of [
+      { CONTACT_GOOGLE_SCRIPT_URL: undefined },
+      { CONTACT_GOOGLE_SCRIPT_URL: "http://script.google.com/macros/s/abc/exec" },
+      { CONTACT_GOOGLE_SCRIPT_SECRET: " " },
+      { EMAIL_SERVICE: "gmail" },
+    ]) {
+      const { env } = google(overrides);
+      expect(await json(await worker.fetch(post(answers), env))).toEqual({
+        status: 500,
+        body: { success: false, error: "not_configured" },
+      });
+    }
+    expect(scriptCalls()).toHaveLength(0);
+  });
+
+  test("the checks before sending are the same: a failed Turnstile check never reaches the script", async () => {
+    const { env } = google();
+    turnstile.mockImplementation((async () => Response.json({ success: false })) as never);
+    expect((await worker.fetch(post(answers), env)).status).toBe(400);
+    expect((await worker.fetch(post({ ...answers, website: "spam" }), env)).status).toBe(200);
+    expect(scriptCalls()).toHaveLength(0);
+  });
+});

@@ -5,9 +5,12 @@ public. The form sends its answers to a Cloudflare Worker of the project's own,
 `workers/contact-form-cf-worker.js`, which holds the secrets, checks the message and emails it.
 
 ```
-Visitor's browser  ──►  contact-form Worker  ──►  Cloudflare Email Service  ──►  your inbox
- (ContactForm)           (checks, secrets)
+Visitor's browser  ──►  contact-form Worker  ──┬─►  Cloudflare Email Service  ──►  your inbox
+ (ContactForm)           (checks, secrets)     └─►  Google Apps Script (Gmail) ──►  your inbox
 ```
+
+`EMAIL_SERVICE` picks who sends the email: `cloudflare` (the default) or `google`
+([below](#sending-with-google)). Everything before sending is the same either way.
 
 The DevOps team's email Workers (`email-cloudflare`, `email-resend`, `email-googleapps` in
 `iac-config.json`) aren't for this: the caller sends `to`, `from` and the email with a shared
@@ -24,8 +27,9 @@ For a `POST` from one of `ALLOWED_ORIGINS`, in order:
 4. Checks the Turnstile token (`cf-turnstile-response`) with the secret key.
 5. Checks the answers: an email address and a message are required; name, phone and message have
    length limits; a phone number, if given, looks like one.
-6. Emails them to `CONTACT_RECIPIENT_EMAIL` from `CONTACT_SENDER_EMAIL`, with Reply-To the
-   visitor, as text and HTML (escaped). The recipients, sender and subject come only from env.
+6. Emails them, with Reply-To the visitor, as text and HTML (escaped). With Cloudflare, to
+   `CONTACT_RECIPIENT_EMAIL` from `CONTACT_SENDER_EMAIL`; with Google, the script sends to its
+   `TO_EMAILS`. The recipients, sender and subject never come from the request.
 
 It answers `200 { "success": true }`, or a 4xx/5xx `{ "success": false, "error": "<code>" }`, with
 `fields` naming each invalid field (`{ "email": "invalid" }`). Codes, not sentences: the form shows
@@ -38,7 +42,7 @@ its own text, in the page's language.
 | 413, 415 | `too_large`, `unsupported_media_type` | More than 32 KB, or not JSON |
 | 429 | `rate_limited` | Too many messages from one IP |
 | 500 | `not_configured` | An env value, the secret or the binding is missing (see the Worker's logs) |
-| 502 | `send_failed` | Email Service refused the email (often: the sender's domain isn't set up) |
+| 502 | `send_failed` | Email Service refused the email (often: the sender's domain isn't set up), or the Google script didn't answer `success` (see its executions in Apps Script) |
 
 ## Its settings
 
@@ -46,6 +50,7 @@ In `.github/iac-config.json`, the `contact-form` application in each environment
 
 | Setting | Where | What |
 |---|---|---|
+| `EMAIL_SERVICE` | `env_vars`, optional | `cloudflare` (the default) or `google`. The next four rows are Cloudflare's; Google's are [below](#sending-with-google) |
 | `CONTACT_RECIPIENT_EMAIL` | `env_vars` | Where messages go; several separated by commas |
 | `CONTACT_SENDER_EMAIL` | `env_vars` | The From address, on a domain set up in Cloudflare Email Service |
 | `CONTACT_SITE_NAME` | `env_vars`, optional | Starts the subject: `[Example] Message from Ana` |
@@ -71,8 +76,31 @@ it stays one plain JavaScript file with no imports.
    `FORM_PROVIDER=worker`, `FORM_ENDPOINT=https://contact.<website-name>.com` and
    `TURNSTILE_SITE_KEY=<the site key>`. See [Integrations](integrations.md).
 
+## Sending with Google
+
+With `EMAIL_SERVICE=google` the Worker hands the checked message to a Google Apps Script web app
+(`google-email/google.js`), which sends it with Gmail from the Google account that deployed it.
+The script holds the recipients (`TO_EMAILS`, `CC_EMAILS`) and the subject's name (`PROJECT_NAME`)
+in its Script Properties, and refuses any request without its `SHARED_SECRET`.
+
+| Setting | Where | What |
+|---|---|---|
+| `EMAIL_SERVICE` | `env_vars` | `google` |
+| `CONTACT_GOOGLE_SCRIPT_URL` | `secret_vars` (value in `WORKER_SECRETS`) | The script's web app URL, `https://script.google.com/macros/s/…/exec` |
+| `CONTACT_GOOGLE_SCRIPT_SECRET` | `secret_vars` (value in `WORKER_SECRETS`) | The same value as the script's `SHARED_SECRET` |
+
+The `CONTACT_` names keep them apart from the DevOps `email-googleapps` Worker's
+`GOOGLE_SCRIPT_URL`: `WORKER_SECRETS` is one set of names for the whole environment. Drop
+`CONTACT_RECIPIENT_EMAIL`, `CONTACT_SENDER_EMAIL`, `CONTACT_SITE_NAME` and the
+`send_email_bindings`; the script's own properties replace them. Setting up the script, its
+properties and redeploying it: [google-email/README.md](../google-email/README.md).
+
+Gmail sends from the account that deployed the script, and Google limits it to about 100
+recipients a day on a personal account (1,500 on Google Workspace).
+
 ## Changing it
 
-The tests are next to it: `bun test ./workers` from the repo root. Keep the contract above in step
+The tests are next to it: `bun test ./workers` from the repo root. They also run the Google
+script, with Google's services stubbed (`contact-form-google-script.test.ts`). Keep the contract above in step
 with the form (`web/src/widgets/ContactForm.tsx`, `web/src/integrations/forms.ts`): the field
 names, the honeypot's name and the token's field.

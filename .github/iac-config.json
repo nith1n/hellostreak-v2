@@ -170,6 +170,7 @@
           "worker_script_path": "../workers/contact-form-cf-worker.js",
           "secret_vars": ["CF_TURNSTILE_SECRET_KEY"],
           "env_vars": {
+            "EMAIL_SERVICE": "cloudflare",
             "CONTACT_SENDER_EMAIL": "no-reply-qa@<website-name>.com",
             "CONTACT_RECIPIENT_EMAIL": "contact@<website-name>.com",
             "CONTACT_SITE_NAME": "<website-name>",
@@ -290,6 +291,7 @@
           "worker_script_path": "../workers/contact-form-cf-worker.js",
           "secret_vars": ["CF_TURNSTILE_SECRET_KEY"],
           "env_vars": {
+            "EMAIL_SERVICE": "cloudflare",
             "CONTACT_SENDER_EMAIL": "no-reply@<website-name>.com",
             "CONTACT_RECIPIENT_EMAIL": "contact@<website-name>.com",
             "CONTACT_SITE_NAME": "<website-name>",

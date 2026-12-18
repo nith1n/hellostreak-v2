@@ -171,7 +171,9 @@ the project's own. Only its URL is in the page; the Worker holds the secrets and
 It gets `{ name, email, phone, message, cf-turnstile-response }` as JSON (`phone` only when the
 form asks for it, the token only with Turnstile), with `Accept: application/json`.
 
-The starter has this Worker: `workers/contact-form-cf-worker.js`, deployed by the IaC. Point
+The starter has this Worker: `workers/contact-form-cf-worker.js`, deployed by the IaC. It sends
+the email through Cloudflare Email Service, or through Gmail with a Google Apps Script
+(`EMAIL_SERVICE=google`, `google-email/`); the page is the same either way. Point
 `FORM_ENDPOINT` at it; its settings, answers and setup are in
 [The contact form Worker](contact-worker.md).
 
