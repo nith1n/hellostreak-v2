@@ -147,13 +147,17 @@ error (read out by screen readers) and the visitor can send again.
   not sent, but the bot sees the thank-you message. With `TURNSTILE_SITE_KEY`, Cloudflare
   Turnstile's check is in the form and its token is sent as `cf-turnstile-response`; the Worker
   checks it with the secret key. Turnstile counts as necessary, so it doesn't
-  wait for cookie consent.
+  wait for cookie consent. It loads when the visitor first uses the form (focuses a field or taps
+  it), not with the page, so it costs nothing to a page view (or a Lighthouse run) that doesn't
+  use the form. Its box keeps the widget's height (72px) empty until then, so nothing moves when
+  it appears. Sending before its check has finished shows `formVerify` and sends nothing.
 - **Where it sends**: the adapter named by `FORM_PROVIDER` in `web/src/integrations/forms.ts`:
   `worker`, a Cloudflare Worker of the project's own at `FORM_ENDPOINT` (below). Without
   `FORM_PROVIDER` the form is shown but can't send: the render warns, and sending shows the error
   and says why in the browser console.
 - **Text**: the labels and messages are Site strings (`formName`, `formEmail`, `formPhone`,
-  `formMessage`, `formOptional`, `formRequired`, `formInvalidEmail`, `formSending`, `formError`).
+  `formMessage`, `formOptional`, `formRequired`, `formInvalidEmail`, `formSending`, `formError`,
+  `formVerify`).
 
 ### The Worker
 

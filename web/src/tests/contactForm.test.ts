@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { Script } from "streak-forge/components";
-import { HONEYPOT, TURNSTILE_SCRIPT } from "../integrations/forms";
+import { HONEYPOT, TURNSTILE_FIELD, TURNSTILE_SCRIPT } from "../integrations/forms";
 import { siteCommon } from "../lib/siteCommon";
 import ContactForm, { type ContactFormOptions } from "../widgets/ContactForm";
 
@@ -87,12 +87,18 @@ describe("ContactForm", () => {
     expect(warn).toHaveBeenCalled();
   });
 
-  test("Turnstile's check, in the page's language, with TURNSTILE_SITE_KEY", () => {
+  test("Turnstile's check, in the page's language, with its height kept, with TURNSTILE_SITE_KEY", () => {
     const tree = ContactForm({ data, common: common(undefined, "site-key") });
-    const check = elements(tree).find(({ props }) => props.className === "cf-turnstile");
+    const check = byId(tree, "contact-form-turnstile");
+    expect(String(check?.props.className).split(" ")).toEqual(["cf-turnstile", "min-h-[72px]"]);
     expect(check?.props["data-sitekey"]).toBe("site-key");
     expect(check?.props["data-language"]).toBe("ar-ae");
-    expect(optionsOf(tree)?.turnstileScript).toBe(TURNSTILE_SCRIPT);
+    expect(optionsOf(tree)).toMatchObject({
+      turnstileScript: TURNSTILE_SCRIPT,
+      turnstileField: TURNSTILE_FIELD,
+      strings: { verify: "يُرجى الانتظار حتى يكتمل التحقق الأمني فوق الزر، ثم أعد الإرسال." },
+    });
+    expect(byId(ContactForm({ data, common: common() }), "contact-form-turnstile")).toBeUndefined();
   });
 
   test("a second form's ids end with its suffix", () => {

@@ -45,6 +45,10 @@ export const stringsDefinition = defineWidget({
     formInvalidEmail: { type: "string", description: "Under an email field that isn't an email address." },
     formSending: { type: "string", description: "On a form's button while it sends." },
     formError: { type: "string", description: "When a form couldn't be sent." },
+    formVerify: {
+      type: "string",
+      description: "When the visitor sends a form before its spam check (Turnstile) has finished.",
+    },
     whatsappChat: { type: "string", description: "Read by screen readers on the WhatsApp button in the corner of the page." },
     playVideo: { type: "string", description: "Read by screen readers on a video's play button. {title} becomes the video's title." },
     videoConsent: {
@@ -123,6 +127,10 @@ export const strings: StringsContent = {
   formError: {
     "en-ae": "Your message couldn't be sent. Please try again, or contact us another way.",
     "ar-ae": "تعذّر إرسال رسالتك. يُرجى المحاولة مرة أخرى، أو التواصل معنا بطريقة أخرى.",
+  },
+  formVerify: {
+    "en-ae": "Please wait for the security check above the button to finish, then send again.",
+    "ar-ae": "يُرجى الانتظار حتى يكتمل التحقق الأمني فوق الزر، ثم أعد الإرسال.",
   },
   whatsappChat: { "en-ae": "Chat with us on WhatsApp", "ar-ae": "تحدّث معنا على واتساب" },
   playVideo: { "en-ae": "Play video: {title}", "ar-ae": "تشغيل الفيديو: {title}" },

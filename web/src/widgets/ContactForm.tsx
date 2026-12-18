@@ -3,7 +3,7 @@ import { Script, type GDom } from "streak-forge/components";
 import type { WidgetData } from "../content/defineWidget";
 import { DEFAULT_LOCALE, htmlLang } from "../content/locales";
 import type definition from "../content/widgets/contactForm";
-import { HONEYPOT, TURNSTILE_SCRIPT, type FormTarget } from "../integrations/forms";
+import { HONEYPOT, TURNSTILE_FIELD, TURNSTILE_SCRIPT, type FormTarget } from "../integrations/forms";
 import type { SiteCommon } from "../lib/siteCommon";
 
 type ContactFormProps = { data?: WidgetData<typeof definition>; common?: Partial<SiteCommon> };
@@ -16,7 +16,9 @@ export interface ContactFormOptions {
   honeypot: string;
   /** Turnstile's script, when TURNSTILE_SITE_KEY is set. */
   turnstileScript: string | null;
-  strings: { required: string; invalidEmail: string; sending: string; error: string };
+  /** The field Turnstile adds to the form with its token. */
+  turnstileField: string;
+  strings: { required: string; invalidEmail: string; sending: string; error: string; verify: string };
 }
 
 const inputClass =
@@ -41,7 +43,9 @@ const Field = ({ id, label, optional, children }: FieldProps) => (
 // message in its place. A hidden field catches bots: an answer with it filled in is not sent.
 // With TURNSTILE_SITE_KEY, Cloudflare Turnstile's spam check is in the form, and its token is sent
 // with the answers for the provider to check. Turnstile counts as necessary: it doesn't wait for
-// cookie consent.
+// cookie consent. It loads when the visitor first uses the form (a field's focus, a tap), not with
+// the page, so a page view without the form used loads no Turnstile; its box has its height
+// reserved, so it fills in without moving the button.
 // Without FORM_PROVIDER the form is shown but can't send: it says so in the console.
 const ContactForm = (props: ContactFormProps) => {
   // No data: removed from the page since the sitemap was made.
@@ -65,11 +69,13 @@ const ContactForm = (props: ContactFormProps) => {
     target: forms ? { url: forms.url, fields: forms.fields } : null,
     honeypot: HONEYPOT,
     turnstileScript: turnstileKey ? TURNSTILE_SCRIPT : null,
+    turnstileField: TURNSTILE_FIELD,
     strings: {
       required: strings?.formRequired ?? "",
       invalidEmail: strings?.formInvalidEmail ?? "",
       sending: strings?.formSending ?? "",
       error: strings?.formError ?? "",
+      verify: strings?.formVerify ?? "",
     },
   };
 
@@ -141,8 +147,10 @@ const ContactForm = (props: ContactFormProps) => {
           </div>
 
           {turnstileKey && (
+            // Turnstile's widget is 65–72px tall: the space is kept for it before it loads.
             <div
-              className="cf-turnstile"
+              id={id("turnstile")}
+              className="cf-turnstile min-h-[72px]"
               data-sitekey={turnstileKey}
               data-language={htmlLang(props?.common?.locale ?? DEFAULT_LOCALE).toLowerCase()}
             />
@@ -179,16 +187,31 @@ const ContactForm = (props: ContactFormProps) => {
             const status = document.getElementById(id("status"));
             const error = document.getElementById(id("error"));
             const thanks = document.getElementById(id("thanks"));
-            const turnstile = () => (gDom as GDom & { turnstile?: { reset: () => void } }).turnstile;
+            const turnstile = () =>
+              (gDom as GDom & { turnstile?: { reset: (box?: Element) => void; render: (box: Element) => void } })
+                .turnstile;
+            const turnstileBox = document.getElementById(id("turnstile"));
 
-            if (options.turnstileScript && !document.getElementById("turnstile-script")) {
+            // Turnstile loads on the first use of the form. Its script renders every .cf-turnstile box
+            // on the page when it loads; once loaded (an earlier page of this visit), this box is
+            // rendered by hand.
+            const loadTurnstile = () => {
+              if (!options.turnstileScript || !turnstileBox) return;
+              const loaded = turnstile();
+              if (loaded) {
+                if (!turnstileBox.firstElementChild) loaded.render(turnstileBox);
+                return;
+              }
+              if (document.getElementById("turnstile-script")) return;
               const script = document.createElement("script");
               script.id = "turnstile-script";
               script.src = options.turnstileScript;
               script.async = true;
               script.defer = true;
               document.head.appendChild(script);
-            }
+            };
+            form.addEventListener("focusin", loadTurnstile, { once: true });
+            form.addEventListener("pointerdown", loadTurnstile, { once: true });
 
             const inputs = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-field]"));
             const problem = (input: HTMLInputElement | HTMLTextAreaElement) => {
@@ -233,7 +256,7 @@ const ContactForm = (props: ContactFormProps) => {
                 error.textContent = options.strings.error;
                 error.hidden = false;
               }
-              turnstile()?.reset();
+              if (turnstileBox?.firstElementChild) turnstile()?.reset(turnstileBox);
             };
 
             form.addEventListener("submit", async (event) => {
@@ -255,6 +278,16 @@ const ContactForm = (props: ContactFormProps) => {
                 return;
               }
               delete answers[options.honeypot];
+              // Sent before Turnstile has given its token (it hasn't loaded, or is still checking):
+              // the provider would refuse it, so the visitor is asked to wait and send again.
+              if (options.turnstileScript && !answers[options.turnstileField]) {
+                loadTurnstile();
+                if (error) {
+                  error.textContent = options.strings.verify;
+                  error.hidden = false;
+                }
+                return;
+              }
               if (!options.target) {
                 console.error("[ContactForm] FORM_PROVIDER isn't set: the form has nowhere to send its answers");
                 failed();
