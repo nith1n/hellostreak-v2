@@ -80,8 +80,8 @@ const ContactForm = (props: ContactFormProps) => {
   };
 
   return (
-    <section id={`contact-form${idSuffix}`} className="py-20 px-6 bg-white">
-      <div className="max-w-2xl mx-auto">
+    <section id={`contact-form${idSuffix}`} className="min-h-screen flex flex-col justify-center py-20 px-6 bg-white">
+      <div className="w-full max-w-2xl mx-auto">
         {heading && (
           <h2
             id={id("heading")}

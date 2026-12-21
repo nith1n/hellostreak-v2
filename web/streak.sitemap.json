@@ -156,12 +156,12 @@
         "locale": "en-ae",
         "widgets": [
           {
-            "id": "Locations",
-            "type": "Locations"
-          },
-          {
             "id": "ContactForm",
             "type": "ContactForm"
+          },
+          {
+            "id": "Locations",
+            "type": "Locations"
           },
           {
             "id": "MapEmbed",
@@ -181,12 +181,12 @@
           "type": "HelloNav"
         },
         {
-          "id": "Locations",
-          "type": "Locations"
+          "id": "ContactForm",
+          "type": "ContactForm"
         },
         {
-          "id": "ContactForm",
-          "type": "ContactForm",
+          "id": "Locations",
+          "type": "Locations",
           "loadingStrategy": "lazy"
         },
         {
@@ -220,12 +220,12 @@
         "locale": "ar-ae",
         "widgets": [
           {
-            "id": "Locations",
-            "type": "Locations"
-          },
-          {
             "id": "ContactForm",
             "type": "ContactForm"
+          },
+          {
+            "id": "Locations",
+            "type": "Locations"
           },
           {
             "id": "MapEmbed",
@@ -245,12 +245,12 @@
           "type": "HelloNav"
         },
         {
-          "id": "Locations",
-          "type": "Locations"
+          "id": "ContactForm",
+          "type": "ContactForm"
         },
         {
-          "id": "ContactForm",
-          "type": "ContactForm",
+          "id": "Locations",
+          "type": "Locations",
           "loadingStrategy": "lazy"
         },
         {
