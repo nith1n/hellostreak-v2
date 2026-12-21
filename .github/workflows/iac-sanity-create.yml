@@ -1,0 +1,152 @@
+name: "IaC: Sanity Create"
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to run IaC
+        required: true
+        type: choice
+        options:
+          - dev
+          - qa
+          - prod
+      action:
+        description: Action to perform
+        required: true
+        type: choice
+        default: apply
+        options:
+          - plan
+          - apply
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Plan and Apply
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    defaults:
+      run:
+        working-directory: infra/iac/sanity
+
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      TF_STATE_STORAGE_ACCOUNT: ${{ vars.TF_STATE_STORAGE_ACCOUNT }}
+      TF_STATE_RESOURCE_GROUP: ${{ vars.TF_STATE_RESOURCE_GROUP }}
+      TF_STATE_CONTAINER: ${{ vars.TF_STATE_CONTAINER }}
+      TF_STATE_SAS_TOKEN: ${{ secrets.TF_STATE_SAS_TOKEN }}
+      TF_VAR_sanity_api_token: ${{ secrets.SANITY_IAC_TOKEN }}
+
+    steps:
+      - name: Checkout pipeline repo
+        uses: actions/checkout@v6
+
+      - name: Generate token for IaC repo (read)
+        uses: actions/create-github-app-token@v3
+        id: iac-token
+        with:
+          client-id: ${{ vars.GH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: valoriz
+          repositories: streakjs-common-infra
+
+      - name: Checkout IaC repo
+        uses: actions/checkout@v6
+        with:
+          repository: valoriz/streakjs-common-infra
+          ref: releases/2.4.0
+          token: ${{ steps.iac-token.outputs.token }}
+          path: infra
+
+      - name: Read IAC config
+        working-directory: .
+        env:
+          ENV_NAME: ${{ github.event.inputs.environment }}
+          CONFIG_FILE: .github/iac-config.json
+        run: |
+          chmod +x infra/iac/cloudflare/scripts/read-iac-config.sh
+          infra/iac/cloudflare/scripts/read-iac-config.sh
+
+      - name: Check Sanity app presence
+        working-directory: .
+        run: |
+          if [[ "$HAS_SANITY_APP" != "true" ]]; then
+            echo "❌ No 'platform: sanity' application configured for environment '${{ github.event.inputs.environment }}'"
+            exit 1
+          fi
+
+      - name: Read webhook secrets
+        working-directory: .
+        env:
+          SANITY_WEBHOOK_SECRETS: ${{ secrets.SANITY_WEBHOOK_SECRETS }}
+        run: |
+          [[ -z "$SANITY_WEBHOOK_SECRETS" ]] && SANITY_WEBHOOK_SECRETS="{}"
+          echo "$SANITY_WEBHOOK_SECRETS" | jq empty || { echo "❌ SANITY_WEBHOOK_SECRETS secret is not valid JSON"; exit 1; }
+          echo "TF_VAR_webhook_secrets=$(echo "$SANITY_WEBHOOK_SECRETS" | jq -c .)" >> "$GITHUB_ENV"
+
+      - name: Build sanity settings object
+        working-directory: .
+        run: |
+          echo "TF_VAR_sanity_settings=$(jq -n -c \
+            --arg organization_id "$SANITY_ORGANIZATION_ID" \
+            --arg api_version "$SANITY_API_VERSION" \
+            '{organization_id: $organization_id, api_version: $api_version}')" >> "$GITHUB_ENV"
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+
+      - name: Validate required configuration
+        run: |
+          required_vars=(
+            PROJECT_NAME
+            TF_STATE_STORAGE_ACCOUNT
+            TF_STATE_RESOURCE_GROUP
+            TF_STATE_CONTAINER
+            TF_STATE_SAS_TOKEN
+            TF_VAR_sanity_api_token
+          )
+
+          missing=()
+          for v in "${required_vars[@]}"; do
+            [[ -n "${!v:-}" ]] || missing+=("${v}")
+          done
+
+          if (( ${#missing[@]} > 0 )); then
+            echo "Missing required environment secrets or variables:"
+            printf ' - %s\n' "${missing[@]}"
+            exit 1
+          fi
+
+      - name: Terraform Init (dynamic backend)
+        run: |
+          STATE_KEY="streakjs-clients/${PROJECT_NAME}/${{ github.event.inputs.environment }}.sanity.terraform.tfstate"
+          SAS_TOKEN="${TF_STATE_SAS_TOKEN#\?}"
+
+          terraform init -reconfigure \
+            -backend-config="resource_group_name=${TF_STATE_RESOURCE_GROUP}" \
+            -backend-config="storage_account_name=${TF_STATE_STORAGE_ACCOUNT}" \
+            -backend-config="container_name=${TF_STATE_CONTAINER}" \
+            -backend-config="sas_token=${SAS_TOKEN}" \
+            -backend-config="key=${STATE_KEY}"
+
+      - name: Resolve existing Sanity project by name
+        working-directory: .
+        run: |
+          chmod +x infra/iac/sanity/scripts/resolve-sanity-projects.sh
+          infra/iac/sanity/scripts/resolve-sanity-projects.sh infra/iac/sanity
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan -out=tfplan
+
+      - name: Terraform Apply
+        if: github.event.inputs.action == 'apply'
+        run: terraform apply -auto-approve tfplan
+

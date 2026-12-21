@@ -15,6 +15,10 @@ on:
         description: 'Cloudflare API Token for this client. Only needed if this environment has a "platform: cloudflare" application. Leave blank to use the pre-stored CF_API_TOKEN repository secret.'
         required: false
         type: string
+      sanity_iac_token:
+        description: 'Sanity IaC API Token. Only needed if this environment has a "platform: sanity" application. Leave blank to use the pre-stored SANITY_IAC_TOKEN repository secret.'
+        required: false
+        type: string
       config_file:
         description: 'Path to the IAC config JSON file in this repo'
         required: false
@@ -55,7 +59,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: valoriz/streakjs-common-infra
-          ref: releases/2.3.0
+          ref: releases/2.4.0
           token: ${{ steps.iac-token.outputs.token }}
           path: infra
 
@@ -103,6 +107,27 @@ jobs:
             exit 1
           fi
 
+      - name: Resolve Sanity token
+        env:
+          INPUT_SANITY_IAC_TOKEN:  ${{ github.event.inputs.sanity_iac_token }}
+          SECRET_SANITY_IAC_TOKEN: ${{ secrets.SANITY_IAC_TOKEN }}
+        run: |
+          if [[ "$HAS_SANITY_APP" != "true" ]]; then
+            echo "SANITY_IAC_TOKEN_RESOLVED=" >> "$GITHUB_ENV"
+            echo "SANITY_IAC_TOKEN_FROM_INPUT=false" >> "$GITHUB_ENV"
+            echo "ℹ️  No 'platform: sanity' application in this environment — skipping Sanity token"
+          elif [[ -n "$INPUT_SANITY_IAC_TOKEN" ]]; then
+            echo "SANITY_IAC_TOKEN_RESOLVED=$INPUT_SANITY_IAC_TOKEN" >> "$GITHUB_ENV"
+            echo "SANITY_IAC_TOKEN_FROM_INPUT=true" >> "$GITHUB_ENV"
+          elif [[ -n "$SECRET_SANITY_IAC_TOKEN" ]]; then
+            echo "SANITY_IAC_TOKEN_RESOLVED=$SECRET_SANITY_IAC_TOKEN" >> "$GITHUB_ENV"
+            echo "SANITY_IAC_TOKEN_FROM_INPUT=false" >> "$GITHUB_ENV"
+            echo "ℹ️  Using the pre-stored SANITY_IAC_TOKEN repository secret — not writing an environment-scoped copy"
+          else
+            echo "❌ sanity_iac_token is required: provide it as a dispatch input or pre-store it as the SANITY_IAC_TOKEN repository secret"
+            exit 1
+          fi
+
       - name: Run onboarding script
         env:
           GH_TOKEN: ${{ steps.client-token.outputs.token }}
@@ -110,6 +135,8 @@ jobs:
           ENV_NAME: ${{ github.event.inputs.environment }}
           CF_API_TOKEN: ${{ env.CF_API_TOKEN_RESOLVED }}
           CF_API_TOKEN_FROM_INPUT: ${{ env.CF_API_TOKEN_FROM_INPUT }}
+          SANITY_IAC_TOKEN: ${{ env.SANITY_IAC_TOKEN_RESOLVED }}
+          SANITY_IAC_TOKEN_FROM_INPUT: ${{ env.SANITY_IAC_TOKEN_FROM_INPUT }}
           # Worker secrets (WORKER_SECRETS) are NOT handled by onboarding at all — developers set
           # that one GitHub secret directly (`gh secret set WORKER_SECRETS --env <env> --body
           # '{...}'`) whenever they need to add/rotate a worker secret, with no onboarding re-run

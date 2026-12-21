@@ -56,7 +56,7 @@ In `.github/iac-config.json`, the `contact-form` application in each environment
 | `CONTACT_SITE_NAME` | `env_vars`, optional | Starts the subject: `[Example] Message from Ana` |
 | `ALLOWED_ORIGINS` | `env_vars` | The site's origins, separated by commas. Add `http://localhost:3690` in an environment you test the form against from `bun run dev` |
 | `TURNSTILE` | `env_vars`, optional | `off` accepts messages without the Turnstile check, for a site without `TURNSTILE_SITE_KEY`. Without it, a missing secret key is an error, never a skipped check |
-| `CF_TURNSTILE_SECRET_KEY` | `secret_vars`; its value in the `WORKER_SECRETS` secret ([how](infra.md#worker-secrets-secret_vars)) | Turnstile's secret key, the pair of the site's `TURNSTILE_SITE_KEY` |
+| `CF_TURNSTILE_SECRET_KEY` | `secret_vars`; its value in the `WORKER_SECRETS` secret ([how](../.github/IAC-README.md#worker-secrets-secret_vars)) | Turnstile's secret key, the pair of the site's `TURNSTILE_SITE_KEY` |
 | `EMAIL` | `send_email_bindings` | The Email Service binding |
 
 `worker_script_path` is `../workers/contact-form-cf-worker.js`: the IaC reads it relative to the

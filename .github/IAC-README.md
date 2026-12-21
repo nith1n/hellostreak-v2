@@ -1,10 +1,5 @@
 # Infrastructure CI/CD Setup
 
-> From the Valoriz DevOps team's `streakjs-common-infra` (release 2.3.0), moved here from `.github/` so it
-> doesn't replace the repo's README on GitHub. The scripts it mentions are in `.github/`; run them from the
-> repo root (`.github/create-iac-token.sh`). For a new project, start with the
-> [new project setup](new-project.md) checklist.
-
 Reusable GitHub Actions pipelines for Cloudflare infrastructure (Workers, Pages, R2, DNS, WAF). Pipelines run from this repo; Terraform code is cloned at runtime from the central IaC repo using a GitHub App — no personal tokens required.
 
 ---
@@ -20,7 +15,7 @@ The GitHub App handles all CI/CD authentication — cloning the IaC repo and wri
 3. Choose **Only select repositories** → select your repo
 4. Click **Install** to confirm
 
-   ![GitHub App install screen](images/github-app-install.png)
+   ![GitHub App install screen](./github-app-install.png)
 
    > After installation, go to **Settings → GitHub Apps** on your repo to confirm `streakjs-iac-bot` appears in the list.
 
@@ -33,7 +28,7 @@ The GitHub App handles all CI/CD authentication — cloning the IaC repo and wri
 Run the `create-iac-token.sh` script to generate the Cloudflare API token for the IaC pipeline (for more detailed info about this, visit the [Cloudflare API token](#cloudflare-api-token) section):
 
 ```bash
-CF_BOOTSTRAP_TOKEN=<bootstrap token> .github/create-iac-token.sh
+CF_BOOTSTRAP_TOKEN=<bootstrap token> ./create-iac-token.sh
 ```
 
 Once you run this, you will get the `CF_API_TOKEN` which you should immediately store as a repository secret. This token has account-wide permissions and is used exclusively by the Terraform IaC pipeline.
@@ -53,7 +48,7 @@ The credentials above from `create-iac-token.sh` are **account-wide** — they c
 1. Run the script for the specific environment (e.g. `qa`):
    ```bash
    CF_BOOTSTRAP_TOKEN=<bootstrap-token> \
-   .github/create-nexus-token.sh qa
+   ./create-nexus-token.sh qa
    ```
 
 2. The script will automatically parse your `iac-config.json` to find all `r2_bucket_name` declarations for the `qa` environment.
@@ -124,7 +119,7 @@ These cannot be automated due to Cloudflare provider or API limitations:
 3. Run:
 
    ```bash
-   CF_BOOTSTRAP_TOKEN=<bootstrap token> .github/create-iac-token.sh
+   CF_BOOTSTRAP_TOKEN=<bootstrap token> ./create-iac-token.sh
    ```
 
 4. The script prints the new token value once, plus the derived R2 S3-compatible credentials (Access Key ID + Secret Access Key) — the same values the dashboard shows after manually creating a token with R2 permissions. Store the token as the `CF_API_TOKEN` repository secret immediately — Cloudflare won't show it again.
@@ -141,11 +136,11 @@ If any permission group isn't available on the target account, the script fails 
 
 2. Verify the permissions shown in the dashboard match this screenshot before saving (if creating manually, check that the below permissions are selected):
 
-   ![Cloudflare Token Permissions](images/cloudflare-token-permissions.png)
+   ![Cloudflare Token Permissions](./cloudflare-token-permissions.png)
 
 3. Click **Create Token** and store the value as the `CF_API_TOKEN` repository secret.
 
-   Note: on accounts with limited plan entitlements, the dashboard may silently omit or mis-scope some permissions (see [create-iac-token.sh](../.github/create-iac-token.sh) above for a flow that fails loudly instead).
+   Note: on accounts with limited plan entitlements, the dashboard may silently omit or mis-scope some permissions (see [create-iac-token.sh](./create-iac-token.sh) above for a flow that fails loudly instead).
 
 <details>
 <summary>Full permission list</summary>
@@ -184,10 +179,10 @@ Testing `create-iac-token.sh` / `create-nexus-token.sh` repeatedly (e.g. while i
 It lists account tokens whose "Last used" is empty (`last_used_on` is null), shows you each candidate, and asks for a per-token confirmation before deleting — nothing is removed without an explicit yes. The bootstrap token itself is never touched.
 
 ```bash
-CF_BOOTSTRAP_TOKEN=<bootstrap token> .github/delete-unused-tokens.sh
+CF_BOOTSTRAP_TOKEN=<bootstrap token> ./delete-unused-tokens.sh
 ```
 
-- By default it only considers tokens whose name contains `valoriz-`, to avoid touching unrelated tokens on the account. Pass a different substring (or `""` for all tokens) as the first argument, e.g. `.github/delete-unused-tokens.sh nexus-deployment`.
+- By default it only considers tokens whose name contains `valoriz-`, to avoid touching unrelated tokens on the account. Pass a different substring (or `""` for all tokens) as the first argument, e.g. `./delete-unused-tokens.sh nexus-deployment`.
 - Pass `--yes` to skip the per-token confirmation and delete all matches immediately.
 - Pass `--account-id=<id>` to target a specific Cloudflare account instead of reading `cloudflare.account_id` from `iac-config.json`.
 
@@ -297,6 +292,8 @@ When `cloudflare.manage_zone_resources = false`, these are skipped — everythin
 | `cloudflare.security_contact` | shared / per-env | No | Contact for `/.well-known/security.txt` (e.g. `mailto:security@example.com`). Leave empty to disable |
 | `cloudflare.dmarc_policy` | shared / per-env | No | DMARC policy: `reject`, `quarantine`, or `none`. Omit to skip DMARC record |
 | `cloudflare.dmarc_rua` | shared / per-env | No | Email for DMARC aggregate reports. Leave empty to omit |
+| `sanity.organization_id` | shared / per-env | No | Sanity organization ID (recommended when creating Sanity projects so they appear under your org) |
+| `sanity.api_version` | shared / per-env | No | Sanity Management API version (default: `v2026-12-16`) |
 | `applications` | per-env | No | Array of applications to provision for this environment — see below |
 | `extra_variables` | shared (→ repo-level) / per-env (→ env-scoped) | No | Key-value object of additional GitHub variables (e.g. `{"SANITY_DATA_SET": "development"}`). A key only declared at the top level becomes a repository variable, created once. A key declared under `environments.<env>` becomes an environment variable for that environment, overriding the repo-level one. Version-controlled, set automatically during onboarding. Secrets cannot be set here |
 | `extra_secret_vars` | shared (→ repo-level) / per-env (→ env-scoped) | No | Array of secret *names* (never values) that a non-Terraform pipeline needs — e.g. a Sanity Studio deploy workflow. A name only declared at the top level gets a repository-level placeholder secret, created once. A name declared under `environments.<env>` gets an environment-scoped placeholder for that environment — only list NEW names there, not ones already covered at the top level. Fill in each placeholder's real value afterward. See [§ Extra pipeline secrets](#extra-pipeline-secrets-extra_secret_vars) |
@@ -305,8 +302,8 @@ When `cloudflare.manage_zone_resources = false`, these are skipped — everythin
 
 | Field | Applies to | Required | Description |
 |---|---|---|---|
-| `type` | all | Yes | `worker`, `pages`, or `r2` |
-| `platform` | all | Yes | Deploy target. Only `"cloudflare"` is currently provisioned — any other value fails onboarding with a clear error rather than being silently ignored |
+| `type` | all | Yes | `worker`, `pages`, `r2`, or `sanity` |
+| `platform` | all | Yes | Deploy target: `"cloudflare"` or `"sanity"` — any other value fails onboarding with a clear error rather than being silently ignored |
 | `name` | all | Yes | Unique label for this application within the environment (e.g. `web-streakjs`, `cms-sanity`, `web-streakjs-deployments`) — used for config readability and as module resource key |
 | `r2_bucket_name` | `type: r2` / `type: worker` | Conditional / No | The actual Cloudflare R2 bucket name. Required for `type: r2` to create the bucket. Optional for `type: worker` to implicitly bind this bucket as `STREAKJS_BUCKET` in the worker script |
 | `r2_custom_domains` | `type: r2` | No | Array of `{hostname, zone_id}` to configure custom domains for the R2 bucket |
@@ -321,6 +318,12 @@ When `cloudflare.manage_zone_resources = false`, these are skipped — everythin
 | `env_vars` | `type: worker` | No | Object of arbitrary plain-text bindings specific to this Worker (e.g. `{"RESEND_FROM_ADDRESS": "no-reply@example.com"}`) |
 | `send_email_bindings` | `type: worker` | No | Array of objects `{name, destination_address, allowed_destination_addresses, allowed_sender_addresses}` for Cloudflare Email Service bindings. Automatically defaults to `[{"name": "EMAIL"}]` for Cloudflare email workers (`email-cloudflare` or `email-common-cloudflare-*`) |
 | `cron_schedule` | `type: worker` | No | Cron expression string (standard 5-field UTC, e.g. `"30 19 * * *"`). When set, Cloudflare invokes this Worker automatically on that schedule via a Cron Trigger. Omit (or leave empty) to skip cron trigger provisioning — has no effect on regular HTTP Workers. See [§ Worker Cron Schedules](#worker-cron-schedules) |
+| `sanity_project_name` | `type: sanity` | No | Human-readable Sanity project name (used both to create the project if missing and to auto-resolve an existing project by name; defaults to `name` if omitted) |
+| `studio_host` | `type: sanity` | No | Optional `*.sanity.studio` subdomain. Omit when hosting Sanity Studio on Cloudflare Pages (`cms-sanity`) to avoid global subdomain collisions |
+| `datasets` | `type: sanity` | No | Array of `{name, acl_mode}` (`acl_mode`: `"public"` or `"private"`) |
+| `cors_origins` | `type: sanity` | No | Array of `{origin, allow_credentials}`. Set `allow_credentials: true` for Sanity Studio origins. Omit `http://localhost:3333` when creating a new project (Sanity pre-creates it automatically) |
+| `webhooks` | `type: sanity` | No | Array of `{name, url, dataset, http_method, headers, secret_var, include_drafts, include_all_versions, is_disabled_by_user}`. Store actual signing secrets in the `SANITY_WEBHOOK_SECRETS` GitHub Environment secret |
+| `invitations` | `type: sanity` | No | Array of `{email, role}` (`viewer`, `editor`, `developer`, or `administrator`) |
 
 > **`r2_bucket_name` vs `r2_bucket_bindings`:**
 > - Use **`r2_bucket_name`** on a worker as a quick shorthand to bind one bucket under the default variable `env.STREAKJS_BUCKET`.
@@ -379,8 +382,6 @@ Re-pushing always **replaces the previous value entirely**, so the file must inc
 | `GOOGLE_SCRIPT_URL` | `email-googleapps-cf-worker.js` | Deployed Google Apps Script Web App exec URL |
 | `RESEND_API_KEY` | `email-resend-cf-worker.js` | Resend API key |
 | `EMAIL_API_KEY` | `email-googleapps-cf-worker.js`, `email-resend-cf-worker.js` | Shared key callers must present in the `X-API-Key` header — protects the email-sending endpoint from being called by anyone who finds the URL |
-| `CF_TURNSTILE_SECRET_KEY` | `workers/contact-form-cf-worker.js` (this repo) | Turnstile's secret key: the contact form Worker checks each message's token with it. See [The contact form Worker](contact-worker.md) |
-| `CONTACT_GOOGLE_SCRIPT_URL`, `CONTACT_GOOGLE_SCRIPT_SECRET` | `workers/contact-form-cf-worker.js` (this repo), with `EMAIL_SERVICE=google` | The contact form's Google Apps Script URL and its shared secret. See [Sending with Google](contact-worker.md#sending-with-google) |
 | `REMOTE_FILES_SECRET` | `transfer-cms-assets-r2-cf-worker.js` | Authorization secret token checked in the `Authorization: Bearer <token>` header for remote file upload requests |
 
 If a worker's `secret_vars` references a key that's missing or empty in `WORKER_SECRETS`, apply doesn't fail — Terraform pushes a placeholder value (`REPLACE_ME_<NAME>`) to Cloudflare for that binding instead. Fill in the real value (`gh secret set WORKER_SECRETS --env <env> --body '{...}'`) and re-run Create to push the correct one over the placeholder.
@@ -625,4 +626,26 @@ Our email workers follow the standard naming convention: `email-common-<provider
 Before sending emails via Cloudflare Email Routing:
 1. Ensure the sending domain is active in Cloudflare with Email Routing enabled.
 2. In **Cloudflare Dashboard → Compute & AI → Email Service**, onboard the domain so outgoing emails pass SPF and DKIM checks.
+
+---
+
+## Sanity Infrastructure (`platform: "sanity"`)
+
+Environments with a `"type": "sanity"` (`"platform": "sanity"`) application (typically `qa` and `prod`, omitted in `dev`) provision Sanity.io resources using `iac/sanity/` and the `iac-sanity-create.yml` / `iac-sanity-destroy.yml` workflows.
+
+### Setup & Secrets
+1. **Sanity Organization Token (`SANITY_IAC_TOKEN`):**
+   - In [sanity.io/manage](https://www.sanity.io/manage) → **Organization Settings → API → Tokens**, create a token with **Blueprints** and **Manage Access (Editor)** enabled.
+   - Pass it via `sanity_iac_token` when running `IaC: Onboard` (or store it as the `SANITY_IAC_TOKEN` repository/environment secret). Environments without a Sanity app (e.g. `dev`) do not need `SANITY_IAC_TOKEN`.
+2. **Webhook Signing Secrets (`SANITY_WEBHOOK_SECRETS`):**
+   - In GitHub **Settings → Environments → `<env>` → Environment secrets**, add `SANITY_WEBHOOK_SECRETS` as a JSON object mapping each webhook's `secret_var` name to its secret value:
+     ```json
+     {
+       "SANITY_WEBHOOK_SECRET_QA": "your-webhook-secret"
+     }
+     ```
+
+### How Shared Projects & Destroy Work
+- **Auto-resolution by `sanity_project_name`:** When `qa` runs first, Terraform creates the Sanity project and tracks it in `qa.sanity.terraform.tfstate`. When `prod` runs with the same `sanity_project_name`, `resolve-sanity-projects.sh` automatically resolves the existing project ID from Sanity's API so `prod` tracks it via `data.sanity_project.existing` without creating a duplicate.
+- **Destroy protection:** `sanity_project` is protected with `prevent_destroy = true`, and `iac-sanity-destroy.yml` detaches it from state before `terraform destroy`. Destroying `qa` or `prod` removes only that environment's datasets, CORS origins, webhooks, and invitations; the Sanity project itself can only be deleted manually in the Sanity console.
 

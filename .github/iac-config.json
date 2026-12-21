@@ -9,6 +9,10 @@
     "dmarc_policy": "<reject-or-quarantine-or-none>",
     "dmarc_rua": ""
   },
+  "sanity": {
+    "organization_id": "<your-sanity-organization-id>",
+    "api_version": "v2026-12-16"
+  },
   "extra_variables": {
     "SANITY_STUDIO_DATASET": "<shared-default-dataset-name>",
     "SHARED_VAR": "<shared-value>"
@@ -62,6 +66,30 @@
             "hostname": "cms-dev.<website-name>.com",
             "zone_id": "<dev-zone-id>"
           }
+        },
+        {
+          "type": "sanity",
+          "platform": "sanity",
+          "name": "sanity-cms",
+          "sanity_project_name": "<Website Name>",
+          "datasets": [
+            {
+              "name": "<dev-dataset-name>",
+              "acl_mode": "public"
+            }
+          ],
+          "cors_origins": [
+            {
+              "origin": "https://dev.<website-name>.com",
+              "allow_credentials": false
+            },
+            {
+              "origin": "https://cms-dev.<website-name>.com",
+              "allow_credentials": true
+            }
+          ],
+          "webhooks": [],
+          "invitations": []
         }
       ]
     },
@@ -110,6 +138,30 @@
             "hostname": "cms-qa.<website-name>.com",
             "zone_id": "<qa-zone-id>"
           }
+        },
+        {
+          "type": "sanity",
+          "platform": "sanity",
+          "name": "sanity-cms",
+          "sanity_project_name": "<Website Name>",
+          "datasets": [
+            {
+              "name": "<qa-dataset-name>",
+              "acl_mode": "public"
+            }
+          ],
+          "cors_origins": [
+            {
+              "origin": "https://qa.<website-name>.com",
+              "allow_credentials": false
+            },
+            {
+              "origin": "https://cms-qa.<website-name>.com",
+              "allow_credentials": true
+            }
+          ],
+          "webhooks": [],
+          "invitations": []
         },
         {
           "type": "worker",
@@ -231,6 +283,30 @@
             "hostname": "cms.<website-name>.com",
             "zone_id": "<prod-zone-id>"
           }
+        },
+        {
+          "type": "sanity",
+          "platform": "sanity",
+          "name": "sanity-cms",
+          "sanity_project_name": "<Website Name>",
+          "datasets": [
+            {
+              "name": "<prod-dataset-name>",
+              "acl_mode": "public"
+            }
+          ],
+          "cors_origins": [
+            {
+              "origin": "https://www.<website-name>.com",
+              "allow_credentials": false
+            },
+            {
+              "origin": "https://cms.<website-name>.com",
+              "allow_credentials": true
+            }
+          ],
+          "webhooks": [],
+          "invitations": []
         },
         {
           "type": "worker",

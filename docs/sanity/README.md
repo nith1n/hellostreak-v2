@@ -60,7 +60,7 @@ in [`.github/iac-config.json`](../../.github/iac-config.json):
 
 | Kind | Name | Value |
 |---|---|---|
-| Secret | `CF_API_TOKEN` | The Cloudflare token (see [Infrastructure](../infra.md)) |
+| Secret | `CF_API_TOKEN` | The Cloudflare token (see [Infrastructure](../../.github/IAC-README.md)) |
 | Variable | `SANITY_STUDIO_PROJECT_ID` | Your project id |
 | Variable | `SANITY_STUDIO_DATASET` | The environment's dataset |
 | Variable | `CF_ACCOUNT_ID` | Your Cloudflare account id |
@@ -68,8 +68,8 @@ in [`.github/iac-config.json`](../../.github/iac-config.json):
 | Variable | `CF_PAGES_PROD_BRANCH` | Its `pages_prod_branch`; deploying to it makes a production deploy |
 
 Studio's address must be a CORS origin in Sanity, with credentials allowed, or editors can't log
-in: sanity.io/manage → API → CORS origins, add `https://cms-qa.<domain>` and
-`https://<pages_name>.pages.dev`.
+in. **IaC: Sanity Create** adds the ones in the `sanity-cms` application's `cors_origins` in
+`.github/iac-config.json`: add `https://<pages_name>.pages.dev` there too if editors use it.
 
 Setting up a new project: see [New project setup](../new-project.md).
 
