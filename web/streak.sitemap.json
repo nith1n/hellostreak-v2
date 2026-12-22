@@ -150,7 +150,7 @@
     "url": "/contact",
     "renderConfig": {
       "renderId": "contactRenderId",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "metadata": {
         "pageName": "contact",
         "locale": "en-ae",
@@ -214,7 +214,7 @@
     "url": "/ar-ae/contact",
     "renderConfig": {
       "renderId": "contactRenderId-ar-ae",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "metadata": {
         "pageName": "contact",
         "locale": "ar-ae",
