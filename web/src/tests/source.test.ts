@@ -1,4 +1,4 @@
-// Where content comes from without a CMS: code. Each CMS has its own tests (sanity.test.ts).
+// Where content comes from without a CMS: code. Each CMS has its own tests.
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { listPage } from "../content/definePage";
 import { footer } from "../content/footer";

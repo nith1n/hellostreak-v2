@@ -1,6 +1,6 @@
 // Text widgets show that isn't content of one widget: labels, screen-reader text and small hints,
 // in every locale. Widgets read it as props.common.strings, in the page's locale. Data only:
-// Studio builds the Site strings schema, and its reset command the document, from this file.
+// a CMS can build its Site strings schema and document from this file.
 import { defineWidget, type Content, type Data } from "./defineWidget";
 
 export const stringsDefinition = defineWidget({

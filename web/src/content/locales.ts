@@ -1,6 +1,6 @@
 // The site's locales. The default locale's pages have no prefix ("/contact"); every other locale's
 // pages start with its code ("/ar-ae/contact"). With one locale the site has no prefixed URLs.
-// Studio loads this file too, so no CMS, React or streak-forge imports here.
+// A CMS's schema is built from this file too, so no CMS, React or streak-forge imports here.
 
 /** Every locale, written in lowercase: a language ("en") or a language and region ("en-ae"). */
 export const LOCALES = ["en-ae", "ar-ae"] as const;

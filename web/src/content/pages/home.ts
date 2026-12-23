@@ -1,4 +1,4 @@
-// Data only: the reset command in studio builds the Home document from this file.
+// Data only: a CMS can build its Home document from this file.
 // A translated field takes { "en-ae": …, "ar-ae": … }; a plain value is the same in every locale.
 import { definePage, use } from "../definePage";
 

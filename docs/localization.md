@@ -164,11 +164,13 @@ const strings = props?.common?.strings;
 - Text editors change per page belongs in the widget's fields instead.
 - To add a string, add a field to `stringsDefinition` and its value in every locale (a test checks
   every locale has one, with the same placeholders).
+  <!-- cms:sanity -->
 - In Studio they are the **Site strings** document, next to the header and footer, with no Locales.
   Once it is published, Sanity's values are used; `bun run reset strings` writes the code's. A
   string Sanity has no text for, in a locale or at all, uses the code's: a string a new widget
   adds shows before editors fill it in.
-- A string with no text in Sanity or in code shows nothing.
+  <!-- /cms:sanity -->
+- A string with no text shows nothing.
 - A Script gets them through `options`, like any value (see `ContactForm`).
 - `{name}` is replaced as it is: no plural forms ("1 day" / "2 days").
 
@@ -218,6 +220,7 @@ entries keep their renderIds (`contactRenderId`); the others end with the locale
 After adding or removing a locale, run `bun run sitemap` in `web`; entries of a removed locale
 leave the sitemap. A page that isn't in a locale gets no entry there.
 
+<!-- cms:sanity -->
 ## The CMS
 
 In Sanity a translated field is one input per locale, stored as `{ en_ae: …, ar_ae: … }`. Pages
@@ -232,3 +235,4 @@ Locales replace `definePage`'s. The header and footer have none: they are in eve
 - `bun run reset` writes every locale; `--locale ar-ae` writes one
   (see [Resetting to the code](sanity/reset.md)).
 - After a locale is added in `locales.ts`, Studio has its inputs; fill them in, or reset that locale.
+<!-- /cms:sanity -->

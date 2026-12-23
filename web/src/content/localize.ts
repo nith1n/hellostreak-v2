@@ -1,5 +1,5 @@
 // Content in code (and from the CMS) as one locale sees it: each translated field's value for that
-// locale. Studio loads this file too, so no CMS, React or streak-forge imports here.
+// locale. A CMS's schema is built from this file too, so no CMS, React or streak-forge imports here.
 import type { Field, Fields } from "./defineWidget";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "./locales";
 

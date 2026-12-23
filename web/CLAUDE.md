@@ -75,7 +75,7 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 | `src/handlers/ListPageHandler.ts` | Data for every page: the pages in code (`/`, `/contact`) and pages made in the CMS: page head and widget list from `src/source.ts` |
 | `src/layouts/ListPageLayout.tsx` | Layout for every page: the pages in code and pages made in the CMS: places the widget list from the sitemap's metadata |
 | `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `contact.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), the header and footer (`header.ts`, `footer.ts`) and the UI strings (`strings.ts`) |
-| `src/source.ts`, `src/sources/` | Where content comes from: the CMS selected by `CMS` if it has the content published, else code. `sources/cms.ts` is what any CMS provides, `sources/registry.ts` lists every CMS, `sources/index.ts` picks one by `CMS`, `sources/sanity.ts` is Sanity |
+| `src/source.ts`, `src/sources/` | Where content comes from: the CMS selected by `CMS` if it has the content published, else code. `sources/cms.ts` is what any CMS provides, `sources/registry.ts` lists every CMS, `sources/index.ts` picks one by `CMS`; each CMS has its own file there |
 | `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json`, one entry per locale |
 | `src/content/locales.ts` | The locales and the default one. The default locale's URLs have no prefix (`/contact`), the others start with the locale (`/ar-ae/contact`); see `../docs/localization.md` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |
@@ -89,8 +89,8 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 
 Step-by-step guides are in [`../docs/`](../docs/README.md).
 
-- Each content widget has a definition in `src/content/widgets/` (its fields). Studio generates
-  its Sanity schema from it, so add a definition whenever you add a content widget, and type the
+- Each content widget has a definition in `src/content/widgets/` (its fields). A CMS's schema
+  is generated from it, so add a definition whenever you add a content widget, and type the
   widget's props with `WidgetData<typeof definition>`.
 - `src/content/pages/home.ts` is the home page's content in code: the initial content and widget order.
   Every page with content in code (Home, Contact) is listed in `src/content/pages/index.ts`, with its URL
@@ -98,15 +98,19 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   document id in the CMS.
 - The header and footer content is in code in `src/content/header.ts` and `src/content/footer.ts`.
   `CommonHandler` passes it to every page, and HelloNav and HelloFooter read it from `props.common`.
+- Images and videos in code can be URLs or paths in `public/`.
+  <!-- cms:sanity -->
 - To put pages, the header or the footer in Sanity back to their content in code, run in `studio`:
   `bun run reset home` (writes drafts), `bun run reset header footer --publish`, or `bun run reset all`.
-  It replaces what editors changed. Images and videos in code can be URLs or paths in `public/`.
-- Only `src/sources/` knows about Sanity. `CMS` in `.env.local` picks the CMS (see `.env.example`):
-  `CMS=sanity` with `SANITY_PROJECT_ID` and `SANITY_DATASET`, or `none` (the default) so everything
-  comes from code. An unknown name, or a selected CMS missing its values, is an error.
-- Each page's widgets are a list in Sanity: editors add, remove and reorder them. Once a page is
-  published, Sanity's list decides what is on the page. There are no default values in Sanity.
-- Editors can also create pages in Sanity (Pages in Studio): metadata, a URL and a widget list, like
+  It replaces what editors changed.
+  <!-- /cms:sanity -->
+- Only a CMS's own file in `src/sources/` knows about it. `CMS` in `.env.local` picks the CMS (see
+  `.env.example`), or `none` (the default) so everything comes from code. An unknown name, or a
+  selected CMS missing its values, is an error.
+- `CMS=sanity` needs `SANITY_PROJECT_ID` and `SANITY_DATASET`. <!-- cms:sanity -->
+- Each page's widgets are a list in the CMS: editors add, remove and reorder them. Once a page is
+  published, the CMS's list decides what is on the page. There are no default values in the CMS.
+- Editors can also create pages in the CMS: metadata, a URL and a widget list, like
   Home. They have no content in code, and can't use the URLs in `src/content/pages/urls.ts` (keep it
   in step with the pages in code; a test checks it). Their sitemap entries have renderIds starting
   with `page-`. Before committing, run `CMS=none bun run sitemap` so pages that exist only
@@ -118,12 +122,12 @@ Step-by-step guides are in [`../docs/`](../docs/README.md).
   `{ "en-ae": …, "ar-ae": … }` or one value for every locale; `localized` on a field overrides
   that. Widgets get the page's locale's values (`src/content/localize.ts` picks them in
   `source.ts` and `siteCommon`). `definePage(…, { locales })` limits the locales a page is in;
-  once the page is published in the CMS, its Locales field decides. `sources/sanity.ts` reads a
-  translated field (`{ en_ae, ar_ae }` in Sanity) as `{ "en-ae", "ar-ae" }`.
+  once the page is published in the CMS, its Locales field decides.
+- `sources/sanity.ts` reads a translated field (`{ en_ae, ar_ae }` in Sanity) as `{ "en-ae", "ar-ae" }`. <!-- cms:sanity -->
 - Links in content are `link` or `url` fields, written in the default locale (`/contact`); the
   handlers point them at the page's locale (`/ar-ae/contact`, `src/content/localizeLinks.ts`). A page
   link written in a widget itself uses `localePath(props?.common?.locale ?? DEFAULT_LOCALE, "/…")`.
-- The business's details are in `src/content/site.ts` (Site settings in Studio): widgets read
+- The business's details are in `src/content/site.ts` (the site settings): widgets read
   `props?.common?.site` and pick a location with `findLocation(site, props?.data?.location)` from
   `src/lib/site.ts`. Third-party keys come only from `src/integrations/config.ts`, as
   `props?.common?.integrations`. See `../docs/integrations.md`.

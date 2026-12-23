@@ -1,4 +1,4 @@
-// Studio loads this file too, so no CMS, React or streak-forge imports here.
+// A CMS's schema is built from this file too, so no CMS, React or streak-forge imports here.
 import type { Locale } from "./locales";
 
 interface Link {

@@ -4,7 +4,7 @@
 
 A widget's fields are set in its definition (see [Adding a widget](adding-a-widget.md)):
 
-| Type | Value in code | In Studio |
+| Type | Value in code | In the CMS |
 |---|---|---|
 | `string` | `"Hello"` | One line of text |
 | `text` | `"Hello…"` | Several lines |
@@ -56,7 +56,7 @@ locale's page, their links to the site's pages go to the page in that locale
 
 ## Adding a field type
 
-Example: a `time` type. Change these places:
+Example: a `time` type.
 
 1. **The type and its value**: add it to `Values` in
    [`web/src/content/defineWidget.ts`](../web/src/content/defineWidget.ts):
@@ -68,6 +68,7 @@ Example: a `time` type. Change these places:
    }
    ```
 
+   <!-- cms:sanity -->
 2. **Its CMS field**: add an entry to `fieldTypes` in
    [`studio/schemaTypes/fieldTypes.ts`](../studio/schemaTypes/fieldTypes.ts). Studio's typecheck
    fails until every type has one.
@@ -84,10 +85,16 @@ Example: a `time` type. Change these places:
    - reading it from the CMS: `toValue` in [`web/src/sources/sanity.ts`](../web/src/sources/sanity.ts);
    - writing it for [reset](sanity/reset.md): `toValue` in
      [`studio/scripts/pageDocument.ts`](../studio/scripts/pageDocument.ts).
+   <!-- /cms:sanity -->
 
-Then check both sides:
+Then check, from the root:
 
 ```bash
 cd web && bun run typecheck && bun test
-cd ../studio && bunx sanity schema validate && bun test
 ```
+
+<!-- cms:sanity -->
+```bash
+cd studio && bunx tsc --noEmit && bunx sanity schema validate && bun test
+```
+<!-- /cms:sanity -->

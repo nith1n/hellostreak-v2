@@ -1,4 +1,4 @@
-// Data only: the reset command in studio builds the Contact document from this file.
+// Data only: a CMS can build its Contact document from this file.
 // The locations and contacts shown here come from Site settings (src/content/site.ts).
 import { definePage } from "../definePage";
 

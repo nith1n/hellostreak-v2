@@ -1,7 +1,11 @@
 # Page content in code
 
-The content in code is the site's starting content. Once it is published in the CMS, the CMS's
-content is used instead, and [reset](sanity/reset.md) puts the CMS back to the code.
+The content in code is the site's starting content. Once it is published in a CMS, the CMS's
+content is used instead.
+
+<!-- cms:sanity -->
+[Reset](sanity/reset.md) puts the CMS back to the code.
+<!-- /cms:sanity -->
 
 | What | File |
 |---|---|
@@ -62,8 +66,10 @@ Example: `/pricing`.
    `PAGE_URLS = { …, pricing: "/pricing" }`.
 4. In `web`, run `bun run sitemap`. It adds the page in every locale (`/pricing`, `/ar-ae/pricing`).
 
+<!-- cms:sanity -->
 The CMS gets a Pricing document by itself. Until it is published there, the site uses the content
 in code; to put it in the CMS, [reset](sanity/reset.md) it: `bun run reset pricing`.
+<!-- /cms:sanity -->
 
 To link to it, add it to the header's links in `header.ts`.
 
@@ -87,9 +93,11 @@ image and a title. See [Images and videos](adding-a-field-type.md#images-and-vid
 2. Remove its links, such as in the header's links in `header.ts`.
 3. In `web`, run `bun run sitemap`. It leaves the page out in every locale.
 
-Its document stays in the CMS; delete it in Studio if it isn't needed.
+Its document stays in the CMS; delete it in Studio if it isn't needed. <!-- cms:sanity -->
 
+<!-- cms:sanity -->
 ## The CMS has the old content?
 
 The site shows what is published in the CMS, not the code. To put the CMS back to the code, see
 [Resetting to the code](sanity/reset.md).
+<!-- /cms:sanity -->

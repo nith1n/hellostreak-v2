@@ -8,14 +8,18 @@ There are two kinds of settings:
 
 | What | Where | Who |
 |---|---|---|
-| The business: name, contacts, locations, social links | **Site settings**: `web/src/content/site.ts`, then the Site settings document in Studio | Editors |
+| The business: name, contacts, locations, social links | **Site settings**: `web/src/content/site.ts`, then the CMS once it is published there | Developers, then editors |
 | The services' keys: Google Maps, the form provider, Turnstile | Env values (`web/.env.local`, and where Nexus renders the pages) | Developers |
 
 ## Site settings
 
 `web/src/content/site.ts` has its fields and the starter's example content; replace the content
-with the project's own, then put it in Sanity with `bun run reset site --publish` (in `studio`).
-From then on editors change it in Studio: see [Editing in Studio](sanity/editing.md#site-settings).
+with the project's own.
+
+<!-- cms:sanity -->
+Then put it in Sanity with `bun run reset site --publish` (in `studio`). From then on editors change
+it in Studio: see [Editing in Studio](sanity/editing.md#site-settings).
+<!-- /cms:sanity -->
 
 Widgets read it as `props.common.site`, in the page's locale (the address and names are
 translated; phone numbers and coordinates are the same in every locale). A widget that shows
@@ -43,8 +47,8 @@ layout reads the site settings itself (`getSite` in `web/src/source.ts`).
 
 ## Map and locations
 
-Two widgets show the Site settings' locations; the Contact page has both. Editors add them to any
-page in Studio.
+Two widgets show the Site settings' locations; the Contact page has both. They can
+be on any page.
 
 **Map embed** (`MapEmbed`): a Google map of one location.
 
@@ -81,8 +85,8 @@ The links and map URLs are built by `web/src/integrations/maps.ts`, the icons ar
 
 ## Video
 
-**Video embed** (`VideoEmbed`): a YouTube or Vimeo video. Editors add it to any page in Studio; it
-needs no keys.
+**Video embed** (`VideoEmbed`): a YouTube or Vimeo video. It can be on any page and needs
+no keys.
 
 | Field | |
 |---|---|
@@ -126,7 +130,7 @@ string `whatsappChat` and that it opens a new tab.
 ## Contact form
 
 **Contact form** (`ContactForm`): name, email, an optional phone number and a message. The Contact
-page has one; editors add it to any page in Studio.
+page has one; it can be on any page.
 
 | Field | |
 |---|---|
@@ -175,11 +179,10 @@ the project's own. Only its URL is in the page; the Worker holds the secrets and
 It gets `{ name, email, phone, message, cf-turnstile-response }` as JSON (`phone` only when the
 form asks for it, the token only with Turnstile), with `Accept: application/json`.
 
-The starter has this Worker, one for each email service, deployed by the IaC:
-`workers/contact-form-cloudflare.js` sends with Cloudflare Email Service,
-`workers/contact-form-google.js` with Gmail through a Google Apps Script (`google-email/`). The page
-is the same either way. Point `FORM_ENDPOINT` at the one you deploy; its settings, answers and setup are in
-[The contact form Worker](contact-worker.md).
+<!-- email -->
+This Worker is in `workers/`, deployed by the IaC. Point `FORM_ENDPOINT` at it; its settings,
+answers and setup are in [The contact form Worker](contact-worker.md).
+<!-- /email -->
 
 ### Adding a form provider
 
@@ -265,15 +268,17 @@ provider without its URL) stops the render with an error naming what is missing.
 | `GOOGLE_MAPS_API_KEY` | Maps use the Google Maps Embed API. Restrict the key to the site's domains in Google Cloud | Maps use Google's keyless embed |
 | `TURNSTILE_SITE_KEY` | Forms show Cloudflare Turnstile's spam check | No spam check |
 | `FORM_PROVIDER` | Where forms send their answers: `worker` or `none` (adapters in `web/src/integrations/forms.ts`) | Forms can't send |
-| `FORM_ENDPOINT` | With `worker`: the `https://` URL of [the contact form Worker](contact-worker.md) | |
+| `FORM_ENDPOINT` | With `worker`: the `https://` URL of [the Worker](#the-worker) | |
 
 A form provider adds its own env values, such as its key; see
 [Adding a form provider](#adding-a-form-provider).
 
 ## A new project
 
-1. Fill in the site settings in `web/src/content/site.ts`, and reset them into each dataset
-   (`SANITY_STUDIO_DATASET=qa bun run reset site --publish`).
+1. Fill in the site settings in `web/src/content/site.ts`.
+   <!-- cms:sanity -->
+   Then reset them into each dataset (`SANITY_STUDIO_DATASET=qa bun run reset site --publish`).
+   <!-- /cms:sanity -->
 2. Set the env values of the services the project uses in `web/.env.local` (see
    `web/.env.example`).
 3. Ask the DevOps team to set the same values where Nexus renders each environment's pages, like

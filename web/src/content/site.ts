@@ -1,7 +1,7 @@
 // The business behind the site, entered once: its name, contacts, locations and social links.
 // Widgets such as a map or a locations card read it as props.common.site, and pick a location by
-// its key; PageHead turns it into structured data for search engines. Data only: Studio builds the
-// Site settings schema, and its reset command the document, from this file.
+// its key; PageHead turns it into structured data for search engines. Data only: a CMS can
+// build its Site settings schema and document from this file.
 import { defineWidget, type Content, type Data } from "./defineWidget";
 
 export const siteDefinition = defineWidget({

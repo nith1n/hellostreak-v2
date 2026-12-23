@@ -33,9 +33,11 @@ import helloQuote from "./helloQuote";
 const widgets = { /* … */ helloQuote };
 ```
 
-Your CMS should now have the widget too: editors can add it to the Home page and other pages.
-The CMS schema is built from this definition. For the Sanity Studio, see
+<!-- cms:sanity -->
+Studio now has the widget too: editors can add it to the Home page and other pages.
+Its schema is built from this definition, by
 [`studio/schemaTypes/widgets.ts`](../studio/schemaTypes/widgets.ts).
+<!-- /cms:sanity -->
 
 ## 2. Write the widget
 
@@ -76,8 +78,8 @@ Rules:
 
 ## 3. Put it on a page
 
-- **Pages in code** (Home, Contact): add it to the page's [content in code](page-content.md#a-pages-widgets), or add it in Studio.
-- **Pages made in Studio**: add it in Studio.
+- **Pages in code** (Home, Contact): add it to the page's [content in code](page-content.md#a-pages-widgets).
+- **Pages published or made in Studio**: add it in Studio. <!-- cms:sanity -->
 
 Then update the sitemap and check:
 

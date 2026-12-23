@@ -1,4 +1,4 @@
-# Checks every pull request: the web, Studio and worker checks, and Lighthouse on every page of the
+# Checks every pull request: the checks of each part of the repo, and Lighthouse on every page of the
 # dev server (CMS=none). No secrets or environment needed. To block merging on them, mark both jobs
 # as required checks in the branch protection for develop.
 name: "CI"
@@ -51,14 +51,18 @@ jobs:
             exit 1
           }
 
+      # cms:sanity
       - name: Studio
         working-directory: studio
         run: |
           bunx tsc --noEmit
           bun test
+      # /cms:sanity
 
+      # email
       - name: Workers
         run: bun test workers/
+      # /email
 
   lighthouse:
     name: Lighthouse

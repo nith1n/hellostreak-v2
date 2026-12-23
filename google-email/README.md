@@ -43,7 +43,7 @@ email never comes from the request. See [The contact form Worker](../docs/contac
 7. **Copy the web app URL** (ends in `/exec`). Opening it in a browser shows
    `{"success":true,"status":"running"}`.
 8. **Point the Worker at it.** Keep the `contact-form-google` application in
-   `.github/iac-config.json` (and delete `contact-form-cloudflare`), and put the values of its
+   `.github/iac-config.json`, and put the values of its
    `CONTACT_GOOGLE_SCRIPT_URL` and `CONTACT_GOOGLE_SCRIPT_SECRET` in `WORKER_SECRETS`. See [The contact form Worker](../docs/contact-worker.md#sending-with-google).
 
 Use one script (with its own `SHARED_SECRET`) per environment, so a QA message never reaches the

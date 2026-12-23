@@ -36,5 +36,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 # worker secret values written by the IaC scaffold-worker-secrets.sh (.github/IAC-README.md)
 worker-secrets.*.json
 
+# email:google
 # the Apps Script project clasp pushes to (google-email/README.md)
 google-email/.clasp.json
+# /email:google

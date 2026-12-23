@@ -77,11 +77,11 @@ web/
 ├── package.json
 ├── tsconfig.json
 ├── eslint.config.js             # ESLint 9 flat config + inline Streak plugin
-├── .env.example                 # copy to .env.local to read content from the CMS
+├── .env.example                 # copy to .env.local: the CMS and the third-party services
 │
 ├── src/
-│   ├── content/                 # content in code; Studio loads these files too
-│   │   ├── widgets/             # each content widget's fields (Studio builds its schema from them)
+│   ├── content/                 # content in code; a CMS's schema is built from these files too
+│   │   ├── widgets/             # each content widget's fields
 │   │   ├── pages/
 │   │   │   ├── home.ts, contact.ts     # each page's content in code: starting content and widget order
 │   │   │   ├── index.ts         # every page with content in code, by CMS document id
@@ -92,7 +92,7 @@ web/
 │   ├── sources/cms.ts           # what the site needs from any CMS
 │   ├── sources/index.ts         # which CMS is used: getCms, by the CMS env value
 │   ├── sources/registry.ts      # every CMS the site can use, by name
-│   ├── sources/sanity.ts        # the only code that knows about Sanity
+│   ├── sources/<cms>.ts         # one file per CMS, the only code that knows about it
 │   ├── handlers/
 │   │   ├── ListPageHandler.ts   # data for every page: the pages in code and the pages made in the CMS
 │   │   ├── CommonHandler.ts     # once-per-build shared data: the header and footer
@@ -126,15 +126,18 @@ web/
 
 ## Content and the CMS
 
-Pages are defined in code, and their content in code is the starting point that the CMS can
-replace. In the CMS (`../studio`), editors can:
+Pages are defined in code, and their content in code is the starting point that a CMS can
+replace.
+
+<!-- cms:sanity -->
+In the CMS (`../studio`), editors can:
 
 - add, remove, reorder and repeat the widgets of the pages in code (Home, Contact);
 - edit the header and footer;
 - create new pages, each with metadata, a URL and a widget list, like Home.
+<!-- /cms:sanity -->
 
-See the [docs](../docs/README.md): adding a widget, field
-types, page content in code, and [the CMS](../docs/sanity/README.md).
+See the [docs](../docs/README.md): adding a widget, field types and page content in code.
 
 ---
 
@@ -333,7 +336,7 @@ Test files live in `src/tests/`. The pattern is to test handler data shape and i
 - **Streak.js / streak-forge** — static site generator
 - **Bun** — runtime, package manager, test runner
 - **TailwindCSS v4** — utility-first CSS
-- **CMS** — content editing (Studio in `../studio`)
+- **CMS** — content editing (Studio in `../studio`) <!-- cms:sanity -->
 - **TypeScript** — strict mode
 - **ESLint 9** — flat config with inline Streak plugin
 - **concurrently** — parallel dev scripts
