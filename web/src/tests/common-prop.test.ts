@@ -18,12 +18,13 @@ import HelloNav from "../widgets/HelloNav";
 let data: Awaited<ReturnType<typeof getListPageData>>;
 
 // Content from code: these tests don't read the CMS.
-const ENV = ["CMS", "SANITY_PROJECT_ID", "SANITY_DATASET"] as const;
-const saved = ENV.map((name) => process.env[name]);
-afterAll(() => ENV.forEach((name, i) => saved[i] !== undefined && (process.env[name] = saved[i])));
+const savedCms = process.env.CMS;
+afterAll(() => {
+  if (savedCms !== undefined) process.env.CMS = savedCms;
+});
 
 beforeAll(async () => {
-  ENV.forEach((name) => delete process.env[name]);
+  delete process.env.CMS;
   data = await getListPageData();
 });
 

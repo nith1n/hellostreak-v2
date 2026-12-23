@@ -1,5 +1,5 @@
 // What src/source.ts needs from a CMS. To use another CMS, add a file in src/sources that
-// provides this and add it to cmses in src/sources/index.ts; CMS=<its name> then selects it.
+// provides this and add it to cmses in src/sources/registry.ts; CMS=<its name> then selects it.
 // Nothing outside src/sources changes.
 import type { Fields } from "../content/defineWidget";
 import type { ListPage } from "../content/definePage";

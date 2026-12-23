@@ -75,7 +75,7 @@ runs that step locally and writes each page to `out/<url>/<version>/raw-content.
 | `src/handlers/ListPageHandler.ts` | Data for every page: the pages in code (`/`, `/contact`) and pages made in the CMS: page head and widget list from `src/source.ts` |
 | `src/layouts/ListPageLayout.tsx` | Layout for every page: the pages in code and pages made in the CMS: places the widget list from the sitemap's metadata |
 | `src/content/` | Widget field definitions (`widgets/`), page content in code (`pages/`: `home.ts`, `contact.ts`), the list of those pages (`pages/index.ts`) and their URLs (`pages/urls.ts`), the header and footer (`header.ts`, `footer.ts`) and the UI strings (`strings.ts`) |
-| `src/source.ts`, `src/sources/` | Where content comes from: the CMS selected by `CMS` if it has the content published, else code. `sources/cms.ts` is what any CMS provides, `sources/index.ts` picks it by `CMS`, `sources/sanity.ts` is Sanity |
+| `src/source.ts`, `src/sources/` | Where content comes from: the CMS selected by `CMS` if it has the content published, else code. `sources/cms.ts` is what any CMS provides, `sources/registry.ts` lists every CMS, `sources/index.ts` picks one by `CMS`, `sources/sanity.ts` is Sanity |
 | `src/scripts/generate-sitemap.ts` | `bun run sitemap`: writes the pages in code and the pages made in the CMS into `streak.sitemap.json`, one entry per locale |
 | `src/content/locales.ts` | The locales and the default one. The default locale's URLs have no prefix (`/contact`), the others start with the locale (`/ar-ae/contact`); see `../docs/localization.md` |
 | `src/widgets/*.tsx` | Individual page sections (stateless React) |

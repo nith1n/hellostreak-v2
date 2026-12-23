@@ -1,13 +1,10 @@
 import type { Cms } from "./cms";
-import { sanity } from "./sanity";
+import { cmses } from "./registry";
 
 export type { Cms } from "./cms";
 
-/** Every CMS the site can read from, by the name CMS selects it with. */
-const cmses: Record<string, Cms> = { sanity };
-
 /**
- * The CMS the content comes from, chosen by the CMS env value: a name in cmses, or "none" (or no
+ * The CMS the content comes from, chosen by the CMS env value: a name in cmses (registry.ts), or "none" (or no
  * value) for only the content in code. A CMS that doesn't exist, or whose own env values are
  * missing, is an error.
  */

@@ -107,10 +107,10 @@ export const home = definePage({
 
   // A second banner: the same widget again, with its own content (see use() in definePage.ts).
   SecondBanner: use("HelloBanner", {
-    heading: { "en-ae": "Edit it in the CMS.", "ar-ae": "عدّله في نظام إدارة المحتوى." },
+    heading: { "en-ae": "Content, apart from the code.", "ar-ae": "المحتوى منفصل عن الشيفرة." },
     subheading: {
-      "en-ae": "Every text, image and link on this page is a field in Sanity. Code gives the structure; editors change the content.",
-      "ar-ae": "كل نص وصورة ورابط في هذه الصفحة حقل في Sanity. الشيفرة تحدد البنية، والمحررون يغيّرون المحتوى.",
+      "en-ae": "Every text, image and link on this page is a field. The widgets give the structure; change the content without touching them.",
+      "ar-ae": "كل نص وصورة ورابط في هذه الصفحة حقل. الودجات تحدد البنية، ويمكنك تغيير المحتوى دون المساس بها.",
     },
     cta: { label: { "en-ae": "Contact us", "ar-ae": "تواصل معنا" }, href: "/contact" },
     backgroundImage: { src: "https://picsum.photos/seed/streakjs-cms/1600/900" },

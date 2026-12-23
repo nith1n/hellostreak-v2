@@ -78,7 +78,7 @@ Setting up a new project: see [New project setup](../new-project.md).
 | Part | File |
 |---|---|
 | Reading from the CMS (the only web code that knows which CMS is used) | [`web/src/sources/sanity.ts`](../../web/src/sources/sanity.ts) |
-| What the site needs from any CMS, and which one is used | [`web/src/sources/cms.ts`](../../web/src/sources/cms.ts), [`web/src/sources/index.ts`](../../web/src/sources/index.ts) |
+| What the site needs from any CMS, and which one is used | [`web/src/sources/cms.ts`](../../web/src/sources/cms.ts), [`web/src/sources/registry.ts`](../../web/src/sources/registry.ts), [`web/src/sources/index.ts`](../../web/src/sources/index.ts) |
 | CMS or code? | [`web/src/source.ts`](../../web/src/source.ts) |
 | Studio schema, built from the widget definitions | [`studio/schemaTypes/`](../../studio/schemaTypes/) |
 | Studio menu (pages in code, Pages, Header, Footer) | [`studio/sanity.config.ts`](../../studio/sanity.config.ts) |

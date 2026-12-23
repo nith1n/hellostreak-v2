@@ -91,6 +91,7 @@ web/
 │   ├── source.ts                # where content comes from: the CMS selected by CMS if published there, else code
 │   ├── sources/cms.ts           # what the site needs from any CMS
 │   ├── sources/index.ts         # which CMS is used: getCms, by the CMS env value
+│   ├── sources/registry.ts      # every CMS the site can use, by name
 │   ├── sources/sanity.ts        # the only code that knows about Sanity
 │   ├── handlers/
 │   │   ├── ListPageHandler.ts   # data for every page: the pages in code and the pages made in the CMS

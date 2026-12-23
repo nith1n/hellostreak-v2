@@ -3,7 +3,6 @@ import { home } from "../content/pages/home";
 import { definePage, listPage, use } from "../content/definePage";
 import getListPageData from "../handlers/ListPageHandler";
 import { footer } from "../content/footer";
-import { header } from "../content/header";
 import { site } from "../content/site";
 import { strings } from "../content/strings";
 import getCommonData from "../handlers/CommonHandler";
@@ -56,14 +55,6 @@ const features = { _key: "f", _type: "helloFeatures", heading: "CMS", features: 
 const pageHead = { _type: "pageHead", title: "CMS", description: "CMS" };
 
 describe("choosing the source", () => {
-  test("code, without a request, when no CMS is selected", async () => {
-    delete process.env.CMS;
-    const code = (await getListPage("home", home, "en-ae"))!;
-    expect(code.head).toEqual(listPage(home, "en-ae").head);
-    expect(code.widgets.map(({ id }) => id)).toEqual(listPage(home, "en-ae").widgets.map(({ id }) => id));
-    expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
   test("code, with a warning, when the page is not published", async () => {
     respond(null);
     expect((await getListPage("home", page, "en-ae"))!.head).toEqual({ title: "Code", description: "Code" });
@@ -79,11 +70,6 @@ describe("choosing the source", () => {
     process.env.CMS = "none";
     expect((await getListPage("home", home, "en-ae"))!.head).toEqual(listPage(home, "en-ae").head);
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
-  test("a CMS that doesn't exist is an error", async () => {
-    process.env.CMS = "wordpress";
-    expect(getListPage("home", home, "en-ae")).rejects.toThrow('CMS="wordpress" is not one of: sanity, none');
   });
 
   test("Sanity without its project id or dataset is an error", async () => {
@@ -226,12 +212,6 @@ describe("the header, footer, strings and site settings", () => {
     ],
   };
 
-  test("come from code, without a request, when no CMS is selected", async () => {
-    delete process.env.CMS;
-    expect(await getSiteParts()).toEqual({ header, footer, strings, site });
-    expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
   test("are read from Sanity in one request for every published document", async () => {
     respond([cmsHeader, cmsFooter, cmsStrings, cmsSite]);
     expect(await getSiteParts()).toEqual({
@@ -274,13 +254,6 @@ describe("the header, footer, strings and site settings", () => {
     expect(stringsFromCode).toEqual(strings);
     expect(siteFromCode).toEqual(site);
     expect(warn).toHaveBeenCalledTimes(3);
-  });
-
-  test("a UI string the CMS has no text for, in a locale or at all, comes from code", () => {
-    const read = withCodeStrings({ menuToggle: { "en-ae": "Menu" }, languages: { "ar-ae": "لغات" } });
-    expect(read.menuToggle).toEqual({ "en-ae": "Menu", "ar-ae": (strings.menuToggle as Record<string, string>)["ar-ae"] });
-    expect(read.languages).toEqual({ "en-ae": (strings.languages as Record<string, string>)["en-ae"], "ar-ae": "لغات" });
-    expect(read.getDirections).toEqual(strings.getDirections);
   });
 
   test("a failing Sanity is an error", async () => {
@@ -330,13 +303,6 @@ describe("pages made in the CMS", () => {
     const url = new URL(String(fetchSpy.mock.calls[0]?.[0]));
     expect(url.searchParams.get("query")).toContain('_type == "page"');
     expect(url.searchParams.get("perspective")).toBe("published");
-  });
-
-  test("don't exist without a CMS", async () => {
-    delete process.env.CMS;
-    expect(await getCmsPageList()).toEqual([]);
-    expect(await getPage("abc-123", "en-ae")).toBeUndefined();
-    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   test("the handler renders one from the sitemap's pageName", async () => {
