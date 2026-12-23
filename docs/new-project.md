@@ -25,7 +25,8 @@ It is a template. Replace every `<placeholder>`:
 
 Then **delete what this project doesn't use**: every application listed is created in
 Cloudflare. The file has examples you'll often not need: the email workers, the contact form
-worker (keep it if the site has the contact form; see [The contact form Worker](contact-worker.md)),
+workers (with the contact form keep one, `contact-form-cloudflare` or `contact-form-google`, never
+both: they have the same hostname; see [The contact form Worker](contact-worker.md)),
 the asset upload worker and bucket, the sitemap generator, and the `SHARED_*` / `DEV_ONLY_*` variables and
 secrets. Their full examples stay in [the IaC README](../.github/IAC-README.md), to add back later. Remove an
 environment you don't use from the file and from the `options` of each workflow in

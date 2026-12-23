@@ -1,16 +1,22 @@
 # The contact form Worker
 
 The site's pages are static, so the contact form can't hold a secret: anything in a page is
-public. The form sends its answers to a Cloudflare Worker of the project's own,
-`workers/contact-form-cf-worker.js`, which holds the secrets, checks the message and emails it.
+public. The form sends its answers to a Cloudflare Worker of the project's own, which holds the
+secrets, checks the message and emails it. There is one Worker per email service; a project
+deploys one of them:
+
+| Worker | Sends with |
+|---|---|
+| `workers/contact-form-cloudflare.js` | Cloudflare Email Service |
+| `workers/contact-form-google.js` | Gmail, through a Google Apps Script (`google-email/`) |
 
 ```
-Visitor's browser  ──►  contact-form Worker  ──┬─►  Cloudflare Email Service  ──►  your inbox
- (ContactForm)           (checks, secrets)     └─►  Google Apps Script (Gmail) ──►  your inbox
+Visitor's browser  ──►  contact-form-cloudflare  ──►  Cloudflare Email Service   ──►  your inbox
+ (ContactForm)     or   contact-form-google      ──►  Google Apps Script (Gmail) ──►  your inbox
+                        (checks, secrets)
 ```
 
-`EMAIL_SERVICE` picks who sends the email: `cloudflare` (the default) or `google`
-([below](#sending-with-google)). Everything before sending is the same either way.
+Everything before sending is the same in both, and so is the page: it only knows the Worker's URL.
 
 The DevOps team's email Workers (`email-cloudflare`, `email-resend`, `email-googleapps` in
 `iac-config.json`) aren't for this: the caller sends `to`, `from` and the email with a shared
@@ -46,61 +52,74 @@ its own text, in the page's language.
 
 ## Its settings
 
-In `.github/iac-config.json`, the `contact-form` application in each environment:
+In `.github/iac-config.json`, the Worker's application in each environment: `contact-form-cloudflare`
+or `contact-form-google`. **Keep the one the project uses and delete the other**: both have the same
+hostname, so they can't be deployed together.
+
+Both Workers:
 
 | Setting | Where | What |
 |---|---|---|
-| `EMAIL_SERVICE` | `env_vars`, optional | `cloudflare` (the default) or `google`. The next four rows are Cloudflare's; Google's are [below](#sending-with-google) |
-| `CONTACT_RECIPIENT_EMAIL` | `env_vars` | Where messages go; several separated by commas |
-| `CONTACT_SENDER_EMAIL` | `env_vars` | The From address, on a domain set up in Cloudflare Email Service |
-| `CONTACT_SITE_NAME` | `env_vars`, optional | Starts the subject: `[Example] Message from Ana` |
 | `ALLOWED_ORIGINS` | `env_vars` | The site's origins, separated by commas. Add `http://localhost:3690` in an environment you test the form against from `bun run dev` |
 | `TURNSTILE` | `env_vars`, optional | `off` accepts messages without the Turnstile check, for a site without `TURNSTILE_SITE_KEY`. Without it, a missing secret key is an error, never a skipped check |
 | `CF_TURNSTILE_SECRET_KEY` | `secret_vars`; its value in the `WORKER_SECRETS` secret ([how](../.github/IAC-README.md#worker-secrets-secret_vars)) | Turnstile's secret key, the pair of the site's `TURNSTILE_SITE_KEY` |
+
+`contact-form-cloudflare` only (Google's own are [below](#sending-with-google)):
+
+| Setting | Where | What |
+|---|---|---|
+| `CONTACT_RECIPIENT_EMAIL` | `env_vars` | Where messages go; several separated by commas |
+| `CONTACT_SENDER_EMAIL` | `env_vars` | The From address, on a domain set up in Cloudflare Email Service |
+| `CONTACT_SITE_NAME` | `env_vars`, optional | Starts the subject: `[Example] Message from Ana` |
 | `EMAIL` | `send_email_bindings` | The Email Service binding |
 
-`worker_script_path` is `../workers/contact-form-cf-worker.js`: the IaC reads it relative to the
+`worker_script_path` is `../workers/<the Worker's file>`: the IaC reads it relative to the
 checked-out infra repo, so `../` is this repo. The script is uploaded as it is (no build step), so
-it stays one plain JavaScript file with no imports.
+each Worker stays one plain JavaScript file with no imports, with its own copy of the checks.
 
 ## Setting it up for a project
 
-1. In Cloudflare, set up the sender's domain in **Email Service** (Email Sending).
+1. With Cloudflare, set up the sender's domain in **Email Service** (Email Sending). With Google,
+   set up the script ([google-email/README.md](../google-email/README.md)).
 2. In Cloudflare **Turnstile**, add a widget for the site's domains (plus `localhost` for
    development). It gives a site key and a secret key.
-3. Fill in the `contact-form` application in `.github/iac-config.json` for each environment: the
-   addresses, `ALLOWED_ORIGINS`, and the Worker's hostname (`contact.<website-name>.com`).
-4. Add `CF_TURNSTILE_SECRET_KEY` to the environment's `WORKER_SECRETS`, then run the Create
-   workflow.
+3. In `.github/iac-config.json`, for each environment, delete the application of the Worker you
+   don't use and fill in the other: its settings above, `ALLOWED_ORIGINS`, and the Worker's hostname
+   (`contact.<website-name>.com`).
+4. Add the application's `secret_vars` (`CF_TURNSTILE_SECRET_KEY`, and Google's two) to the
+   environment's `WORKER_SECRETS`, then run the Create workflow.
 5. Set the site's env values (`web/.env.local`, and where Nexus renders the pages):
    `FORM_PROVIDER=worker`, `FORM_ENDPOINT=https://contact.<website-name>.com` and
    `TURNSTILE_SITE_KEY=<the site key>`. See [Integrations](integrations.md).
 
 ## Sending with Google
 
-With `EMAIL_SERVICE=google` the Worker hands the checked message to a Google Apps Script web app
+`contact-form-google` hands the checked message to a Google Apps Script web app
 (`google-email/google.js`), which sends it with Gmail from the Google account that deployed it.
 The script holds the recipients (`TO_EMAILS`, `CC_EMAILS`) and the subject's name (`PROJECT_NAME`)
 in its Script Properties, and refuses any request without its `SHARED_SECRET`.
 
 | Setting | Where | What |
 |---|---|---|
-| `EMAIL_SERVICE` | `env_vars` | `google` |
 | `CONTACT_GOOGLE_SCRIPT_URL` | `secret_vars` (value in `WORKER_SECRETS`) | The script's web app URL, `https://script.google.com/macros/s/…/exec` |
 | `CONTACT_GOOGLE_SCRIPT_SECRET` | `secret_vars` (value in `WORKER_SECRETS`) | The same value as the script's `SHARED_SECRET` |
 
 The `CONTACT_` names keep them apart from the DevOps `email-googleapps` Worker's
-`GOOGLE_SCRIPT_URL`: `WORKER_SECRETS` is one set of names for the whole environment. Drop
-`CONTACT_RECIPIENT_EMAIL`, `CONTACT_SENDER_EMAIL`, `CONTACT_SITE_NAME` and the
-`send_email_bindings`; the script's own properties replace them. Setting up the script, its
-properties and redeploying it: [google-email/README.md](../google-email/README.md).
+`GOOGLE_SCRIPT_URL`: `WORKER_SECRETS` is one set of names for the whole environment. Setting up
+the script, its properties and redeploying it: [google-email/README.md](../google-email/README.md).
 
 Gmail sends from the account that deployed the script, and Google limits it to about 100
 recipients a day on a personal account (1,500 on Google Workspace).
 
 ## Changing it
 
-The tests are next to it: `bun test ./workers` from the repo root. They also run the Google
-script, with Google's services stubbed (`contact-form-google-script.test.ts`). Keep the contract above in step
+The tests are next to the Workers: `bun test ./workers` from the repo root. `contact-form-checks.ts`
+has the tests of the checks before sending, run against every Worker: each has its own copy of that
+code, so change it in all of them. The Google script is tested too, with Google's services stubbed
+(`contact-form-google-script.test.ts`). Keep the contract above in step
 with the form (`web/src/widgets/ContactForm.tsx`, `web/src/integrations/forms.ts`): the field
 names, the honeypot's name and the token's field.
+
+To add an email service, copy a Worker to `workers/contact-form-<service>.js` and change its header,
+`NEEDS`, `configured` and `send`. Add a test file that runs `testChecks` and tests the sending, an
+application in `.github/iac-config.json`, and its settings here.

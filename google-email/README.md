@@ -1,11 +1,10 @@
 # Contact form email through Google (Apps Script)
 
 `google.js` is a Google Apps Script web app that emails the contact form's messages from a Google
-account (Gmail or Google Workspace). The contact form Worker calls it when its `EMAIL_SERVICE` is
-`google`. Neither the page nor the visitor ever sees its URL:
+account (Gmail or Google Workspace). The Worker `workers/contact-form-google.js` calls it. Neither the page nor the visitor ever sees its URL:
 
 ```
-ContactForm (page)  ──►  contact-form Worker  ──►  this Apps Script  ──►  Gmail  ──►  your inbox
+ContactForm (page)  ──►  contact-form-google  ──►  this Apps Script  ──►  Gmail  ──►  your inbox
                          (checks, Turnstile)       (SHARED_SECRET)
 ```
 
@@ -43,9 +42,9 @@ email never comes from the request. See [The contact form Worker](../docs/contac
    Google warns that the app isn't verified: **Advanced → Go to … (unsafe)** → **Allow**. It's your own script.
 7. **Copy the web app URL** (ends in `/exec`). Opening it in a browser shows
    `{"success":true,"status":"running"}`.
-8. **Point the Worker at it.** In the `contact-form` application in `.github/iac-config.json`, set
-   `EMAIL_SERVICE` to `google` and add `CONTACT_GOOGLE_SCRIPT_URL` and `CONTACT_GOOGLE_SCRIPT_SECRET` to `secret_vars`,
-   with their values in `WORKER_SECRETS`. See [The contact form Worker](../docs/contact-worker.md#sending-with-google).
+8. **Point the Worker at it.** Keep the `contact-form-google` application in
+   `.github/iac-config.json` (and delete `contact-form-cloudflare`), and put the values of its
+   `CONTACT_GOOGLE_SCRIPT_URL` and `CONTACT_GOOGLE_SCRIPT_SECRET` in `WORKER_SECRETS`. See [The contact form Worker](../docs/contact-worker.md#sending-with-google).
 
 Use one script (with its own `SHARED_SECRET`) per environment, so a QA message never reaches the
 real inbox.
@@ -68,8 +67,8 @@ bunx @google/clasp deploy --deploymentId <deployment id> --description "contact 
 
 `push --force` overwrites the project, so edit `google.js` here, not in the online editor.
 
-Keep the contract at the top of `google.js` in step with `sendWithGoogle` in
-`workers/contact-form-cf-worker.js`. The tests (`bun test ./workers` from the repo root) run the
+Keep the contract at the top of `google.js` in step with `send` in
+`workers/contact-form-google.js`. The tests (`bun test ./workers` from the repo root) run the
 script with Google's services stubbed.
 
 ## Limits

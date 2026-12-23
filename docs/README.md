@@ -48,7 +48,7 @@ The repo has two parts: `web/`, the site, and `studio/`, the CMS where editors c
 |---|---|
 | [New project setup](new-project.md) | Starting a site from this starter: Sanity, GitHub and Cloudflare, once per project |
 | [Infrastructure](../.github/IAC-README.md) | The Cloudflare token, `iac-config.json` fields, and the onboard/create/destroy workflows |
-| [The contact form Worker](contact-worker.md) | Where the contact form's messages go: the Worker that checks and emails them (Cloudflare Email Service or Gmail through Apps Script), and its settings |
+| [The contact form Worker](contact-worker.md) | Where the contact form's messages go: the Worker that checks and emails them (one for Cloudflare Email Service, one for Gmail through Apps Script), and its settings |
 
 ## More
 

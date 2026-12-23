@@ -217,18 +217,34 @@
         {
           "type": "worker",
           "platform": "cloudflare",
-          "name": "contact-form",
-          "worker_name": "contact-form-<website-name>-qa-001",
-          "worker_script_path": "../workers/contact-form-cf-worker.js",
+          "name": "contact-form-cloudflare",
+          "worker_name": "contact-form-cloudflare-<website-name>-qa-001",
+          "worker_script_path": "../workers/contact-form-cloudflare.js",
           "secret_vars": ["CF_TURNSTILE_SECRET_KEY"],
           "env_vars": {
-            "EMAIL_SERVICE": "cloudflare",
             "CONTACT_SENDER_EMAIL": "no-reply-qa@<website-name>.com",
             "CONTACT_RECIPIENT_EMAIL": "contact@<website-name>.com",
             "CONTACT_SITE_NAME": "<website-name>",
             "ALLOWED_ORIGINS": "https://qa.<website-name>.com,http://localhost:3690"
           },
           "send_email_bindings": [{ "name": "EMAIL" }],
+          "worker_custom_domains": [
+            {
+              "hostname": "contact-qa.<website-name>.com",
+              "zone_id": "<qa-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "contact-form-google",
+          "worker_name": "contact-form-google-<website-name>-qa-001",
+          "worker_script_path": "../workers/contact-form-google.js",
+          "secret_vars": ["CF_TURNSTILE_SECRET_KEY", "CONTACT_GOOGLE_SCRIPT_URL", "CONTACT_GOOGLE_SCRIPT_SECRET"],
+          "env_vars": {
+            "ALLOWED_ORIGINS": "https://qa.<website-name>.com,http://localhost:3690"
+          },
           "worker_custom_domains": [
             {
               "hostname": "contact-qa.<website-name>.com",
@@ -362,18 +378,34 @@
         {
           "type": "worker",
           "platform": "cloudflare",
-          "name": "contact-form",
-          "worker_name": "contact-form-<website-name>-001",
-          "worker_script_path": "../workers/contact-form-cf-worker.js",
+          "name": "contact-form-cloudflare",
+          "worker_name": "contact-form-cloudflare-<website-name>-001",
+          "worker_script_path": "../workers/contact-form-cloudflare.js",
           "secret_vars": ["CF_TURNSTILE_SECRET_KEY"],
           "env_vars": {
-            "EMAIL_SERVICE": "cloudflare",
             "CONTACT_SENDER_EMAIL": "no-reply@<website-name>.com",
             "CONTACT_RECIPIENT_EMAIL": "contact@<website-name>.com",
             "CONTACT_SITE_NAME": "<website-name>",
             "ALLOWED_ORIGINS": "https://www.<website-name>.com"
           },
           "send_email_bindings": [{ "name": "EMAIL" }],
+          "worker_custom_domains": [
+            {
+              "hostname": "contact.<website-name>.com",
+              "zone_id": "<prod-zone-id>"
+            }
+          ]
+        },
+        {
+          "type": "worker",
+          "platform": "cloudflare",
+          "name": "contact-form-google",
+          "worker_name": "contact-form-google-<website-name>-001",
+          "worker_script_path": "../workers/contact-form-google.js",
+          "secret_vars": ["CF_TURNSTILE_SECRET_KEY", "CONTACT_GOOGLE_SCRIPT_URL", "CONTACT_GOOGLE_SCRIPT_SECRET"],
+          "env_vars": {
+            "ALLOWED_ORIGINS": "https://www.<website-name>.com"
+          },
           "worker_custom_domains": [
             {
               "hostname": "contact.<website-name>.com",

@@ -1,7 +1,7 @@
 // ============================================================================
 // google.js — a Google Apps Script web app that emails the site's contact form messages from the
 // Google account that deploys it (Gmail). Only the contact form Worker calls it
-// (workers/contact-form-cf-worker.js with EMAIL_SERVICE=google): the page never knows its URL.
+// (workers/contact-form-google.js): the page never knows its URL.
 //
 // Contract:
 //   POST (JSON) { secret, type: "contact-form", name?, email, phone?, message, page?, locale?, sentAt? }

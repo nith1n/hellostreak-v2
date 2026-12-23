@@ -1,11 +1,13 @@
 // ============================================================================
-// contact-form-cf-worker.js — receives the site's contact form (web/src/widgets/ContactForm.tsx)
-// and emails it to the business: through Cloudflare's Email Service (send_email binding), or through
-// a Google Apps Script that sends it from a Google account (EMAIL_SERVICE=google, google-email/).
+// contact-form-cloudflare.js — receives the site's contact form
+// (web/src/widgets/ContactForm.tsx) and emails it to the business through Cloudflare's Email Service.
 //
 // The form is on a static page, so it can hold no secret: this Worker is where the secrets and the
-// checks are. Who the email goes to, who it is from and its subject come from this Worker's env,
-// never from the request, so the Worker can only email the business.
+// checks are. Who the email goes to, who it is from and its subject never come from the request, so
+// the Worker can only email the business.
+//
+// There is one Worker per email service, each a file of its own with no imports: the IaC uploads it
+// as it is. The checks before sending are the same in each; contact-form-checks.ts tests them.
 //
 // Contract:
 //   POST / with a JSON body from an allowed origin:
@@ -15,25 +17,20 @@
 //   code (invalid_fields, captcha_failed, rate_limited…) and fields names each invalid field
 //   ({ email: "invalid" }). No sentences: the form shows its own text, in the page's language.
 //
-// Deployed from .github/iac-config.json (worker_script_path "../workers/contact-form-cf-worker.js",
+// Deployed from .github/iac-config.json (worker_script_path "../workers/contact-form-cloudflare.js",
 // relative to the checked-out infra repo). Guide: docs/contact-worker.md.
 //
 // Bindings:
-//   EMAIL_SERVICE            (env var, optional) — who sends the email: "cloudflare" (the default) or "google"
 //   CF_TURNSTILE_SECRET_KEY  (secret)      — Turnstile's secret key, the pair of the site's TURNSTILE_SITE_KEY
 //   ALLOWED_ORIGINS          (env var)     — the site's origins, separated by commas
 //                                            (https://www.example.com,http://localhost:3690)
 //   TURNSTILE                (env var, optional) — "off" accepts messages without the Turnstile
 //                                            check, for a site without TURNSTILE_SITE_KEY. Without
 //                                            it, a missing secret key is an error, not a skipped check.
-//   With EMAIL_SERVICE=cloudflare:
 //   EMAIL                    (send_email)  — Cloudflare Email Service; send_email_bindings [{ name: "EMAIL" }]
 //   CONTACT_RECIPIENT_EMAIL  (env var)     — where the messages go; several separated by commas
 //   CONTACT_SENDER_EMAIL     (env var)     — the From address, on a domain set up in Email Service
 //   CONTACT_SITE_NAME        (env var, optional) — starts the subject: "[Example] Message from Ana"
-//   With EMAIL_SERVICE=google (the recipients, sender and subject are set in the script, google-email/):
-//   CONTACT_GOOGLE_SCRIPT_URL    (secret) — the Apps Script web app's https://script.google.com/…/exec URL
-//   CONTACT_GOOGLE_SCRIPT_SECRET (secret) — the script's SHARED_SECRET property
 // ============================================================================
 
 const MAX_BODY_BYTES = 32 * 1024;
@@ -41,8 +38,6 @@ const LIMITS = { name: 100, email: 254, phone: 30, message: 5000, locale: 20, pa
 const EMAIL_PATTERN = /^[^\s@<>(),;:"\[\]\\]+@[^\s@<>(),;:"\[\]\\]+\.[^\s@<>(),;:"\[\]\\]{2,}$/;
 const PHONE_PATTERN = /^\+?[0-9\s\-().]{7,30}$/;
 const HONEYPOT_FIELDS = ["website", "company_website"];
-// Apps Script usually answers in 1–3 seconds; past this the form is told sending failed.
-const GOOGLE_TIMEOUT_MS = 20 * 1000;
 
 // A light brake on one visitor sending many messages: 5 every 10 minutes per IP. The count lives
 // in this Worker instance only (instances come and go), so the zone's rate limiting rule from the
@@ -170,55 +165,25 @@ const emailHtml = (answers, sentAt) => {
 </body></html>`;
 };
 
-// Each email service: whether its env values are set, and how it sends one message.
-const SERVICES = {
-  cloudflare: {
-    configured: (env) =>
-      list(env.CONTACT_RECIPIENT_EMAIL).length > 0 &&
-      Boolean(text(env.CONTACT_SENDER_EMAIL)) &&
-      typeof env.EMAIL?.send === "function",
-    needs: "CONTACT_RECIPIENT_EMAIL, CONTACT_SENDER_EMAIL and the EMAIL binding",
-    send: async (env, answers, sentAt) => {
-      const siteName = oneLine(text(env.CONTACT_SITE_NAME));
-      const subject = `${siteName ? `[${siteName}] ` : ""}Message from ${answers.name || answers.email}`;
-      await env.EMAIL.send({
-        to: list(env.CONTACT_RECIPIENT_EMAIL),
-        from: text(env.CONTACT_SENDER_EMAIL),
-        replyTo: answers.email,
-        subject: oneLine(subject).slice(0, 200),
-        text: emailText(answers, sentAt),
-        html: emailHtml(answers, sentAt),
-      });
-    },
-  },
-  google: {
-    configured: (env) =>
-      /^https:\/\//.test(text(env.CONTACT_GOOGLE_SCRIPT_URL)) && Boolean(text(env.CONTACT_GOOGLE_SCRIPT_SECRET)),
-    needs: "CONTACT_GOOGLE_SCRIPT_URL (an https:// URL) and CONTACT_GOOGLE_SCRIPT_SECRET",
-    // The script (google-email/google.js) emails its own TO_EMAILS. Apps Script answers 200 even when
-    // the script fails, so only { success: true } in its answer means sent. fetch follows its
-    // redirect from /exec to googleusercontent.com, where the answer is.
-    send: async (env, answers, sentAt) => {
-      const response = await fetch(text(env.CONTACT_GOOGLE_SCRIPT_URL), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          secret: text(env.CONTACT_GOOGLE_SCRIPT_SECRET),
-          type: "contact-form",
-          ...answers,
-          sentAt,
-        }),
-        redirect: "follow",
-        signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
-      });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || result?.success !== true) {
-        throw Object.assign(new Error("Google Apps Script didn't send the email"), {
-          code: result?.error || `http_${response.status}`,
-        });
-      }
-    },
-  },
+// The env values sending needs, and whether they are set.
+const NEEDS = "CONTACT_RECIPIENT_EMAIL, CONTACT_SENDER_EMAIL and the EMAIL binding";
+const configured = (env) =>
+  list(env.CONTACT_RECIPIENT_EMAIL).length > 0 &&
+  Boolean(text(env.CONTACT_SENDER_EMAIL)) &&
+  typeof env.EMAIL?.send === "function";
+
+/** Emails one message. */
+const send = async (env, answers, sentAt) => {
+  const siteName = oneLine(text(env.CONTACT_SITE_NAME));
+  const subject = `${siteName ? `[${siteName}] ` : ""}Message from ${answers.name || answers.email}`;
+  await env.EMAIL.send({
+    to: list(env.CONTACT_RECIPIENT_EMAIL),
+    from: text(env.CONTACT_SENDER_EMAIL),
+    replyTo: answers.email,
+    subject: oneLine(subject).slice(0, 200),
+    text: emailText(answers, sentAt),
+    html: emailHtml(answers, sentAt),
+  });
 };
 
 export default {
@@ -233,16 +198,10 @@ export default {
     // it), but it keeps other sites' pages from using this Worker.
     if (!origin) return reply(origin, 403, { success: false, error: "origin_not_allowed" });
 
-    const serviceName = text(env.EMAIL_SERVICE) || "cloudflare";
-    const service = Object.hasOwn(SERVICES, serviceName) ? SERVICES[serviceName] : undefined;
     const turnstileOff = text(env.TURNSTILE) === "off";
     const secret = text(env.CF_TURNSTILE_SECRET_KEY);
-    if (!service || !service.configured(env) || (!secret && !turnstileOff)) {
-      console.error(
-        service
-          ? `[contact-form] not configured: EMAIL_SERVICE=${serviceName} needs ${service.needs}, and CF_TURNSTILE_SECRET_KEY (or TURNSTILE=off)`
-          : `[contact-form] not configured: EMAIL_SERVICE="${serviceName}" is not one of: ${Object.keys(SERVICES).join(", ")}`,
-      );
+    if (!configured(env) || (!secret && !turnstileOff)) {
+      console.error(`[contact-form] not configured: needs ${NEEDS}, and CF_TURNSTILE_SECRET_KEY (or TURNSTILE=off)`);
       return reply(origin, 500, { success: false, error: "not_configured" });
     }
 
@@ -279,9 +238,9 @@ export default {
 
     const sentAt = new Date().toUTCString();
     try {
-      await service.send(env, answers, sentAt);
+      await send(env, answers, sentAt);
     } catch (error) {
-      console.error(`[contact-form] sending with ${serviceName} failed:`, error?.code ?? "", error);
+      console.error("[contact-form] sending failed:", error?.code ?? "", error);
       return reply(origin, 502, { success: false, error: "send_failed" });
     }
     return reply(origin, 200, { success: true });
