@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "bun run --cwd web dev",
     "dev:studio": "bun run --cwd studio dev",
-    "create": "bun create/index.ts"
+    "create": "bun create/index.ts",
+    "create:pack": "bun create/pack.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"

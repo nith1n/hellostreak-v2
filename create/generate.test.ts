@@ -2,6 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, normalize } from "node:path";
+import { pack } from "./pack";
 import { generate, nameProblem, projectFiles, registry, ROOT, starterFiles } from "./generate";
 import { markerIds, markerStyle } from "./markers";
 import { CMS, EMAIL, STARTER, type Option } from "./options";
@@ -130,6 +131,15 @@ describe("generate", () => {
     await expect(generate(target, choices)).rejects.toThrow("isn't empty");
     expect(await readdir(target)).toEqual(["mine.txt"]);
     await expect(generate(ROOT, choices)).rejects.toThrow("isn't empty");
+  });
+
+  test("the npm package makes the same project", async () => {
+    const packed = await folder();
+    await pack(packed);
+    const cli = (await import(join(packed, "starter/create/generate.ts"))) as typeof import("./generate");
+    for (const cms of ["sanity", "none"]) {
+      expect(await cli.projectFiles({ ...choices, cms })).toEqual(await projectFiles({ ...choices, cms }));
+    }
   });
 
   test("an error in the choices writes nothing", async () => {

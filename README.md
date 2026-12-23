@@ -12,7 +12,7 @@ This repo is the starter new projects are made from. To make one, with only the 
 it uses ([more](create/README.md)):
 
 ```bash
-bun run create
+bunx create-streakv2-app
 ```
 <!-- /starter -->
 

@@ -52,8 +52,19 @@ export const cmses: Record<string, Cms> = ${entries};
 
 type Json = Record<string, unknown>;
 
+/** A file's path in the npm package: npm leaves out files named .gitignore, so they get another name. */
+export const packedPath = (path: string): string => path.replace(/(^|\/)\.gitignore$/, "$1_gitignore");
+
+/** In the npm package, the list of the starter's files (pack.ts). This repo has none. */
+const PACKED = Bun.file(join(ROOT, "files.json"));
+const isPacked = await PACKED.exists();
+
+/** Where a file of the starter is. */
+const source = (path: string): string => join(ROOT, isPacked ? packedPath(path) : path);
+
 /** The files git has in this repo, so nothing ignored (node_modules, .env.local) is copied. */
 export const starterFiles = async (): Promise<string[]> => {
+  if (isPacked) return (await PACKED.json()) as string[];
   const git = Bun.spawn(["git", "ls-files", "-z"], { cwd: ROOT, stdout: "pipe", stderr: "pipe" });
   const [list, error] = await Promise.all([new Response(git.stdout).text(), new Response(git.stderr).text()]);
   if ((await git.exited) !== 0) throw new Error(`Can't list the starter's files: ${error.trim()}`);
@@ -112,7 +123,7 @@ export const projectFiles = async ({ name, cms, email }: Choices): Promise<Map<s
   const files = new Map<string, string | Uint8Array>();
   for (const path of await starterFiles()) {
     if (isLeftOut(path)) continue;
-    const bytes = await Bun.file(join(ROOT, path)).bytes();
+    const bytes = await Bun.file(source(path)).bytes();
     // Images and fonts: copied as they are.
     if (bytes.includes(0)) {
       files.set(path, bytes);
@@ -147,7 +158,7 @@ export const generate = async (target: string, choices: Choices): Promise<void> 
     await mkdir(dirname(to), { recursive: true });
     await Bun.write(to, content);
     // Scripts stay executable.
-    const { mode } = await stat(join(ROOT, path));
+    const { mode } = await stat(source(path));
     if (mode & 0o111) await chmod(to, 0o755);
   }
 };

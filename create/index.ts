@@ -1,8 +1,10 @@
 #!/usr/bin/env bun
 // Makes a new project from this repo, with only the CMS and email service it uses:
 //
-//   bun run create                                          asks for everything
-//   bun run create my-site --cms none --email google        asks for nothing
+//   bunx create-streakv2-app                                      asks for everything
+//   bunx create-streakv2-app my-site --cms none --email google    asks for nothing
+//
+// In a clone of the repo, "bun run create" runs it with the clone's files.
 import { basename, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { checkTarget, generate, nameProblem } from "./generate";
@@ -10,7 +12,7 @@ import { CMS, EMAIL, type Option } from "./options";
 
 const names = (group: Record<string, Option>) => [...Object.keys(group), "none"].join(", ");
 
-const USAGE = `Usage: bun run create [folder] [--cms <name>] [--email <name>]
+const USAGE = `Usage: bunx create-streakv2-app [folder] [--cms <name>] [--email <name>]
 
   folder    The project's folder, named after the project: a path from the current folder, or "." for
             the current folder itself. It must be new or empty.

@@ -1,0 +1,15 @@
+{
+  "name": "create-streakv2-app",
+  "version": "0.1.0",
+  "description": "Creates a Streak.js site with only the CMS and email service it uses",
+  "type": "module",
+  "bin": {
+    "create-streakv2-app": "starter/create/index.ts"
+  },
+  "files": [
+    "starter"
+  ],
+  "engines": {
+    "bun": ">=1.3.0"
+  }
+}

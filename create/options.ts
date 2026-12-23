@@ -75,7 +75,7 @@ export const STARTER: Option = {
   label: "The starter",
   files: ["create/"],
   iacApplications: [],
-  scripts: ["create"],
+  scripts: ["create", "create:pack"],
 };
 
 /** The starter's own names, and what they become in a project called name. */
