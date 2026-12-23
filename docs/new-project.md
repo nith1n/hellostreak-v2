@@ -24,12 +24,13 @@ And for Sanity:
   `name`; `CF_PAGES_WEB_CMS_NAME` and `CF_PAGES_PROD_BRANCH` match the `cms-sanity` application's
   `pages_name` and `pages_prod_branch`; `CF_ACCOUNT_ID` matches `cloudflare.account_id`.
   `SANITY_STUDIO_PROJECT_ID` is filled in after Sanity Create ([below](#sanity)).
+- In prod, `transfer-cms-assets-r2` and its bucket `assets-<website-name>-upload` serve the CMS's files
+  from Cloudflare: delete both if the project doesn't need that.
 <!-- /cms:sanity -->
 
 Then **delete what this project doesn't use**: every application listed is created in
 Cloudflare. The file has examples you'll often not need: the DevOps team's email workers (`email-…`),
-the asset upload worker and bucket, the sitemap generator, and the `SHARED_*` / `DEV_ONLY_*`
-variables and secrets. Their full examples stay in [the IaC README](../.github/IAC-README.md), to
+the sitemap generator, and the `SHARED_*` / `DEV_ONLY_*` variables and secrets. Their full examples stay in [the IaC README](../.github/IAC-README.md), to
 add back later. Remove an environment you don't use from the file and from the `options` of each
 workflow in `.github/workflows/`.
 
@@ -39,7 +40,8 @@ The contact form's Worker is there too: delete it if the site has no contact for
 <!-- /email -->
 
 <!-- starter -->
-There is one contact form Worker per email service. Keep one, `contact-form-cloudflare` or
+Make the project with [the CLI](../create/README.md): it leaves only the applications of the CMS and
+email service it uses. In a copy of this repo, keep one contact form Worker, `contact-form-cloudflare` or
 `contact-form-google`, never both: they have the same hostname.
 <!-- /starter -->
 

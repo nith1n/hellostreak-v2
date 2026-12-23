@@ -64,6 +64,11 @@ jobs:
         run: bun test workers/
       # /email
 
+      # starter
+      - name: Create
+        run: bun test create/
+      # /starter
+
   lighthouse:
     name: Lighthouse
     runs-on: ubuntu-latest

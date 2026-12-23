@@ -8,7 +8,12 @@ pages.
 <!-- /cms:sanity -->
 
 <!-- starter -->
-This repo is the starter new projects are made from.
+This repo is the starter new projects are made from. To make one, with only the CMS and email service
+it uses ([more](create/README.md)):
+
+```bash
+bun run create
+```
 <!-- /starter -->
 
 | Folder | What it is |

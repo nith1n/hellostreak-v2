@@ -56,8 +56,8 @@ In `.github/iac-config.json`, the Worker's application in each environment, name
 Besides these it has its email service's own settings (below).
 
 <!-- starter -->
-**Keep the application the project uses and delete the other**: both have the same hostname, so they
-can't be deployed together.
+A project made with [the CLI](../create/README.md) has one. In a copy of this repo, **delete the
+other**: both have the same hostname, so they can't be deployed together.
 <!-- /starter -->
 
 | Setting | Where | What |

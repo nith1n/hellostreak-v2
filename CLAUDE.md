@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A Streak.js static site: its content is in code, and a CMS can override it.
 
 <!-- starter -->
-This repo is the starter new projects are made from: a project gets only the CMS and email service it
-uses. Text about one of them is between markers, `cms:sanity`, `email:cloudflare` or `email:google` (`email` is any email service, `starter` is this repo only), written as a comment: an opening and a closing one (`/cms:sanity`) on their own lines, or one at the end of a single line (in a table, before the last `|`). None inside code fences, where they show. Prefer wording that is true for every project; wrap what isn't.
+This repo is the starter new projects are made from, by the CLI in `create/` (`bun run create`, tests: `bun test create/`; guide: `create/README.md`): a project gets only the CMS and email service it
+uses. What belongs to one of them (files, workspaces, IaC applications) is listed in `create/options.ts`: keep it up to date. Text about one of them is between markers, `cms:sanity`, `email:cloudflare` or `email:google` (`email` is any email service, `starter` is this repo only), written as a comment: an opening and a closing one (`/cms:sanity`) on their own lines, or one at the end of a single line (in a table, before the last `|`). None inside code fences, where they show. Prefer wording that is true for every project; wrap what isn't.
 <!-- /starter -->
 
 Bun workspaces:
